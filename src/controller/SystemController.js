@@ -5,5 +5,11 @@ class SystemController {
             message:"Server running smoothly."
         })
     }
+
+    static instance() {
+        this._instance ||= new this();
+
+        return this._instance;
+    }
 }
-export default new SystemController();
+module.exports = SystemController

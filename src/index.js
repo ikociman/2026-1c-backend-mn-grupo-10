@@ -1,5 +1,5 @@
-import express from 'express';
-import router from "./router/Router.js";
+const express = require('express');
+const router = require("./router/Router.js");
 
 const app = express();
 app.use(express.json());
