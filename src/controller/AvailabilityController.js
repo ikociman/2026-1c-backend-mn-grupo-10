@@ -4,9 +4,13 @@ const Availability = require("../domain/Availability.js");
 const AvailabilityService = require("../service/AvailabilityService.js")
 
 const availabilitySchema = z.object({
+    doctorId: z.string(),
     weekDay: weekDay,
     startTime: z.iso.time(),
     endTime: z.iso.time()
+}).refine((data) => data.startTime < data.endTime, {
+    message: "startTime debe ser anterior a endTime",
+    path: ["endTime"]
 })
 
 
@@ -25,12 +29,11 @@ class AvailabilityController {
             })
         }
 
-        const newAvailability = new Availability(result.data.weekDay, result.data.startTime, result.data.endTime)
         try{
-            this.availabilityService.postAvailability(newAvailability)
+            this.availabilityService.postAvailability(result.data)
             res.status(201).json("availability successfully created")
         }catch (e) {
-            res.status(400).json({
+            res.status(e.status).json({
                 error: e.message
             })
         }
