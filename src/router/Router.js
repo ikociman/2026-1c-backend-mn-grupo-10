@@ -7,6 +7,6 @@ const systemController = SystemController.instance()
 const availabilityController = AvailabilityController.instance()
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
-router.route("/doctors/availability").post((req, res) => {availabilityController.postAvailability(req, res)})
+router.route("/doctors/:doctorId/availability").post((req, res) => {availabilityController.postAvailability(req, res)})
 
 module.exports = router

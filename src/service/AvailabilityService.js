@@ -14,19 +14,18 @@ class AvailabilityService {
     }
 
 
-    postAvailability(request) {
-        const doctor = this.doctorService.getDoctor(request.doctorId)
+    createAvailability(id, request) {
+        const doctor = this.doctorService.getDoctor(id)
         const availability = new Availability(request.weekDay, request.startTime, request.endTime)
         if(this.invalidAvailability(doctor, availability)){
             throw new HttpException("Availability overlaps with existing doctor availability", 409)
-        } else {
-            doctor.addAvailability(availability)
-            this.doctorService.updateDoctor(doctor)
         }
+        doctor.addAvailability(availability)
+        this.doctorService.updateDoctor(doctor)
     }
 
     invalidAvailability(doctor, availability){
-        return doctor.getAvailabilities().some(ava => ava.getWeekDay() === availability.getWeekDay() &
+        return doctor.getAvailabilities().some(ava => ava.getWeekDay() === availability.getWeekDay() &&
             this.overlap(ava, availability))
     }
 

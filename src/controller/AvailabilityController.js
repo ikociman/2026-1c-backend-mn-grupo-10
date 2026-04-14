@@ -1,10 +1,8 @@
 const weekDay = require("../domain/WeekDay.js");
 const {z} = require("zod");
-const Availability = require("../domain/Availability.js");
 const AvailabilityService = require("../service/AvailabilityService.js")
 
 const availabilitySchema = z.object({
-    doctorId: z.string(),
     weekDay: weekDay,
     startTime: z.iso.time(),
     endTime: z.iso.time()
@@ -22,6 +20,7 @@ class AvailabilityController {
 
     postAvailability(req, res) {
         const body = req.body
+        const id = req.params.doctorId
         const result = availabilitySchema.safeParse(body)
         if (result.error) {
             res.status(400).json({
@@ -30,7 +29,7 @@ class AvailabilityController {
         }
 
         try{
-            this.availabilityService.postAvailability(result.data)
+            this.availabilityService.createAvailability(id, result.data)
             res.status(201).json("availability successfully created")
         }catch (e) {
             res.status(e.status).json({
