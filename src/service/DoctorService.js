@@ -1,5 +1,5 @@
 const DoctorRepository = require('../dataBase/DoctorRepository');
-const NotFoundException = require("../Exception/NotFoundException");
+const NotFoundException = require("../exception/HttpException");
 
 class DoctorService {
     constructor({doctorRepository = DoctorRepository.instance()} = {}) {

@@ -1,6 +1,6 @@
 const DoctorService = require('../service/DoctorService');
 const Availability = require("../domain/Availability");
-const HttpException = require("../Exception/HttpException");
+const HttpException = require("../exception/HttpException");
 
 class AvailabilityService {
     constructor({doctorService = DoctorService.instance()} = {}) {
