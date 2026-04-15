@@ -2,6 +2,7 @@ const Doctor = require("../domain/Doctor");
 const User = require("../domain/User");
 const Speciality = require("../domain/Speciality");
 const Practice = require("../domain/Practice");
+const {NotFoundException} = require("../exception/HttpException");
 
 class DoctorRepository {
         constructor() {
@@ -29,13 +30,22 @@ class DoctorRepository {
         return this._instance;
     }
 
-    getDoctor(id){
-            return this.doctors.find(doctor => doctor.id === id)
+    getDoctorById(id){
+        const doctor = this.doctors.find(doctor => doctor.id === id);
+        if (doctor) {
+            return Promise.resolve(doctor);
+        }
+        return Promise.reject(new NotFoundException(`Doctor with id ${id} not found`));
     }
+    
 
     updateDoctor(doctor) {
         const index = this.doctors.findIndex(d => d.id === doctor.id);
-        this.doctors[index] = doctor;
+        if (index !== -1) {
+            this.doctors[index] = doctor;
+            return Promise.resolve(doctor);
+        }
+        return Promise.reject(new NotFoundException(`Doctor with id ${doctor.id} not found`));
     }
 }
 module.exports = DoctorRepository

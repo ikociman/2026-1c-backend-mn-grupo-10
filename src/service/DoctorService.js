@@ -13,15 +13,11 @@ class DoctorService {
     }
 
     getDoctor(id){
-        const doctor = this.doctorRepository.getDoctor(id)
-        if(!doctor){
-            throw new NotFoundException(`Doctor with id ${id} not found`)
-        }
-        return doctor
+        return this.doctorRepository.getDoctorById(id)
     }
 
     updateDoctor(doctor) {
-        this.doctorRepository.updateDoctor(doctor)
+        return this.doctorRepository.updateDoctor(doctor)
     }
 }
 module.exports = DoctorService

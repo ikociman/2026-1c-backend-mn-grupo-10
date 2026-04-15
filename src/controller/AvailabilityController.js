@@ -18,27 +18,18 @@ class AvailabilityController {
     }
 
 
-    postAvailability(req, res) {
+    postAvailability(req, res, next) {
         const body = req.body
         const id = req.params.doctorId
         const result = availabilitySchema.safeParse(body)
         if (result.error) {
-            res.status(400).json({
+            return res.status(400).json({
                 error: result.error.issues
             })
         }
-
-        try{
-            this.availabilityService.createAvailability(id, result.data)
-            res.status(201).json("availability successfully created")
-        }catch (e) {
-            res.status(e.status).json({
-                error: e.message
-            })
-        }
-        //TODO preguntar a los profes como se manejan los errores en js
-
-
+        this.availabilityService.createAvailability(id, result.data)
+            .then(() => res.status(201).json({message: "availability successfully created"}))
+            .catch(next)
 
     }
     static instance() {

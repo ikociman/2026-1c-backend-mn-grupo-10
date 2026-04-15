@@ -11,4 +11,11 @@ class NotFoundException extends HttpException {
     }
 }
 
-module.exports = {HttpException, NotFoundException}
+class ConflictException extends HttpException {
+    constructor(message) {
+        super(message, 409);
+    }
+}
+
+
+module.exports = {HttpException, NotFoundException, ConflictException}
