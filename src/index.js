@@ -1,13 +1,6 @@
-const express = require('express');
-const router = require("./router/Router.js");
-const { exceptionHandler } = require("./midleware/ExceptionHandler");
+const app = require('./app');
 
-const app = express();
-app.use(express.json());
-app.use(router);
-app.use(exceptionHandler)
+const PORT = 3000;
+const HOST = 'localhost';
 
-app.listen(3000, () => console.log("Server running in port :3000."));
-
-
-
+app.listen(PORT, HOST, () => console.log("Server running in port :3000."));
