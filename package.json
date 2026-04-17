@@ -1,6 +1,30 @@
 {
   "dependencies": {
     "express": "^5.2.1",
+    "jest": "^30.3.0",
+    "supertest": "^7.2.2",
     "zod": "^4.3.6"
+  },
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/Hp1cF9Q4) # 2026 1C - TP BACKEND",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1/issues"
+  },
+  "homepage": "https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1#readme",
+  "jest": {
+    "testMatch": ["**/test/**/*.js"]
   }
 }

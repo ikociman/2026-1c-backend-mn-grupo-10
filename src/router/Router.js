@@ -1,0 +1,12 @@
+const express = require('express');
+const router = express.Router();
+const SystemController = require("../controller/SystemController.js")
+const AvailabilityController = require("../controller/AvailabilityController");
+
+const systemController = SystemController.instance()
+const availabilityController = AvailabilityController.instance()
+
+router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
+router.route("/doctors/:doctorId/availabilities").post((req, res, next) => {availabilityController.postAvailability(req, res, next)})
+
+module.exports = router
