@@ -14,6 +14,18 @@ const availabilitySchema = z.object({
     path: ["endTime"]
 })
 
+const patchAvailabilityBodySchema = z.object({
+  startTime: z.iso.time().optional(),
+  endTime: z.iso.time().optional(),
+  headquarterId: z.string().optional()
+});
+
+const patchAvailabilityUrlParamsSchema = z.object({
+    doctorId: z.string(),
+    availabilityWeekDay: weekDay,
+    availabilityStartTime: z.iso.time()
+});
+
 class AvailabilityController {
     constructor({ availabilityService = AvailabilityService.instance() } = {}) {
         this.availabilityService = availabilityService;
@@ -37,6 +49,36 @@ class AvailabilityController {
         }
     }
 
+    patchAvailability(req, res, next) {
+        try {
+            const body = req.body;
+
+            const urlParamsResult = patchAvailabilityUrlParamsSchema.safeParse(req.params);
+            if (urlParamsResult.error) {
+                const formattedErrors = formatZodErrors(urlParamsResult.error.issues);
+                throw new BadRequestException("Validation failed", formattedErrors);
+            }
+
+            const { doctorId, availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
+
+            let bodyResult = patchAvailabilityBodySchema.safeParse(body);
+            if (bodyResult.error) {
+                const formattedErrors = formatZodErrors(bodyResult.error.issues);
+                throw new BadRequestException("Validation failed", formattedErrors);
+            }
+
+            this.availabilityService.modifyAvailability(doctorId,
+                availabilityWeekDay,
+                availabilityStartTime,
+                bodyResult.data)
+                .then(d => res.status(200).json(d))
+                .catch(next);
+        }
+        catch (error) {
+            next(error);
+        }
+    }
+    
     static instance() {
         this._instance ||= new this();
 

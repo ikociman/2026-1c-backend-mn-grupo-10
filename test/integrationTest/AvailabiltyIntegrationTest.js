@@ -1,9 +1,9 @@
-const {describe, expect, test, beforeEach} = require('@jest/globals');
+const { describe, expect, test, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
 
 const app = require('../../src/app');
 
-describe("Availability test",  () => {
+describe("Availability test", () => {
 
     let request;
 
@@ -324,4 +324,56 @@ describe("Availability test",  () => {
         });
     });
 
+    describe("PATCH /doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime", () => {
+
+        test("should patch availability correctly", () => {
+            const doctorId = '2';
+            const weekDay = 'MONDAY';
+            const startTime = '09:00';
+            const patchRequest = {
+                startTime: "09:01",
+                endTime: "16:59",
+            }
+
+            return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .send(patchRequest)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                });
+        });
+
+        test("should return 404 if availability to patch does not exist", () => {
+            const doctorId = '2';
+            const weekDay = 'TUESDAY';
+            const startTime = '09:00';
+            const patchRequest = {
+                startTime: "09:01",
+                endTime: "16:59",
+            }
+
+            return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .send(patchRequest)
+                .then(res => {
+                    expect(res.status).toBe(404);
+                });
+        });
+
+        test("should return 409 if modified availability overlaps with existing availability", () => {
+            const doctorId = '2';
+            const weekDay = 'MONDAY';
+            const startTime = '09:01';
+            const patchRequest = {
+                endTime: "23:00",
+            }
+
+            return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .send(patchRequest)
+                .then(res => {
+                    expect(res.status).toBe(409);
+                    expect(res.body.message).toBe('Availability overlaps with existing doctor availability in the same day');
+                });
+        });
+
+       
+    });
 });

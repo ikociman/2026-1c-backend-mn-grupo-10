@@ -17,10 +17,21 @@ class Availability {
         return this.endTime;
     }
 
-    getHeadquarter() {
-        return this.headquarter;
+    setStartTime(newValue) {
+      this.startTime = newValue;
     }
 
+    setEndTime(newValue) {
+      this.endTime = newValue;
+    }
+
+    getHeadquarter() {
+      return this.headquarter;
+    }
+
+    setHeadquarter(headquarter) {
+      this.headquarter = headquarter;
+    }
 }
 
 module.exports = Availability;

@@ -4,6 +4,7 @@ const Speciality = require("../domain/Speciality");
 const Practice = require("../domain/Practice");
 const Headquarter = require("../domain/Headquarter");
 const {NotFoundException} = require("../exception/HttpException");
+const Availability = require("../domain/Availability");
 
 class DoctorRepository {
         constructor() {
@@ -23,6 +24,16 @@ class DoctorRepository {
                     [practice],
                     [hq1, hq2],
                     []
+                ),
+                new Doctor(
+                    "2",
+                    null,
+                    "MP-654321",
+                    "Dra. María Gómez",
+                    [speciality],
+                    [practice],
+                    [hq1],
+                    [new Availability("MONDAY", "09:00", "17:00", hq1), new Availability("MONDAY", "22:00", "23:00", hq1)]
                 )
             ];
         }
