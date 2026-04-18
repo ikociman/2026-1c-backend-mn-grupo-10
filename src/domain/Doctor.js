@@ -1,6 +1,6 @@
 class Doctor {
-    constructor(id, user, registration, name, specialities = [], 
-                practices = [], headquarters = [], availabilities = []) {
+    constructor(id, user, registration, name, specialities = [],
+        practices = [], headquarters = [], availabilities = []) {
         this.id = id
         this.user = user
         this.registration = registration
@@ -43,8 +43,18 @@ class Doctor {
         return this.availabilities;
     }
 
+    deleteAvailability(availability) {
+        this.availabilities = this.availabilities.filter(a => {
+            return !(a.weekDay === availability.weekDay &&
+                a.startTime === availability.startTime &&
+                a.headquarterId === availability.headquarterId);
+        });
+
+        return this;
+    }
+
     addAvailability(availability) {
-        this.availabilities.push(availability)
+        this.availabilities.push(availability);
     }
 }
 

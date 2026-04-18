@@ -95,7 +95,7 @@ class AvailabilityService {
 
     deleteAvailability(doctorId,
         availabilityWeekDay,
-        availabilityStartTime, request) {
+        availabilityStartTime) {
         return this.doctorService.getDoctor(doctorId).then((d) => {
             const availability = d
                 .getAvailabilities()
@@ -110,17 +110,9 @@ class AvailabilityService {
                 throw new NotFoundException("Requested availability was not found");
             }
 
-            if (request.headquarterId) {
-                return this.headquarterService.getHeadquarter(request.headquarterId).then(h => {
-                    if (!this.doctorService.doctorHasHeadquarter(d, h)) {
-                        throw new BadRequestException("The sent parameters didn't apply to any headquarter")
-                    }
+            //No verifico sede porque ya se realizan validaciones en el post y patch para que no se creen disponibilidades simultaneas en sedes distintas
 
-                    return this.doctorService.deleteAvailability(d, availability);
-                });
-            }
-
-
+            return this.doctorService.deleteAvailability(d, availability);
         });
     }
 
