@@ -49,7 +49,7 @@ class AvailabilityService {
                         a.startTime == availabilityStartTime
                 );
 
-            
+
             if (!availability) {
                 throw new NotFoundException("Requested availability was not found");
             }
@@ -65,10 +65,10 @@ class AvailabilityService {
 
             // aca preferiria usar async para no hacer esta cosa horrible la verdad
             const validateDoctorAndSave = (d) => {
-                if(availability.startTime >= availability.endTime){
+                if (availability.startTime >= availability.endTime) {
                     throw new BadRequestException("Availability start time must be before end time")
                 }
-                
+
                 if (this.doctorHasOverlappingAvailabilities(d)) {
                     throw new ConflictException(
                         "Availability overlaps with existing doctor availability in the same day",
@@ -92,6 +92,39 @@ class AvailabilityService {
             return validateDoctorAndSave(d);
         });
     }
+
+    deleteAvailability(doctorId,
+        availabilityWeekDay,
+        availabilityStartTime, request) {
+        return this.doctorService.getDoctor(doctorId).then((d) => {
+            const availability = d
+                .getAvailabilities()
+                .find(
+                    (a) =>
+                        a.weekDay == availabilityWeekDay &&
+                        a.startTime == availabilityStartTime
+                );
+
+
+            if (!availability) {
+                throw new NotFoundException("Requested availability was not found");
+            }
+
+            if (request.headquarterId) {
+                return this.headquarterService.getHeadquarter(request.headquarterId).then(h => {
+                    if (!this.doctorService.doctorHasHeadquarter(d, h)) {
+                        throw new BadRequestException("The sent parameters didn't apply to any headquarter")
+                    }
+
+                    return this.doctorService.deleteAvailability(d, availability);
+                });
+            }
+
+
+        });
+    }
+
+
 
     invalidAvailability(doctor, availability) {
         return doctor.getAvailabilities().some(ava => ava.getWeekDay() === availability.getWeekDay() &&
