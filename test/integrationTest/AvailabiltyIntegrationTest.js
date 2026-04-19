@@ -376,4 +376,30 @@ describe("Availability test", () => {
 
        
     });
+
+    describe("DELETE /doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime", () => {
+
+        test("should delete availability correctly", () => {
+            const doctorId = '2';
+            const weekDay = 'MONDAY';
+            const startTime = '22:00';
+
+            return request.delete(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`).send()
+                .then(res => {
+                    expect(res.status).toBe(204);
+                });
+        });
+
+        test("should return 404 if availability to delete does not exist", () => {
+            const doctorId = '2';
+            const weekDay = 'TUESDAY';
+            const startTime = '09:00';
+
+            return request.delete(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .then(res => {
+                    expect(res.status).toBe(404);
+                });
+        });
+       
+    });
 });
