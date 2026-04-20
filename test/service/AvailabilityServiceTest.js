@@ -318,14 +318,14 @@ describe('AvailabilityService test', () => {
 
     describe('deleteAvailability', () => {
         test("delete with correct params", async () => {
+            const mockDoctorWithLessAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctorWithAvailability);
             mockDoctorService.deleteAvailability.mockResolvedValue(true);
 
             await availabilityService.deleteAvailability(mockDoctorWithAvailability.getId(), "MONDAY", "09:00");
 
-            expect(mockDoctorService.deleteAvailability).toHaveBeenCalledWith(
-                mockDoctorWithAvailability,
-                mockAvailability
+            expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(
+                mockDoctorWithLessAvailability
             );
         });
     });

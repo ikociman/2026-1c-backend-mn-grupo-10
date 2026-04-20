@@ -105,14 +105,19 @@ class AvailabilityService {
                         a.startTime == availabilityStartTime
                 );
 
-
             if (!availability) {
                 throw new NotFoundException("Requested availability was not found");
             }
 
+            d.availabilities = d.availabilities.filter(a => {
+                return !(a.weekDay === availability.weekDay &&
+                    a.startTime === availability.startTime &&
+                    a.headquarterId === availability.headquarterId);
+            });
+
             //No verifico sede porque ya se realizan validaciones en el post y patch para que no se creen disponibilidades simultaneas en sedes distintas
 
-            return this.doctorService.deleteAvailability(d, availability);
+            return this.doctorService.updateDoctor(d);
         });
     }
 

@@ -136,29 +136,5 @@ describe('DoctorService test', () => {
 
     });
 
-    describe('deleteAvailability', () => {
-        test("should delete availability and return the updated doctor", () => {
-
-            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctorWithAvailability);
-
-            const domainSpy = jest.spyOn(mockDoctorWithAvailability, 'deleteAvailability');
-
-            return doctorService.deleteAvailability(mockDoctorWithAvailability, mockAvailability)
-                .then(result => {
-
-                    expect(domainSpy).toHaveBeenCalledWith(mockAvailability);
-                    expect(mockDoctorRepository.updateDoctor).toHaveBeenCalledWith(mockDoctorWithAvailability);
-                    expect(result.getName()).toBe('Dr. Test 2');
-
-                    domainSpy.mockRestore();
-                });
-
-
-
-        })
-    });
-
-
-
 });
 

@@ -19,11 +19,6 @@ class DoctorService {
         return this.doctorRepository.updateDoctor(doctor)
     }
 
-    deleteAvailability(doctor, availability) {
-        let updatedDoc = doctor.deleteAvailability(availability);
-        return this.updateDoctor(updatedDoc);
-    }
-
     doctorHasHeadquarter(doctor, headquarter) {
         return doctor.getHeadquarters().some(hq => hq.getId() === headquarter.getId())
     }
