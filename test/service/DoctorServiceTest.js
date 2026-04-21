@@ -1,6 +1,7 @@
 const { describe, test, expect, beforeEach } = require('@jest/globals');
 const DoctorService = require('../../src/service/DoctorService');
 const Doctor = require('../../src/domain/Doctor');
+const Availability = require('../../src/domain/Availability.js');
 const Headquarter = require('../../src/domain/Headquarter');
 const { NotFoundException } = require('../../src/exception/HttpException');
 
@@ -10,6 +11,8 @@ describe('DoctorService test', () => {
     let mockDoctor;
     let mockHeadquarter1;
     let mockHeadquarter2;
+    let mockAvailability;
+    let mockDoctorWithAvailability;
 
     beforeEach(() => {
         // Mock DoctorRepository
@@ -30,6 +33,9 @@ describe('DoctorService test', () => {
 
         // Setup mock doctor
         mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [], [mockHeadquarter1, mockHeadquarter2], []);
+
+        mockAvailability = new Availability("MONDAY", "09:00", "17:00", mockHeadquarter1);
+        mockDoctorWithAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [mockAvailability, new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
     });
 
     describe('getDoctor', () => {
@@ -129,7 +135,6 @@ describe('DoctorService test', () => {
 
 
     });
-
 
 });
 

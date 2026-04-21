@@ -1,5 +1,5 @@
 const weekDay = require("../domain/WeekDay.js");
-const {z} = require("zod");
+const { z } = require("zod");
 const AvailabilityService = require("../service/AvailabilityService.js")
 const { BadRequestException } = require("../exception/HttpException.js")
 const formatZodErrors = require("../utils/zodFormatError.js");
@@ -15,11 +15,13 @@ const availabilitySchema = z.object({
 })
 
 const patchAvailabilityBodySchema = z.object({
-  startTime: z.iso.time().optional(),
-  endTime: z.iso.time().optional(),
-  headquarterId: z.string().optional()
+    startTime: z.iso.time().optional(),
+    endTime: z.iso.time().optional(),
+    headquarterId: z.string().optional()
 });
 
+
+//TODO: revisar cambiar el nombre porque tmbn se usan como path params en el DELETE
 const patchAvailabilityUrlParamsSchema = z.object({
     doctorId: z.string(),
     availabilityWeekDay: weekDay,
@@ -42,7 +44,7 @@ class AvailabilityController {
                 throw new BadRequestException("Validation failed", formattedErrors)
             }
             this.availabilityService.createAvailability(id, result.data)
-                .then(() => res.status(201).json({message: "availability successfully created"}))
+                .then(() => res.status(201).json({ message: "availability successfully created" }))
                 .catch(next)
         } catch (error) {
             next(error)
@@ -78,7 +80,29 @@ class AvailabilityController {
             next(error);
         }
     }
-    
+
+    deleteAvailability(req, res, next) {
+        try {
+
+            const urlParamsResult = patchAvailabilityUrlParamsSchema.safeParse(req.params);
+            if (urlParamsResult.error) {
+                const formattedErrors = formatZodErrors(urlParamsResult.error.issues);
+                throw new BadRequestException("Validation failed", formattedErrors);
+            }
+
+            const { doctorId, availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
+
+            this.availabilityService.deleteAvailability(doctorId,
+                availabilityWeekDay,
+                availabilityStartTime)
+                .then(d => res.status(204).json(d))
+                .catch(next);
+        }
+        catch (error) {
+            next(error);
+        }
+    }
+
     static instance() {
         this._instance ||= new this();
 

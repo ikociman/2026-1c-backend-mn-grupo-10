@@ -10,6 +10,8 @@ describe('AvailabilityService test', () => {
     let mockDoctorService;
     let mockHeadquarterService;
     let mockDoctor;
+    let mockDoctorWithAvailability;
+    let mockAvailability;
     let mockHeadquarter1;
     let mockHeadquarter2;
 
@@ -19,6 +21,7 @@ describe('AvailabilityService test', () => {
             getDoctor: jest.fn(),
             updateDoctor: jest.fn(),
             doctorHasHeadquarter: jest.fn(),
+            deleteAvailability: jest.fn(),
             instance: jest.fn()
         };
 
@@ -40,6 +43,10 @@ describe('AvailabilityService test', () => {
 
         // Setup mock doctor with headquarters
         mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [], [mockHeadquarter1, mockHeadquarter2], []);
+
+        mockAvailability = new Availability("MONDAY", "09:00", "17:00", mockHeadquarter1);
+
+        mockDoctorWithAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [mockAvailability, new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
 
         // Setup default mock return values
         mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
@@ -306,6 +313,20 @@ describe('AvailabilityService test', () => {
             expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('2');
             expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
             expect(availability.getHeadquarter()).toBe(mockHeadquarter1);
+        });
+    });
+
+    describe('deleteAvailability', () => {
+        test("delete with correct params", async () => {
+            const mockDoctorWithLessAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctorWithAvailability);
+            mockDoctorService.deleteAvailability.mockResolvedValue(true);
+
+            await availabilityService.deleteAvailability(mockDoctorWithAvailability.getId(), "MONDAY", "09:00");
+
+            expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(
+                mockDoctorWithLessAvailability
+            );
         });
     });
 });
