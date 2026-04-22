@@ -2,24 +2,53 @@ const { describe, expect, test, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
 
 const app = require('../../src/app');
+const DoctorRepository = require('../../src/dataBase/DoctorRepository');
+const HeadquarterRepository = require('../../src/dataBase/HeadquarterRepository');
+const Doctor = require('../../src/domain/Doctor');
+const User = require('../../src/domain/User');
+const Availability = require('../../src/domain/Availability');
+const Procedure = require('../../src/domain/Procedure');
 
 describe("Availability test", () => {
 
     let request;
+    let doctorRepository;
+    let headquarterRepository;
+    let doctor1;
+    let doctor2;
+    let headquarter1;
+    let headquarter2;
 
     beforeEach(() => {
         request = supertest(app);
+
+        // Get fresh instances of repositories
+        doctorRepository = DoctorRepository.instance();
+        headquarterRepository = HeadquarterRepository.instance();
+
+        // Get test doctors and headquarters from repositories
+        doctor1 = doctorRepository.doctors[0];
+        doctor2 = doctorRepository.doctors[1];
+        headquarter1 = headquarterRepository.headquarters[0];
+        headquarter2 = headquarterRepository.headquarters[1];
+
+        // Reset doctors' availabilities to clean state
+        const procedure = new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500);
+        const user = new User("1", "juan_perez", "password123");
+
+        doctor1.availabilities = [new Availability("MONDAY", "09:00", "17:00", headquarter1), new Availability("MONDAY", "22:00", "23:00", headquarter1)];
+        doctor2.availabilities = [new Availability("MONDAY", "09:00", "17:00", headquarter1), new Availability("MONDAY", "22:00", "23:00", headquarter1)];
     });
 
     describe('POST /doctors/:doctorId/availabilities', () => {
 
         test('should post availability correctly', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -33,10 +62,10 @@ describe("Availability test", () => {
         test('should return 404 if doctor does not exist', () => {
             const doctorId = '99999';
             const availabilityData = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -47,16 +76,16 @@ describe("Availability test", () => {
         });
 
         test('should return 409 if availabilities overlap ', () => {
-            const doctorId = '1';
-            const headquarterId = '1';
+            const doctorId = doctor1.id;
+            const headquarterId = headquarter1.id;
             const firstAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
                 headquarterId: headquarterId
             };
             const overlappingAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '14:00',
                 endTime: '18:00',
                 headquarterId: headquarterId
@@ -75,18 +104,18 @@ describe("Availability test", () => {
         });
 
         test('should not allow same time slot in different headquarters', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const firstAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'WEDNESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
             const secondAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'WEDNESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '2'
+                headquarterId: headquarter2.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -102,9 +131,9 @@ describe("Availability test", () => {
         });
 
         test('should return 404 if headquarter does not exist', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
-                weekDay: 'MONDAY',
+                weekDay: 'THURSDAY',
                 startTime: '09:00',
                 endTime: '17:00',
                 headquarterId: '99999'
@@ -118,25 +147,25 @@ describe("Availability test", () => {
         });
 
         test('should allow same time slot on different weekdays', () => {
-            const doctorId = '1';
-            const mondayAvailability = {
-                weekDay: 'MONDAY',
-                startTime: '09:00',
-                endTime: '17:00',
-                headquarterId: '1'
-            };
+            const doctorId = doctor1.id;
             const tuesdayAvailability = {
                 weekDay: 'TUESDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
+            };
+            const wednesdayAvailability = {
+                weekDay: 'WEDNESDAY',
+                startTime: '09:00',
+                endTime: '17:00',
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
-                .send(mondayAvailability)
+                .send(tuesdayAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
-                        .send(tuesdayAvailability)
+                        .send(wednesdayAvailability)
                         .then(res => {
                             expect(res.status).toBe(201);
                             expect(res.body.message).toBe('availability successfully created');
@@ -145,18 +174,18 @@ describe("Availability test", () => {
         });
 
         test('should allow adjacent time slots on same weekday', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const morningAvailability = {
-                weekDay: 'WEDNESDAY',
+                weekDay: 'THURSDAY',
                 startTime: '09:00',
                 endTime: '12:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
             const afternoonAvailability = {
-                weekDay: 'WEDNESDAY',
+                weekDay: 'THURSDAY',
                 startTime: '12:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -172,12 +201,12 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if startTime is after endTime', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
-                weekDay: 'THURSDAY',
+                weekDay: 'FRIDAY',
                 startTime: '17:00',
                 endTime: '09:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -189,11 +218,11 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if missing required field weekDay', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -205,11 +234,11 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if missing required field startTime', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
                 weekDay: 'FRIDAY',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -221,11 +250,11 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if missing required field endTime', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
                 weekDay: 'SATURDAY',
                 startTime: '09:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -237,7 +266,7 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if missing required field headquarterId', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
                 weekDay: 'SUNDAY',
                 startTime: '09:00',
@@ -253,12 +282,12 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if invalid weekDay', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const availabilityData = {
                 weekDay: 'INVALIDDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -270,18 +299,18 @@ describe("Availability test", () => {
         });
 
         test('should return 409 if partial overlap at beginning', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const firstAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '10:00',
                 endTime: '17:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
             const overlappingAvailability = {
-                weekDay: 'MONDAY',
+                weekDay: 'TUESDAY',
                 startTime: '09:00',
                 endTime: '12:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -297,18 +326,18 @@ describe("Availability test", () => {
         });
 
         test('should return 409 if one availability completely contains another', () => {
-            const doctorId = '1';
+            const doctorId = doctor1.id;
             const firstAvailability = {
-                weekDay: 'TUESDAY',
+                weekDay: 'WEDNESDAY',
                 startTime: '09:00',
                 endTime: '18:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
             const containedAvailability = {
-                weekDay: 'TUESDAY',
+                weekDay: 'WEDNESDAY',
                 startTime: '11:00',
                 endTime: '15:00',
-                headquarterId: '1'
+                headquarterId: headquarter1.id
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
@@ -327,7 +356,7 @@ describe("Availability test", () => {
     describe("PATCH /doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime", () => {
 
         test("should patch availability correctly", () => {
-            const doctorId = '2';
+            const doctorId = doctor2.id;
             const weekDay = 'MONDAY';
             const startTime = '09:00';
             const patchRequest = {
@@ -343,7 +372,7 @@ describe("Availability test", () => {
         });
 
         test("should return 404 if availability to patch does not exist", () => {
-            const doctorId = '2';
+            const doctorId = doctor2.id;
             const weekDay = 'TUESDAY';
             const startTime = '09:00';
             const patchRequest = {
@@ -359,9 +388,9 @@ describe("Availability test", () => {
         });
 
         test("should return 409 if modified availability overlaps with existing availability", () => {
-            const doctorId = '2';
+            const doctorId = doctor2.id;
             const weekDay = 'MONDAY';
-            const startTime = '09:01';
+            const startTime = '09:00';
             const patchRequest = {
                 endTime: "23:00",
             }

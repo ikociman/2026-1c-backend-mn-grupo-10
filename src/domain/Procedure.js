@@ -1,6 +1,7 @@
-class Speciality {
-    constructor(id, name, minutesDuration, cost) {
+class Procedure {
+    constructor(id, code, name, minutesDuration, cost) {
         this.id = id;
+        this.code = code;
         this.name = name;
         this.minutesDuration = minutesDuration;
         this.cost = cost;
@@ -8,6 +9,10 @@ class Speciality {
 
     getId() {
         return this.id;
+    }
+
+    getCode() {
+        return this.code
     }
 
     getName() {
@@ -22,4 +27,4 @@ class Speciality {
         return this.cost;
     }
 }
-module.exports = Speciality;
+module.exports = Procedure;

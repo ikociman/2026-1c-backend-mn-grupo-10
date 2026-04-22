@@ -22,5 +22,9 @@ class DoctorService {
     doctorHasHeadquarter(doctor, headquarter) {
         return doctor.getHeadquarters().some(hq => hq.getId() === headquarter.getId())
     }
+
+    doctorHasProcedure(doctor, procedure) {
+        return doctor.getProcedures().some(proc => proc.getId() === procedure.getId())
+    }
 }
 module.exports = DoctorService

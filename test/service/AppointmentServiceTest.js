@@ -1,0 +1,348 @@
+const { describe, test, expect, beforeEach } = require('@jest/globals');
+const AppointmentService = require('../../src/service/AppointmentService');
+const { NotFoundException, BadRequestException } = require('../../src/exception/HttpException');
+
+describe('AppointmentService test', () => {
+    let appointmentService;
+    let mockAppointmentRepository;
+
+    beforeEach(() => {
+        mockAppointmentRepository = {
+            getById: jest.fn(),
+            updateAppointment: jest.fn(),
+            getAppointments: jest.fn(),
+            save: jest.fn(),
+            instance: jest.fn()
+        };
+
+        appointmentService = new AppointmentService({
+            appointmentRepository: mockAppointmentRepository
+        });
+    });
+
+    describe('patchAppointment', () => {
+        test('Should patch appointment successfully when Appointment exists', () => {
+            const patchRequest = { id: '1', state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+            const existingAppointment = { id: 1, dateHour: '2099-01-01T10:00:00.000Z', state: 'RESERVED' };
+            const updatedAppointment = { ...existingAppointment, state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+            mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
+
+            return appointmentService.updateAppointment(patchRequest)
+                .then(result => {
+                    expect(mockAppointmentRepository.getById).toHaveBeenCalledWith('1');
+                    expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith(patchRequest);
+                    expect(result).toBe(updatedAppointment);
+                });
+        });
+
+         test("Should reject with NotFoundException when appointment doesn't exist", () => {
+             const patchRequest = { id: '999', state: 'CANCELED', reason: 'No availability' };
+
+             mockAppointmentRepository.getById.mockRejectedValue(new NotFoundException(`Appointment doesn't exist with id 999`));
+
+             return appointmentService.updateAppointment(patchRequest)
+                 .catch(error => {
+                     expect(error).toBeInstanceOf(NotFoundException);
+                     expect(error.message).toBe(`Appointment doesn't exist with id 999`);
+                     expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                 });
+         });
+
+        test('Should reject with BadRequestException when appointment already occurred', () => {
+            const patchRequest = { id: '2', state: 'DONE', reason: 'Appointment occurred' };
+            const existingAppointment = { id: 2, dateHour: '2000-01-01T10:00:00.000Z', state: 'CONFIRMED' };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+
+             return appointmentService.updateAppointment(patchRequest)
+                 .catch(error => {
+                     expect(error).toBeInstanceOf(BadRequestException);
+                     expect(error.message).toBe('Cannot update an appointment that has already occurred');
+                     expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                 });
+         });
+
+    });
+
+    describe('getAppointments', () => {
+        test('Should return appointments when repository resolves correctly', () => {
+            const results = [
+                { id: 1, medicId: '1', state: 'RESERVED' },
+                { id: 2, medicId: '1', state: 'CONFIRMED' }
+            ];
+
+            mockAppointmentRepository.getAppointments.mockResolvedValue(results);
+
+            return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined, undefined)
+                .then(data => {
+                    expect(mockAppointmentRepository.getAppointments)
+                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
+                    expect(data).toBe(results);
+                });
+        });
+
+        test('Should delegate to repository even when date range is provided', () => {
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAppointments(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined)
+                .then(data => {
+                    expect(data).toEqual([]);
+                    expect(mockAppointmentRepository.getAppointments)
+                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined);
+                });
+        });
+
+        test('Should propagate repository error when repository fails', () => {
+            mockAppointmentRepository.getAppointments.mockRejectedValue(new Error('DB error'));
+
+            return appointmentService.getAppointments(undefined, undefined, undefined, undefined, 'RESERVED', undefined)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(Error);
+                    expect(error.message).toBe('DB error');
+                });
+        });
+    });
+
+    describe('createAppointment', () => {
+        let mockDoctorService;
+        let mockPatientService;
+        let mockHeadquarterService;
+        let mockProcedureService;
+        let mockAvailabilityService;
+        let mockPlanService;
+        let mockDoctor;
+        let mockPatient;
+        let mockHeadquarter;
+        let mockProcedure;
+        let mockPlan;
+
+        beforeEach(() => {
+            mockPlan = {
+                getProcedureCoverages: jest.fn().mockReturnValue([])
+            };
+
+            mockDoctorService = {
+                getDoctor: jest.fn(),
+                doctorHasProcedure: jest.fn(),
+                instance: jest.fn()
+            };
+            mockPatientService = {
+                getPatient: jest.fn(),
+                instance: jest.fn()
+            };
+            mockHeadquarterService = {
+                getHeadquarter: jest.fn(),
+                instance: jest.fn()
+            };
+            mockProcedureService = {
+                getProcedure: jest.fn(),
+                instance: jest.fn()
+            };
+            mockAvailabilityService = {
+                isAvailable: jest.fn(),
+                instance: jest.fn()
+            };
+            mockPlanService = {
+                getCoverageLevel: jest.fn(),
+                instance: jest.fn()
+            };
+
+            appointmentService = new AppointmentService({
+                appointmentRepository: mockAppointmentRepository,
+                doctorService: mockDoctorService,
+                patientService: mockPatientService,
+                headquarterService: mockHeadquarterService,
+                procedureService: mockProcedureService,
+                availabilityService: mockAvailabilityService,
+                planService: mockPlanService
+            });
+
+            mockDoctor = {
+                getId: jest.fn().mockReturnValue(1),
+                getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }]),
+                getHeadquarters: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }])
+            };
+
+            mockPatient = {
+                getId: jest.fn().mockReturnValue(1),
+                getPlan: jest.fn().mockReturnValue(mockPlan)
+            };
+
+            mockHeadquarter = {
+                getId: jest.fn().mockReturnValue(1)
+            };
+
+            mockProcedure = {
+                getId: jest.fn().mockReturnValue(1),
+                getMinutesDuration: jest.fn().mockReturnValue(30),
+                getCost: jest.fn().mockReturnValue(100)
+            };
+        });
+
+        test('Should create appointment successfully when all validations pass', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            const createdAppointment = {
+                getId: jest.fn().mockReturnValue(1),
+                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
+                getState: jest.fn().mockReturnValue('RESERVED')
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+            mockAppointmentRepository.save.mockResolvedValue(createdAppointment);
+
+            return appointmentService.createAppointment(createRequest)
+                .then(result => {
+                    expect(mockDoctorService.getDoctor).toHaveBeenCalledWith(1);
+                    expect(mockPatientService.getPatient).toHaveBeenCalledWith(1);
+                    expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith(1);
+                    expect(mockProcedureService.getProcedure).toHaveBeenCalledWith(1);
+                    expect(mockAppointmentRepository.save).toHaveBeenCalled();
+                    expect(result).toBe(createdAppointment);
+                });
+        });
+
+        test('Should reject with BadRequestException when doctor does not perform the procedure', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(false);
+
+            return appointmentService.createAppointment(createRequest)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(BadRequestException);
+                    expect(error.message).toBe('Doctor does not perform the requested procedure');
+                    expect(mockAppointmentRepository.save).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should reject with BadRequestException when doctor is not available at requested time', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(false);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.createAppointment(createRequest)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(BadRequestException);
+                    expect(error.message).toBe('Doctor is not available at the requested time and headquarter');
+                    expect(mockAppointmentRepository.save).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should reject with BadRequestException when doctor has conflicting appointment', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            const conflictingAppointment = {
+                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:15:00.000Z'),
+                getProcedure: jest.fn().mockReturnValue(mockProcedure)
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([conflictingAppointment]);
+
+            return appointmentService.createAppointment(createRequest)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(BadRequestException);
+                    expect(error.message).toBe('Doctor is not available at the requested time and headquarter');
+                    expect(mockAppointmentRepository.save).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should propagate error when doctorService fails', () => {
+            const createRequest = {
+                doctorId: 999,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            mockDoctorService.getDoctor.mockRejectedValue(new NotFoundException('Doctor not found'));
+
+            return appointmentService.createAppointment(createRequest)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(NotFoundException);
+                    expect(mockAppointmentRepository.save).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should calculate appointment cost based on patient plan coverage', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureId: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            const createdAppointment = {
+                getId: jest.fn().mockReturnValue(1),
+                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
+                getState: jest.fn().mockReturnValue('RESERVED')
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockPlanService.getCoverageLevel.mockReturnValue('PARTIAL');
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+            mockAppointmentRepository.save.mockResolvedValue(createdAppointment);
+
+            return appointmentService.createAppointment(createRequest)
+                .then(result => {
+                    expect(mockPlanService.getCoverageLevel).toHaveBeenCalledWith(mockPlan, mockProcedure);
+                    expect(result).toBe(createdAppointment);
+                });
+        });
+    });
+});

@@ -1,5 +1,5 @@
 const DoctorService = require('../service/DoctorService');
-const HeadquarterService = require('../service/HeadquearterService');
+const HeadquarterService = require('./HeadquarterService');
 const Availability = require("../domain/Availability");
 const { ConflictException, BadRequestException, NotFoundException } = require("../exception/HttpException");
 
@@ -45,8 +45,8 @@ class AvailabilityService {
                 .getAvailabilities()
                 .find(
                     (a) =>
-                        a.weekDay == availabilityWeekDay &&
-                        a.startTime == availabilityStartTime
+                        a.weekDay === availabilityWeekDay &&
+                        a.startTime === availabilityStartTime
                 );
 
 
@@ -132,7 +132,7 @@ class AvailabilityService {
         return doctor.getAvailabilities().some((a1) => {
             return doctor
                 .getAvailabilities()
-                .filter((a2) => a1.getWeekDay() == a2.getWeekDay() && a1 !== a2)
+                .filter((a2) => a1.getWeekDay() === a2.getWeekDay() && a1 !== a2)
                 .some((a2) => this.overlap(a1, a2));
         });
     }
@@ -140,6 +140,17 @@ class AvailabilityService {
 
     overlap(a1, a2) {
         return a1.getStartTime() < a2.getEndTime() && a1.getEndTime() > a2.getStartTime();
+    }
+
+    isAvailable(doctor, headquarter ,timeSlot){
+        return doctor.getAvailabilities().some(availability =>
+            availability.getHeadquarter().getId() === headquarter.getId() && this.containsTimeSlot(availability, timeSlot))
+    }
+
+    containsTimeSlot(availability, timeSlot) {
+        return availability.getWeekDay() === timeSlot.weekDay &&
+            availability.getStartTime() <= timeSlot.startTime &&
+            availability.getEndTime() >= timeSlot.endTime;
     }
 }
 module.exports = AvailabilityService

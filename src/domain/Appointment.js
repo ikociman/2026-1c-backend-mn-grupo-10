@@ -1,0 +1,60 @@
+class Appointment{
+    constructor(id, doctor, patient, dateHour, duration, headquarter, procedure, state, historicalState = [], cost){
+        this.id = id
+        this.doctor = doctor
+        this.patient = patient
+        this.dateHour = dateHour
+        this.headquarter = headquarter
+        this.procedure = procedure
+        this.state = state
+        this.historicalState = historicalState
+        this.cost = cost
+    }
+
+    getId(){
+        return this.id
+    }
+
+    setId(id){
+        this.id = id
+    }
+
+    getDoctor(){
+        return this.doctor
+    }
+
+    getPatient(){
+        return this.patient
+    }
+
+    getUser(){
+        return this.patient;
+    }
+
+    getDateHour(){
+        return this.dateHour
+    }
+
+    getHeadquarter(){
+        return this.headquarter
+    }
+
+    getProcedure(){
+        return this.procedure
+    }
+
+    getState(){
+        return this.state
+    }
+
+    getAppointmentStates(){
+        return this.historicalState
+    }
+
+    getCost(){
+        return this.cost
+    }
+
+}
+
+module.exports = Appointment

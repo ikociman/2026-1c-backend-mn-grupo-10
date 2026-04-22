@@ -1,5 +1,5 @@
 const { describe, test, expect, beforeEach } = require('@jest/globals');
-const HeadquarterService = require('../../src/service/HeadquearterService');
+const HeadquarterService = require('../../src/service/HeadquarterService');
 const Headquarter = require('../../src/domain/Headquarter');
 const { NotFoundException } = require('../../src/exception/HttpException');
 

@@ -1,11 +1,11 @@
-const weekDay = require("../domain/WeekDay.js");
-const { z } = require("zod");
+const { WeekDay } = require("../domain/WeekDay.js");
+const {z} = require("zod");
 const AvailabilityService = require("../service/AvailabilityService.js")
 const { BadRequestException } = require("../exception/HttpException.js")
 const formatZodErrors = require("../utils/zodFormatError.js");
 
 const availabilitySchema = z.object({
-    weekDay: weekDay,
+    weekDay: WeekDay,
     startTime: z.iso.time(),
     endTime: z.iso.time(),
     headquarterId: z.string()
@@ -24,7 +24,7 @@ const patchAvailabilityBodySchema = z.object({
 //TODO: revisar cambiar el nombre porque tmbn se usan como path params en el DELETE
 const patchAvailabilityUrlParamsSchema = z.object({
     doctorId: z.string(),
-    availabilityWeekDay: weekDay,
+    availabilityWeekDay: WeekDay,
     availabilityStartTime: z.iso.time()
 });
 

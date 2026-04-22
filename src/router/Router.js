@@ -4,15 +4,20 @@ const router = express.Router();
 const SystemController = require("../controller/SystemController.js")
 const AvailabilityController = require("../controller/AvailabilityController");
 const DoctorController = require("../controller/DoctorController.js");
+const AppointmentController = require("../controller/AppointmentController")
 
 const systemController = SystemController.instance()
 const availabilityController = AvailabilityController.instance()
 const doctorController = DoctorController.instance();
+const appointmentController = AppointmentController.instance()
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
 router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { availabilityController.postAvailability(req, res, next) });
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => availabilityController.patchAvailability(req, res, next));
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => availabilityController.deleteAvailability(req, res, next));
+router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
+router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
+router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
 
 module.exports = router

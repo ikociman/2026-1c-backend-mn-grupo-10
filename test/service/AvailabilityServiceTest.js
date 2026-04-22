@@ -42,11 +42,11 @@ describe('AvailabilityService test', () => {
         mockHeadquarter2 = new Headquarter(2, 'HQ 2', 'Address 2');
 
         // Setup mock doctor with headquarters
-        mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [], [mockHeadquarter1, mockHeadquarter2], []);
+         mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1, mockHeadquarter2], []);
 
         mockAvailability = new Availability("MONDAY", "09:00", "17:00", mockHeadquarter1);
 
-        mockDoctorWithAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [mockAvailability, new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
+        mockDoctorWithAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [mockHeadquarter1, mockHeadquarter2], [mockAvailability, new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
 
         // Setup default mock return values
         mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
@@ -127,7 +127,7 @@ describe('AvailabilityService test', () => {
 
         test('should reject when doctor does not work at headquarter', () => {
             const doctorId = 1;
-            const doctorWithoutHQ = new Doctor(1, null, '12345', 'Dr. Test', [], [], [mockHeadquarter1], []);
+            const doctorWithoutHQ = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1], []);
             const invalidHeadquarter = new Headquarter(99, 'Invalid HQ', 'Invalid Address');
 
             const availabilityRequest = {
@@ -318,15 +318,14 @@ describe('AvailabilityService test', () => {
 
     describe('deleteAvailability', () => {
         test("delete with correct params", async () => {
-            const mockDoctorWithLessAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [], [mockHeadquarter1, mockHeadquarter2], [new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctorWithAvailability);
-            mockDoctorService.deleteAvailability.mockResolvedValue(true);
+            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctorWithAvailability);
 
             await availabilityService.deleteAvailability(mockDoctorWithAvailability.getId(), "MONDAY", "09:00");
 
-            expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(
-                mockDoctorWithLessAvailability
-            );
+            expect(mockDoctorService.updateDoctor).toHaveBeenCalled();
+            expect(mockDoctorWithAvailability.getAvailabilities().length).toBe(1);
+            expect(mockDoctorWithAvailability.getAvailabilities()[0].getStartTime()).toBe("22:00");
         });
     });
 });
