@@ -17,6 +17,7 @@ router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { ava
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => availabilityController.patchAvailability(req, res, next));
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => availabilityController.deleteAvailability(req, res, next));
 router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
+router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
 router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
 router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
 

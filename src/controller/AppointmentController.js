@@ -1,5 +1,5 @@
 const AppointmentService = require('../service/AppointmentService');
-const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchema } = require('../utils/AppointmentsSchema')
+const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchema, deleteAppointmentSchema } = require('../utils/AppointmentsSchema')
 const formatZodErrors = require("../utils/zodFormatError");
 const {BadRequestException} = require("../exception/HttpException");
 
@@ -12,7 +12,7 @@ class AppointmentController {
         this._instance ||= new this();
         return this._instance;
     }
-
+    
     patchAppointment(req, res, next) {
         try{
         const validatedData = patchAppointmentSchema.safeParse(req.body);
@@ -32,6 +32,14 @@ class AppointmentController {
     } catch(error) {
         next(error);}
     }
+
+    getAppointment(req, res, next) {
+        const appointmentId = req.params.appointmentId;
+        return this.appointmentService
+            .getAppointment(appointmentId)
+            .then(appointments => res.status(200).json(appointments))
+            .catch(next);
+     }
 
     getAppointments(req, res, next) {
         try{

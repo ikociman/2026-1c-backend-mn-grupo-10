@@ -58,7 +58,7 @@ class AppointmentRepository {
     getById(id) {
         return Promise.resolve()
             .then(() => {
-                const appointment = this.appointments.find(a => a.id === id.toString());
+                const appointment = this.appointments.find(a => a.id == id);
                 if (!appointment) {
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${id}`));
                 }

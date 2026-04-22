@@ -37,6 +37,10 @@ class AppointmentService {
         this._instance ||= new this();
         return this._instance;
     }
+    
+    getAppointment(appointmentId) {
+        return this.appointmentRepository.getById(appointmentId);
+    }
 
     updateAppointment(appointmentId, changes) {
         return this.appointmentRepository.getById(appointmentId)

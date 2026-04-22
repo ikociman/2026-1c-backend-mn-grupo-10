@@ -332,6 +332,27 @@ describe('Appointment integration test', () => {
                 });
         });
     });
+    
+    describe('GET /appointments/:appointmentId', () => {
+        test('Should return 200 and appointment data when exists', async () => {
+            const res = await request
+                .get('/appointments/1')
+                .expect(200);
+
+            expect(res.body).toBeDefined();
+            expect(res.body.id).toBe("1");
+        });
+
+        test('Should return 404 if appointment does not exist', async () => {
+            const res = await request
+                .get('/appointments/999')
+                .expect(404);
+
+            expect(res.body).toBeDefined();
+            expect(res.body.status).toBe(404);
+            expect(res.body.message).toContain("doesn't exist");
+        });
+    });
 
     describe('PATCH /appointments/:appointmentID', () => {
         test('Should patch appointment successfully', () => {
