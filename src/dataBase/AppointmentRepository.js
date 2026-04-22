@@ -18,6 +18,9 @@ class AppointmentRepository {
                 if (!appointment) {
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`));
                 }
+                if(changes.state){
+                    appointment.historicalState.push(appointment.state)
+                }
                 Object.assign(appointment, changes);
                 return appointment;
             });
