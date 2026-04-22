@@ -479,5 +479,32 @@ describe('Appointment integration test', () => {
                 });
         });
     });
+
+    describe('DELETE /appointments/:appointmentId', () => {
+        test('Should delete appointment successfully when appointment is RESERVED', () => {
+            return request.delete('/appointments/1')
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.id).toBe('1');
+                    expect(res.body.state).toBe('CANCELED');
+                });
+        });
+
+        test('Should return 409 when appointment is in DONE state', () => {
+            return request.delete('/appointments/3')
+                .then(res => {
+                    expect(res.status).toBe(409);
+                    expect(res.body.message).toBe('Cannot cancel appointment in DONE state');
+                });
+        });
+
+        test('Should return 404 when appointment does not exist', () => {
+            return request.delete('/appointments/999')
+                .then(res => {
+                    expect(res.status).toBe(404);
+                    expect(res.body.message).toContain("doesn't exist");
+                });
+        });
+    });
 });
 

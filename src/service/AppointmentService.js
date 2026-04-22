@@ -5,7 +5,7 @@ const AvailabilityService = require('../service/AvailabilityService')
 const HeadquarterService = require('../service/HeadquarterService')
 const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
-const {BadRequestException} = require("../exception/HttpException");
+const {BadRequestException, ConflictException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
 const {
     APPOINTMENT_STATE_RESERVED,
@@ -18,12 +18,12 @@ const {coverageMultiplicator} = require("../domain/CoverageLevel");
 
 class AppointmentService {
     constructor({appointmentRepository = AppointmentRepository.instance(),
-                patientService = PatientService.instance(),
-                doctorService = DoctorService.instance(),
-                availabilityService = AvailabilityService.instance(),
-                headquarterService = HeadquarterService.instance(),
-                procedureService = ProcedureService.instance(),
-                planService = PlanService.instance()} = {}) {
+                    patientService = PatientService.instance(),
+                    doctorService = DoctorService.instance(),
+                    availabilityService = AvailabilityService.instance(),
+                    headquarterService = HeadquarterService.instance(),
+                    procedureService = ProcedureService.instance(),
+                    planService = PlanService.instance()} = {}) {
         this.appointmentRepository = appointmentRepository
         this.patientService = patientService
         this.doctorService = doctorService
@@ -37,7 +37,7 @@ class AppointmentService {
         this._instance ||= new this();
         return this._instance;
     }
-    
+
     getAppointment(appointmentId) {
         return this.appointmentRepository.getById(appointmentId);
     }
@@ -127,6 +127,26 @@ class AppointmentService {
         const coverageLevel = this.planService.getCoverageLevel(patient.getPlan(), procedure)
         return procedure.getCost() * coverageMultiplicator(coverageLevel)
     }
+
+    isCancelable(appointment){
+        const validStatesForDelete = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
+        if (!validStatesForDelete.includes(appointment.state)) {
+            return Promise.reject(
+                new ConflictException(`Cannot cancel appointment in ${appointment.state} state`)
+            );
+        }
+        return Promise.resolve(appointment);
+    }
+
+    deleteAppointment(appointmentId) {
+        return this.appointmentRepository.getById(appointmentId)
+            .then((appointment) => this.isCancelable(appointment))
+            .then((appointment) => {
+                appointment.state = APPOINTMENT_STATE_CANCELED;
+                return this.appointmentRepository.updateAppointment(appointmentId,appointment);
+            });
+    }
+
 
 }
 

@@ -1,6 +1,12 @@
 const { describe, test, expect, beforeEach } = require('@jest/globals');
 const AppointmentService = require('../../src/service/AppointmentService');
-const { NotFoundException, BadRequestException } = require('../../src/exception/HttpException');
+const { NotFoundException, BadRequestException, ConflictException } = require('../../src/exception/HttpException');
+const {
+    APPOINTMENT_STATE_RESERVED,
+    APPOINTMENT_STATE_CONFIRMED,
+    APPOINTMENT_STATE_CANCELED,
+    APPOINTMENT_STATE_DONE
+} = require("../../src/domain/AppointmentState");
 
 describe('AppointmentService test', () => {
     let appointmentService;
@@ -378,4 +384,52 @@ describe('AppointmentService test', () => {
                 });
         });
     });
+
+    describe('deleteAppointment', () => {
+        test('Should delete appointment successfully when appointment is RESERVED', () => {
+            // Cita en estado RESERVED
+            const existingAppointment = { id: 1, state: APPOINTMENT_STATE_RESERVED, patient: 'Martin' };
+
+            // Mock que devuelve la cita
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+            mockAppointmentRepository.updateAppointment.mockResolvedValue({ ...existingAppointment, state: APPOINTMENT_STATE_CANCELED });
+
+            // Verifica que se cambió a CANCELED
+            return appointmentService.deleteAppointment('1')
+                .then(result => {
+                    expect(result.state).toBe(APPOINTMENT_STATE_CANCELED);
+                });
+        });
+
+        test('Should reject with ConflictException when appointment is in DONE state', () => {
+            // Cita ya completada
+            const existingAppointment = { id: 2, state: 'DONE', patient: 'Martin' };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+
+            // Debe rechazar
+            return appointmentService.deleteAppointment('2')
+                .catch(error => {
+                    expect(error).toBeInstanceOf(ConflictException);
+                    expect(error.message).toBe('Cannot cancel appointment in DONE state');
+                    expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should reject with NotFoundException when appointment does not exist', () => {
+            // Mock rechaza porque no existe
+            mockAppointmentRepository.getById.mockRejectedValue(
+                new NotFoundException(`Appointment doesn't exist with id 999`)
+            );
+
+            // Debe rechazar
+            return appointmentService.deleteAppointment('999')
+                .catch(error => {
+                    expect(error).toBeInstanceOf(NotFoundException);
+                    expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                });
+        });
+
+    });
+
 });

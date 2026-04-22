@@ -34,12 +34,28 @@ class AppointmentController {
     }
 
     getAppointment(req, res, next) {
-        const appointmentId = req.params.appointmentId;
-        return this.appointmentService
-            .getAppointment(appointmentId)
-            .then(appointments => res.status(200).json(appointments))
-            .catch(next);
-     }
+        try{
+            const appointmentId = req.params.appointmentId;
+            return this.appointmentService
+                .getAppointment(appointmentId)
+                .then(appointments => res.status(200).json(appointments))
+                .catch(next);
+        }catch(error){
+            next(error);
+        }
+    }
+
+    deleteAppointment(req, res, next) {
+        try{
+            const appointmentId = req.params.appointmentId;
+            return this.appointmentService
+                .deleteAppointment(appointmentId)
+                .then(data => res.status(200).json(data))
+                .catch(next);
+        } catch(error) {
+            next(error);
+        }
+    }
 
     getAppointments(req, res, next) {
         try{
