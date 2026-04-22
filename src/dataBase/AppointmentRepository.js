@@ -23,13 +23,13 @@ class AppointmentRepository {
             });
     }
 
-    getAppointments(doctorId, patientId, startDate, endDate, state, serviceId) {
+    getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
         return Promise.resolve()
             .then(() => {
                 const filters = {
                     doctorId,
                     patientId,
-                    serviceId,
+                    procedureId,
                     state,
                     startDate: startDate ? new Date(startDate) : null,
                     endDate: endDate ? new Date(endDate) : null
@@ -40,15 +40,16 @@ class AppointmentRepository {
     }
 
     matchFilters(appointment, filters) {
-        const { doctorId, patientId, serviceId, state, startDate, endDate } = filters;
+        const { doctorId, patientId, procedureId, state, startDate, endDate } = filters;
         const appointmentDate = new Date(appointment.dateHour);
         const appointmentDoctorId = appointment.getDoctor?.() ? appointment.getDoctor().getId() : appointment.doctor?.id;
         const pId = appointment.getPatient?.() ? appointment.getPatient().getId() : appointment.patient?.id;
+        const appointmentProcedureId = appointment.getProcedure?.() ? appointment.getProcedure().getId() : appointment.procedure?.id;
 
         return (
             (!doctorId || appointmentDoctorId === doctorId) &&
             (!patientId || pId === patientId) &&
-            (!serviceId || appointment.serviceId === serviceId) &&
+            (!procedureId || appointmentProcedureId === procedureId) &&
             (!state || appointment.state === state) &&
             (!startDate || appointmentDate >= startDate) &&
             (!endDate || appointmentDate <= endDate)

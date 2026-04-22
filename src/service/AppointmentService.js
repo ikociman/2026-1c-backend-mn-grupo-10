@@ -48,8 +48,8 @@ class AppointmentService {
                 .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
     }
 
-    getAppointments(doctorId, patientId, startDate, endDate, state) {
-        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state);
+    getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
+        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, procedureId);
     }
 
     validateModificationsInUpdate(appointment, changes) {
@@ -72,6 +72,7 @@ class AppointmentService {
                 return Promise.reject(new BadRequestException('You cannot set DONE before the appointment date has passed'));
             }
         }
+
 
         return Promise.resolve();
     }

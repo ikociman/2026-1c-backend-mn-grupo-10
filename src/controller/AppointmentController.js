@@ -50,10 +50,10 @@ class AppointmentController {
             return next(new BadRequestException("Validation failed", formattedErrors));
         }
 
-        const {doctorId, patientId, startDate, endDate, state, serviceId} = validatedQuery.data;
+        const {doctorId, patientId, startDate, endDate, state, procedureId} = validatedQuery.data;
 
         return this.appointmentService
-            .getAppointments(doctorId, patientId, startDate, endDate, state, serviceId)
+            .getAppointments(doctorId, patientId, startDate, endDate, state, procedureId)
             .then(appointments => res.status(200).json(appointments))
             .catch(next);
     } catch(error){

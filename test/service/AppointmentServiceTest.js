@@ -108,10 +108,10 @@ describe('AppointmentService test', () => {
 
             mockAppointmentRepository.getAppointments.mockResolvedValue(results);
 
-            return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined)
+            return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined, undefined)
                 .then(data => {
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined);
+                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
                     expect(data).toBe(results);
                 });
         });
@@ -123,7 +123,7 @@ describe('AppointmentService test', () => {
                 .then(data => {
                     expect(data).toEqual([]);
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined);
+                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined);
                 });
         });
 
