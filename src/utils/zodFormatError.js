@@ -1,4 +1,3 @@
-//TODO charlar con el grupo esto lo hizo copilot pero esta copado buen mensaje de error
 const formatZodErrors = (issues) => {
     const errorCodeMessages = {
         invalid_type: (issue) => `Expected ${issue.expected}, but received ${issue.received}`,

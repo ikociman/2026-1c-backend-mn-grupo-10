@@ -1,6 +1,11 @@
 const {z} = require("zod");
 
-const CoverageLevel = z.enum(["TOTAL", "PARTIAL", "NOT_COVERED"])
+const TOTAL_COVERAGE = "TOTAL"
+const PARTIAL_COVERAGE = "PARTIAL"
+const NOT_COVERAGE = "NOT_COVERED"
+
+const CoverageLevel = z.enum([TOTAL_COVERAGE, PARTIAL_COVERAGE, NOT_COVERAGE])
+
 
 function coverageMultiplicator(coverageLevel) {
     switch (coverageLevel) {
@@ -16,5 +21,5 @@ function coverageMultiplicator(coverageLevel) {
 }
 
 
-module.exports = {CoverageLevel, coverageMultiplicator}
+module.exports = {CoverageLevel, coverageMultiplicator, NOT_COVERAGE, PARTIAL_COVERAGE, TOTAL_COVERAGE}
 
