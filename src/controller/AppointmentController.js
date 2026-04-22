@@ -14,36 +14,42 @@ class AppointmentController {
     }
 
     patchAppointment(req, res, next) {
-        return Promise.resolve()
-            .then(() => {
-                const validatedData = patchAppointmentSchema.safeParse(req.body);
-                if (validatedData.error) {
-                    const formattedErrors = formatZodErrors(validatedData.error.issues);
-                    throw new BadRequestException("Validation failed", formattedErrors);
-                }
-                const appointmentId = req.params.appointmentId;
-                const dataWithId = { ...validatedData.data, id: appointmentId };
-                return this.appointmentService.updateAppointment(dataWithId);
-            })
+        try{
+        const validatedData = patchAppointmentSchema.safeParse(req.body);
+
+        if (validatedData.error) {
+            const formattedErrors = formatZodErrors(validatedData.error.issues);
+            return next(new BadRequestException("Validation failed", formattedErrors));
+        }
+
+        const appointmentId = req.params.appointmentId;
+        const changes = validatedData.data;
+
+        return this.appointmentService
+            .updateAppointment(appointmentId, changes)
             .then(data => res.status(200).json(data))
-            .catch(error => next(error));
+            .catch(next);
+    } catch(error) {
+        next(error);}
     }
 
     getAppointments(req, res, next) {
-        return Promise.resolve()
-            .then(() => {
-                const validatedQuery = getAppointmentsQuerySchema.safeParse(req.query);
-                if (validatedQuery.error) {
-                    const formattedErrors = formatZodErrors(validatedQuery.error.issues);
-                    throw new BadRequestException("Validation failed", formattedErrors);
-                }
+        try{
+        const validatedQuery = getAppointmentsQuerySchema.safeParse(req.query);
 
-                const {medicId, patientId, startDate, endDate, state, serviceId} = validatedQuery.data;
+        if (validatedQuery.error) {
+            const formattedErrors = formatZodErrors(validatedQuery.error.issues);
+            return next(new BadRequestException("Validation failed", formattedErrors));
+        }
 
-                return this.appointmentService.getAppointments(medicId, patientId, startDate, endDate, state, serviceId);
-            })
+        const {doctorId, patientId, startDate, endDate, state, serviceId} = validatedQuery.data;
+
+        return this.appointmentService
+            .getAppointments(doctorId, patientId, startDate, endDate, state, serviceId)
             .then(appointments => res.status(200).json(appointments))
-            .catch(error => next(error));
+            .catch(next);
+    } catch(error){
+        next(error);}
     }
 
     postAppointment(req, res, next) {

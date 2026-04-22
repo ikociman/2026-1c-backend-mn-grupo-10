@@ -8,7 +8,7 @@ const patchAppointmentSchema = z.object({
 });
 
 const getAppointmentsQuerySchema = z.object({
-    medicId: z.string().optional(),
+    doctorId: z.string().optional(),
     patientId: z.string().optional(),
     serviceId: z.string().optional(),
     startDate: z.iso.datetime().optional(),

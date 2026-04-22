@@ -22,27 +22,34 @@ describe('AppointmentService test', () => {
 
     describe('patchAppointment', () => {
         test('Should patch appointment successfully when Appointment exists', () => {
-            const patchRequest = { id: '1', state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
-            const existingAppointment = { id: 1, dateHour: '2099-01-01T10:00:00.000Z', state: 'RESERVED' };
-            const updatedAppointment = { ...existingAppointment, state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+            const appointmentId = '1';
+            const changes = { state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+            const existingAppointment = {
+                id: 1,
+                startHour: '2099-01-01T10:00:00.000Z',
+                endHour: '2099-01-01T10:30:00.000Z',
+                state: 'RESERVED'
+            };
+            const updatedAppointment = { ...existingAppointment, ...changes };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
 
-            return appointmentService.updateAppointment(patchRequest)
+            return appointmentService.updateAppointment(appointmentId, changes)
                 .then(result => {
                     expect(mockAppointmentRepository.getById).toHaveBeenCalledWith('1');
-                    expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith(patchRequest);
+                    expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith('1', changes);
                     expect(result).toBe(updatedAppointment);
                 });
         });
 
          test("Should reject with NotFoundException when appointment doesn't exist", () => {
-             const patchRequest = { id: '999', state: 'CANCELED', reason: 'No availability' };
+             const appointmentId = '999';
+             const changes = { state: 'DONE', reason: 'No availability' };
 
              mockAppointmentRepository.getById.mockRejectedValue(new NotFoundException(`Appointment doesn't exist with id 999`));
 
-             return appointmentService.updateAppointment(patchRequest)
+             return appointmentService.updateAppointment(appointmentId, changes)
                  .catch(error => {
                      expect(error).toBeInstanceOf(NotFoundException);
                      expect(error.message).toBe(`Appointment doesn't exist with id 999`);
@@ -51,34 +58,60 @@ describe('AppointmentService test', () => {
          });
 
         test('Should reject with BadRequestException when appointment already occurred', () => {
-            const patchRequest = { id: '2', state: 'DONE', reason: 'Appointment occurred' };
-            const existingAppointment = { id: 2, dateHour: '2000-01-01T10:00:00.000Z', state: 'CONFIRMED' };
+            const appointmentId = '2';
+            const changes = { state: 'DONE', reason: 'Appointment occurred' };
+            const existingAppointment = {
+                id: 2,
+                startHour: '2000-01-01T10:00:00.000Z',
+                endHour: '2000-01-01T10:30:00.000Z',
+                state: 'CONFIRMED'
+            };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
 
-             return appointmentService.updateAppointment(patchRequest)
-                 .catch(error => {
-                     expect(error).toBeInstanceOf(BadRequestException);
-                     expect(error.message).toBe('Cannot update an appointment that has already occurred');
-                     expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
-                 });
-         });
+            return appointmentService.updateAppointment(appointmentId, changes)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(BadRequestException);
+                    expect(error.message).toBe('Cannot update an appointment that has already occurred');
+                    expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                });
+        });
+
+        test('Should reject with BadRequestException when trying to update state to CANCELED', () => {
+            const appointmentId = '3';
+            const changes = { state: 'CANCELED', reason: 'Patient requested cancellation' };
+            const existingAppointment = {
+                id: 3,
+                startHour: '2099-01-01T10:00:00.000Z',
+                endHour: '2099-01-01T10:30:00.000Z',
+                state: 'CONFIRMED'
+            };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+
+            return appointmentService.updateAppointment(appointmentId, changes)
+                .catch(error => {
+                    expect(error).toBeInstanceOf(BadRequestException);
+                    expect(error.message).toBe('You cannot update an appointment to CANCELED state, use the DELETE endpoint instead');
+                    expect(mockAppointmentRepository.updateAppointment).not.toHaveBeenCalled();
+                });
+        });
 
     });
 
     describe('getAppointments', () => {
         test('Should return appointments when repository resolves correctly', () => {
             const results = [
-                { id: 1, medicId: '1', state: 'RESERVED' },
-                { id: 2, medicId: '1', state: 'CONFIRMED' }
+                { id: 1, doctorId: '1', state: 'RESERVED' },
+                { id: 2, doctorId: '1', state: 'CONFIRMED' }
             ];
 
             mockAppointmentRepository.getAppointments.mockResolvedValue(results);
 
-            return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined, undefined)
+            return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined)
                 .then(data => {
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
+                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined);
                     expect(data).toBe(results);
                 });
         });
@@ -90,7 +123,7 @@ describe('AppointmentService test', () => {
                 .then(data => {
                     expect(data).toEqual([]);
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined);
+                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined);
                 });
         });
 

@@ -4,6 +4,8 @@ class Appointment{
         this.doctor = doctor
         this.patient = patient
         this.dateHour = dateHour
+        this.duration = duration
+        this.startDate = dateHour
         this.headquarter = headquarter
         this.procedure = procedure
         this.state = state
@@ -31,10 +33,6 @@ class Appointment{
         return this.patient;
     }
 
-    getDateHour(){
-        return this.dateHour
-    }
-
     getHeadquarter(){
         return this.headquarter
     }
@@ -53,6 +51,18 @@ class Appointment{
 
     getCost(){
         return this.cost
+    }
+
+    getDateHour(){
+        return this.dateHour
+    }
+
+    getDuration(){
+        return this.duration
+    }
+
+    getStartDate(){
+        return this.startDate
     }
 
 }

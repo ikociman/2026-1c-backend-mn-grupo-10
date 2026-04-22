@@ -11,25 +11,23 @@ class AppointmentRepository {
         return this._instance;
     }
 
-    updateAppointment(updateAppointment) {
+    updateAppointment(appointmentId, changes) {
         return Promise.resolve()
             .then(() => {
-                const appointment = this.appointments.find(a => a.id == updateAppointment.id);
+                const appointment = this.appointments.find(a => a.id == appointmentId);
                 if (!appointment) {
-                    return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${updateAppointment.id}`));
+                    return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`));
                 }
-
-                const { id: _id, ...changes } = updateAppointment;
                 Object.assign(appointment, changes);
                 return appointment;
             });
     }
 
-    getAppointments(medicId, patientId, startDate, endDate, state, serviceId) {
+    getAppointments(doctorId, patientId, startDate, endDate, state, serviceId) {
         return Promise.resolve()
             .then(() => {
                 const filters = {
-                    medicId,
+                    doctorId,
                     patientId,
                     serviceId,
                     state,
@@ -42,13 +40,13 @@ class AppointmentRepository {
     }
 
     matchFilters(appointment, filters) {
-        const { medicId, patientId, serviceId, state, startDate, endDate } = filters;
+        const { doctorId, patientId, serviceId, state, startDate, endDate } = filters;
         const appointmentDate = new Date(appointment.dateHour);
-        const doctorId = appointment.getDoctor?.() ? appointment.getDoctor().getId() : appointment.doctor?.id;
+        const appointmentDoctorId = appointment.getDoctor?.() ? appointment.getDoctor().getId() : appointment.doctor?.id;
         const pId = appointment.getPatient?.() ? appointment.getPatient().getId() : appointment.patient?.id;
 
         return (
-            (!medicId || doctorId === medicId) &&
+            (!doctorId || appointmentDoctorId === doctorId) &&
             (!patientId || pId === patientId) &&
             (!serviceId || appointment.serviceId === serviceId) &&
             (!state || appointment.state === state) &&

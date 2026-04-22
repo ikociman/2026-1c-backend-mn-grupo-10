@@ -44,9 +44,10 @@ describe('AvailabilityService test', () => {
         // Setup mock doctor with headquarters
          mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1, mockHeadquarter2], []);
 
-        mockAvailability = new Availability("MONDAY", "09:00", "17:00", mockHeadquarter1);
-
-        mockDoctorWithAvailability = new Doctor(2, null, '6789', 'Dr. Test 2', [], [mockHeadquarter1, mockHeadquarter2], [mockAvailability, new Availability("MONDAY", "22:00", "23:00", mockHeadquarter1)]);
+        // Setup mock doctor with availability for deleteAvailability test
+        const availability1 = new Availability('MONDAY', '09:00', '13:00', mockHeadquarter1);
+        const availability2 = new Availability('TUESDAY', '22:00', '23:00', mockHeadquarter1);
+        mockDoctorWithAvailability = new Doctor(1, null, '12345', 'Dr. Test with Availability', [], [mockHeadquarter1, mockHeadquarter2], [availability1, availability2]);
 
         // Setup default mock return values
         mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);

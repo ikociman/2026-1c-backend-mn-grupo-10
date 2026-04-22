@@ -19,7 +19,7 @@ describe('Appointment integration test', () => {
 
     beforeEach(() => {
         request = supertest(app);
-        
+
         // Reset appointment repository for each test
         appointmentRepository = AppointmentRepository.instance();
         appointmentRepository.appointments = [];
@@ -98,8 +98,8 @@ describe('Appointment integration test', () => {
                 });
         });
 
-        test('Should filter appointments by medicId', () => {
-            return request.get('/appointments?medicId=1')
+        test('Should filter appointments by doctorId', () => {
+            return request.get('/appointments?doctorId=1')
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBe(2);
@@ -350,7 +350,7 @@ describe('Appointment integration test', () => {
                 });
         });
 
-        test('Should patch appointment with partial data', () => {
+        test('Should return 400 when trying to patch appointment to CANCELED', () => {
             const patchData = {
                 state: 'CANCELED'
             };
@@ -358,8 +358,8 @@ describe('Appointment integration test', () => {
             return request.patch('/appointments/2')
                 .send(patchData)
                 .then(res => {
-                    expect(res.status).toBe(200);
-                    expect(res.body.state).toBe('CANCELED');
+                    expect(res.status).toBe(400);
+                    expect(res.body.message).toBe('You cannot update an appointment to CANCELED state, use the DELETE endpoint instead');
                 });
         });
 
@@ -409,7 +409,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when trying to patch an appointment that already occurred', () => {
             const patchData = {
-                state: 'CANCELED',
+                state: 'DONE',
                 reason: 'Outdated appointment'
             };
 
@@ -417,7 +417,7 @@ describe('Appointment integration test', () => {
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
-                    expect(res.body.message).toBe('Cannot update an appointment that has already occurred');
+                    expect(res.body.message).toBe('Cannot update an appointment already in DONE state');
                 });
         });
 

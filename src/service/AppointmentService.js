@@ -7,11 +7,14 @@ const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
 const {BadRequestException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
+const {
+    APPOINTMENT_STATE_RESERVED,
+    APPOINTMENT_STATE_CONFIRMED,
+    APPOINTMENT_STATE_CANCELED,
+    APPOINTMENT_STATE_DONE
+} = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
-const {APPOINTMENT_STATE_RESERVED} = require("../domain/AppointmentState");
-
-const CREATE_APPOINTMENT_STATE = APPOINTMENT_STATE_RESERVED
 
 class AppointmentService {
     constructor({appointmentRepository = AppointmentRepository.instance(),
@@ -30,23 +33,43 @@ class AppointmentService {
         this.planService = planService
     }
 
-    static instance(){
+    static instance() {
         this._instance ||= new this();
         return this._instance;
     }
 
-    async updateAppointment(data) {
-        return this.appointmentRepository.getById(data.id)
-            .then(appointment => {
-                if (new Date(appointment.dateHour) < new Date()){
-                    return Promise.reject(new BadRequestException(`Cannot update an appointment that has already occurred`));
-                }
-                return this.appointmentRepository.updateAppointment(data)
-            });
+    updateAppointment(appointmentId, changes) {
+        return this.appointmentRepository.getById(appointmentId)
+            .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
+                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
     }
 
-    async getAppointments(medicId, patientId, startDate, endDate, state, serviceId) {
-        return this.appointmentRepository.getAppointments(medicId, patientId, startDate, endDate, state, serviceId);
+    getAppointments(doctorId, patientId, startDate, endDate, state) {
+        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state);
+    }
+
+    validateModificationsInUpdate(appointment, changes) {
+        const appointmentDate = new Date(appointment?.startHour || appointment?.dateHour || appointment?.startTime);
+
+        if (appointment?.state === APPOINTMENT_STATE_DONE) {
+            return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
+        }
+
+        if (appointmentDate < new Date()) {
+            return Promise.reject(new BadRequestException('Cannot update an appointment that has already occurred'));
+        }
+
+        if (changes?.state === APPOINTMENT_STATE_CANCELED) {
+            return Promise.reject(new BadRequestException('You cannot update an appointment to CANCELED state, use the DELETE endpoint instead'));
+        }
+
+        if (changes?.state === APPOINTMENT_STATE_DONE) {
+            if (appointmentDate >= new Date()) {
+                return Promise.reject(new BadRequestException('You cannot set DONE before the appointment date has passed'));
+            }
+        }
+
+        return Promise.resolve();
     }
 
     async createAppointment(request) {
@@ -57,7 +80,7 @@ class AppointmentService {
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
-            headquarter, procedure,  CREATE_APPOINTMENT_STATE, [], cost)
+            headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
         return this.appointmentRepository.save(appointment)
 
     }
@@ -84,7 +107,7 @@ class AppointmentService {
             const existingEnd = this.getEndHour(appointment.getDateHour(), appointment.getProcedure());
             const requestStart = new Date(request.dateHour);
             const requestEnd = this.getEndHour(request.dateHour, procedure);
-            
+
             return existingStart <= requestEnd && existingEnd >= requestStart;
         })
     }
