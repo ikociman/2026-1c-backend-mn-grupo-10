@@ -53,7 +53,7 @@ class AppointmentService {
     }
 
     validateModificationsInUpdate(appointment, changes) {
-        const appointmentDate = new Date(appointment?.startHour || appointment?.dateHour || appointment?.startTime);
+        const appointmentDate = new Date(appointment.startDate);
 
         if (appointment?.state === APPOINTMENT_STATE_DONE) {
             return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
