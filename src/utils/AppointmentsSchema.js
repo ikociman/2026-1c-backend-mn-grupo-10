@@ -25,7 +25,10 @@ const postAppointmentSchema = z.object({
     dateHour: z.iso.datetime(),
     headquarterId: z.string().min(1),
     procedureId: z.string().min(1)
-})
+}).refine((data) => new Date(data.dateHour) >= new Date(), {
+    message: 'Start date must be in the future',
+    path: ['dateHour']
+});
 
 module.exports = {
     patchAppointmentSchema,
