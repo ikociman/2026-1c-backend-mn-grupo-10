@@ -1,5 +1,7 @@
 const AppointmentService = require('../service/AppointmentService');
-const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchema, deleteAppointmentSchema } = require('../utils/AppointmentsSchema')
+const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchema, deleteAppointmentSchema,
+    getAvailableAppointmentsSchema
+} = require('../utils/AppointmentsSchema')
 const formatZodErrors = require("../utils/zodFormatError");
 const {BadRequestException} = require("../exception/HttpException");
 
@@ -91,6 +93,29 @@ class AppointmentController {
 
         } catch(error){
             next(error)
+        }
+    }
+
+    getAvailableAppointments(req, res, next) {
+        try{
+            const patientId = req.params.patientId;
+            const validatedQuery = getAvailableAppointmentsSchema.safeParse(req.query);
+
+            if (validatedQuery.error) {
+                const formattedErrors = formatZodErrors(validatedQuery.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
+            const {procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo} = validatedQuery.data;
+
+            this.appointmentService.getAvailableAppointments(patientId, procedureId, doctorId,
+                headquarterId, dateRangeFrom, dateRangeTo)
+                .then(appointments =>
+                    res.status(200).json(appointments))
+                .catch(next)
+
+        } catch(error){
+            next(error);
         }
     }
 }

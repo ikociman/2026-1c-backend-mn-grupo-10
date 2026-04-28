@@ -148,6 +148,9 @@ class AppointmentService {
     }
 
 
+    getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo) {
+        //uff hay que hacer un monton de cosas aca xd
+    }
 }
 
 module.exports = AppointmentService
