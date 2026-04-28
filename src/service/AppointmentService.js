@@ -148,8 +148,20 @@ class AppointmentService {
     }
 
 
-    getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo) {
-        //uff hay que hacer un monton de cosas aca xd
+    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo) {
+        const patient = await this.patientService.getPatient(patientId);
+        const procedure = await this.procedureService.getProcedure(procedureId);
+        let doctor = null
+        if(doctorId){
+            doctor = await this.doctorService.getDoctor(doctorId);
+        }
+        let headquarter = null
+        if(headquarterId) {
+            const headquarter = await this.headquarterService.getHeadquarter(headquarterId);
+        }
+
+
+
     }
 }
 
