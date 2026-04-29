@@ -157,12 +157,15 @@ class AppointmentService {
         }
         let headquarter = null
         if(headquarterId) {
-            const headquarter = await this.headquarterService.getHeadquarter(headquarterId);
+            headquarter = await this.headquarterService.getHeadquarter(headquarterId);
         }
+        return this.filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo);
+    }
 
-
+    filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo) {
 
     }
+
 }
 
 module.exports = AppointmentService
