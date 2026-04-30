@@ -59,14 +59,14 @@ class AppointmentController {
 
     getAppointments(req, res, next) {
         try{
-        const validatedQuery = getAppointmentsQuerySchema.safeParse(req.query);
+        const validatedAppointmentQuery = getAppointmentsQuerySchema.safeParse(req.query);
 
-        if (validatedQuery.error) {
-            const formattedErrors = formatZodErrors(validatedQuery.error.issues);
+        if (validatedAppointmentQuery.error) {
+            const formattedErrors = formatZodErrors(validatedAppointmentQuery.error.issues);
             return next(new BadRequestException("Validation failed", formattedErrors));
         }
 
-        const {doctorId, patientId, startDate, endDate, state, procedureId} = validatedQuery.data;
+        const {doctorId, patientId, startDate, endDate, state, procedureId} = validatedAppointmentQuery.data;
 
         return this.appointmentService
             .getAppointments(doctorId, patientId, startDate, endDate, state, procedureId)
