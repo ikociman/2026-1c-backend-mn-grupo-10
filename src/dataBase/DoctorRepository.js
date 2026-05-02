@@ -4,6 +4,10 @@ const Headquarter = require("../domain/Headquarter");
 const {NotFoundException} = require("../exception/HttpException");
 const Availability = require("../domain/Availability");
 const Procedure = require("../domain/Procedure");
+const { createLogger, formatForLog } = require("../logging/logger");
+const { Events } = require("../logging/events");
+
+const log = createLogger('DoctorRepository');
 
 class DoctorRepository {
         constructor() {
@@ -45,6 +49,7 @@ class DoctorRepository {
         if (doctor) {
             return Promise.resolve(doctor);
         }
+        log.warn(`DoctorRepository getDoctorById not found | ${formatForLog({ id })}`);
         return Promise.reject(new NotFoundException(`Doctor with id ${id} not found`));
     }
     
@@ -53,8 +58,10 @@ class DoctorRepository {
         const index = this.doctors.findIndex(d => d.id === doctor.id);
         if (index !== -1) {
             this.doctors[index] = doctor;
+            log.info(`${Events.REPOSITORY_DOCTOR_UPDATED} | ${formatForLog(doctor)}`);
             return Promise.resolve(doctor);
         }
+        log.warn(`DoctorRepository updateDoctor not found | ${formatForLog({ doctorId: doctor.id })}`);
         return Promise.reject(new NotFoundException(`Doctor with id ${doctor.id} not found`));
     }
 }

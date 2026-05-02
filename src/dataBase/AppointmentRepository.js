@@ -1,4 +1,8 @@
 const {NotFoundException} = require("../exception/HttpException");
+const { createLogger, formatForLog } = require("../logging/logger");
+const { Events } = require("../logging/events");
+
+const log = createLogger('AppointmentRepository');
 
 class AppointmentRepository {
     constructor() {
@@ -16,12 +20,16 @@ class AppointmentRepository {
             .then(() => {
                 const appointment = this.appointments.find(a => a.id == appointmentId);
                 if (!appointment) {
+                    log.warn(
+                        `AppointmentRepository updateAppointment not found | ${formatForLog({ appointmentId, storedIds: this.appointments.map((a) => a.id) })}`,
+                    );
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`));
                 }
                 if(changes.state){
                     appointment.historicalState.push(appointment.state)
                 }
                 Object.assign(appointment, changes);
+                log.info(`${Events.REPOSITORY_APPOINTMENT_UPDATED} | ${formatForLog(appointment)}`);
                 return appointment;
             });
     }
@@ -64,6 +72,9 @@ class AppointmentRepository {
             .then(() => {
                 const appointment = this.appointments.find(a => a.id == id);
                 if (!appointment) {
+                    log.warn(
+                        `AppointmentRepository getById not found | ${formatForLog({ id, storedIds: this.appointments.map((a) => a.id) })}`,
+                    );
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${id}`));
                 }
                 return appointment;
@@ -76,6 +87,7 @@ class AppointmentRepository {
                 appointment.setId(this.nextId.toString());
                 this.appointments.push(appointment);
                 this.nextId = this.nextId + 1;
+                log.info(`${Events.REPOSITORY_APPOINTMENT_SAVED} | ${formatForLog(appointment)}`);
                 return appointment;
             });
     }

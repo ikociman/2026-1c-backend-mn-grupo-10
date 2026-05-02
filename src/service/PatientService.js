@@ -1,4 +1,7 @@
 const UserRepository = require('../dataBase/PatientRepository');
+const { createLogger, formatForLog } = require('../logging/logger');
+
+const log = createLogger('PatientService');
 
 class PatientService {
     constructor({userRepository = UserRepository.instance()} = {}) {
@@ -11,8 +14,12 @@ class PatientService {
         return this._instance;
     }
 
-    getPatient(id){
-        return this.userRepository.getPatientById(id)
+    getPatient(id) {
+        log.info(`getPatient start id=${id}`);
+        return this.userRepository.getPatientById(id).then((patient) => {
+            log.info(`getPatient ok id=${id} | ${formatForLog(patient)}`);
+            return patient;
+        });
     }
 
 }

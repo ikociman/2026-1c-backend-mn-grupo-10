@@ -1,4 +1,7 @@
 const HeadquarterRepository = require('../dataBase/HeadquarterRepository');
+const { createLogger, formatForLog } = require('../logging/logger');
+
+const log = createLogger('HeadquarterService');
 
 class HeadquarterService {
     constructor({headquarterRepository = HeadquarterRepository.instance()} = {}) {
@@ -11,8 +14,12 @@ class HeadquarterService {
         return this._instance;
     }
 
-    getHeadquarter(id){
-        return this.headquarterRepository.getHeadquarterById(id)
+    getHeadquarter(id) {
+        log.info(`getHeadquarter start id=${id}`);
+        return this.headquarterRepository.getHeadquarterById(id).then((hq) => {
+            log.info(`getHeadquarter ok id=${id} | ${formatForLog(hq)}`);
+            return hq;
+        });
     }
 
 

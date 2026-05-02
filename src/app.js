@@ -1,9 +1,11 @@
 const express = require('express');
 const router = require("./router/Router.js");
 const { exceptionHandler } = require("./midleware/ExceptionHandler");
+const { requestLogger } = require("./logging/requestLogger");
 
 const app = express();
 app.use(express.json());
+app.use(requestLogger);
 app.use(router);
 app.use(exceptionHandler)
 

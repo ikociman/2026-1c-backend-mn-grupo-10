@@ -25,6 +25,8 @@
   },
   "homepage": "https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1#readme",
   "jest": {
-    "testMatch": ["**/test/**/*.js"]
+    "testMatch": [
+      "**/test/**/*.js"
+    ]
   }
 }
