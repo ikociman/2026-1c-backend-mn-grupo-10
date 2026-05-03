@@ -1,7 +1,7 @@
 const ProcedureRepository = require('../dataBase/ProcedureRepository');
 
 class ProcedureService {
-    constructor({procedureRepository = ProcedureRepository.instance()} = {}) {
+    constructor({ procedureRepository = ProcedureRepository.instance() } = {}) {
         this.procedureRepository = procedureRepository;
     }
 
@@ -11,8 +11,12 @@ class ProcedureService {
         return this._instance;
     }
 
-    getProcedure(id){
-        return this.procedureRepository.getProcedureById(id);
+    async getProcedure(code) {
+        return await this.procedureRepository.getProcedureByCode(code);
+    }
+
+    async saveProcedure(procedureData) {
+        return await this.procedureRepository.saveProcedure(procedureData);
     }
 }
 module.exports = ProcedureService
