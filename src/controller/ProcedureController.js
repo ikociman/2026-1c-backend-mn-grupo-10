@@ -52,11 +52,23 @@ class ProcedureController {
 
             this.procedureService.modifyProcedure(code,
                 bodyResult.data)
-                .then(d => res.status(200).json(d))
+                .then(p => res.status(200).json(p))
                 .catch(next);
         }
         catch (error) {
             next(error);
+        }
+    }
+
+    deleteProcedure(req, res, next) {
+        try {
+            const code = req.params.code
+
+            this.procedureService.deleteProcedure(code)
+                .then(p => res.status(204).json(p))
+                .catch(next);
+        } catch (error) {
+            next(error)
         }
     }
 

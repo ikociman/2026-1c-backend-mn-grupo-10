@@ -72,6 +72,23 @@ class ProcedureRepository {
         }
     }
 
+    async deleteProcedure(code) {
+        try {
+
+            const deletedDoc = await ProcedureModel.findOneAndDelete({ code: String(code) }).lean();
+
+            if (!deletedDoc) {
+                throw new NotFoundException(`Procedure with id ${code} not found`);
+            }
+
+            return true;
+
+        } catch (error) {
+            if (error instanceof NotFoundException) throw error;
+            throw new Error(`Delete error: ${error.message}`);
+        }
+    }
+
     async updateProcedure(code, updateData) {
         try {
             const updatedDoc = await ProcedureModel.findOneAndUpdate(

@@ -24,6 +24,10 @@ class ProcedureService {
 
     }
 
+    async deleteProcedure(code) {
+        return await this.procedureRepository.deleteProcedure(code);
+    }
+
     async saveProcedure(procedureData) {
         return await this.procedureRepository.saveProcedure(procedureData);
     }
