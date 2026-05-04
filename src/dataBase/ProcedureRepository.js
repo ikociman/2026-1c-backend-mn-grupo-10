@@ -78,7 +78,7 @@ class ProcedureRepository {
             const deletedDoc = await ProcedureModel.findOneAndDelete({ code: String(code) }).lean();
 
             if (!deletedDoc) {
-                throw new NotFoundException(`Procedure with id ${code} not found`);
+                throw new NotFoundException(`Procedure with code ${code} not found`);
             }
 
             return true;
