@@ -1,10 +1,7 @@
-const NotificationsController = require('./controllers/NotificationsController')
-const NotificationsRepository = require("./PlanService");
+const NotificationsRepository = require("../dataBase/NotificationsRepository");
 
 class NotificationsService{
-    constructor({notificationsController = NotificationsController.instance(),
-                notificationsRepository = NotificationsRepository.instance()} = {}) {
-        this.notificationsController = notificationsController;
+    constructor({notificationsRepository = NotificationsRepository.instance()} = {}) {
         this.notificationsRepository = notificationsRepository;
     }
 
@@ -15,5 +12,9 @@ class NotificationsService{
 
     getNotifications(state) {
         return this.notificationsRepository.getNotifications(state);
+    }
+
+    patchNotification(notificationId, changes) {
+        return this.notificationsRepository.updateNotification(notificationId, changes);
     }
 }

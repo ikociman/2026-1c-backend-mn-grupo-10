@@ -1,9 +1,15 @@
 const { z } = require('zod');
-const {notificationsStateEnum} = require("../domain/NotificationsState");
+const { notificationsStateEnum } = require("../domain/NotificationsState");
 
-const notificationsSchema = z.object({
-    state: notificationsStateEnum.optional(),
-    content: z.string()
-})
+const getNotificationsQuerySchema = z.object({
+    state: notificationsStateEnum.optional()
+});
 
-module.exports = notificationsSchema
+const patchNotificationSchema = z.object({
+    state: notificationsStateEnum
+});
+
+module.exports = {
+    getNotificationsQuerySchema,
+    patchNotificationSchema
+};
