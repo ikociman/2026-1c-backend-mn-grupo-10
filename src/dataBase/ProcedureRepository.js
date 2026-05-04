@@ -1,4 +1,4 @@
-const { NotFoundException } = require("../exception/HttpException");
+const { NotFoundException, BadRequestException } = require("../exception/HttpException");
 const Procedure = require("../domain/Procedure");
 const ProcedureModel = require("../dataBase/model/ProcedureDAO");
 
@@ -40,6 +40,23 @@ class ProcedureRepository {
         }
     }
 
+    async getProcedures() {
+        try {
+            const proceduresDocs = await ProcedureModel.find().lean();
+
+            return proceduresDocs.map(doc => new Procedure(
+                null, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                doc.code,
+                doc.name,
+                doc.minuteDuration,
+                doc.cost
+            ));
+        } catch (error) {
+            console.error("Error al obtener procedimientos de la DB:", error.message);
+            throw new Error("Could not retrieve procedures");
+        }
+    }
+
     async saveProcedure(data) {
         try {
             // const lastProcedure = await ProcedureModel.findOne().sort('-id').exec();
@@ -51,6 +68,34 @@ class ProcedureRepository {
 
             return await newProcedure.save();
         } catch (error) {
+            throw error;
+        }
+    }
+
+    async updateProcedure(code, updateData) {
+        try {
+            const updatedDoc = await ProcedureModel.findOneAndUpdate(
+                { code: String(code) }, // Filtro
+                { $set: updateData }, // Datos a cambiar
+                {
+                    new: true,           // Devuelve el documento modificado, no el viejo
+                    runValidators: true  // ¡Importante! Obliga a Zod/Mongoose a validar las reglas del Schema
+                }
+            ).lean();
+
+            if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
+
+            return new Procedure(
+                null, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                updatedDoc.code,
+                updatedDoc.name,
+                updatedDoc.minuteDuration,
+                updatedDoc.cost
+            );
+        } catch (error) {
+            if (error.code === 11000) {
+                throw new BadRequestException("El código del procedimiento ya está en uso");
+            }
             throw error;
         }
     }

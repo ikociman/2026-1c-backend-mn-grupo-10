@@ -15,6 +15,15 @@ class ProcedureService {
         return await this.procedureRepository.getProcedureByCode(code);
     }
 
+    async getProcedures() {
+        return await this.procedureRepository.getProcedures();
+    }
+
+    async modifyProcedure(code, data) {
+        return await this.procedureRepository.updateProcedure(code, data);
+
+    }
+
     async saveProcedure(procedureData) {
         return await this.procedureRepository.saveProcedure(procedureData);
     }

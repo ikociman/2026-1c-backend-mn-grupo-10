@@ -2,7 +2,7 @@ const ProcedureService = require("../service/ProcedureService");
 const { z } = require("zod");
 const formatZodErrors = require("../utils/zodFormatError.js");
 const { BadRequestException } = require("../exception/HttpException.js")
-const { createProcedureSchema } = require('../utils/ProcedureSchema.js');
+const { createProcedureSchema, patchProcedureSchema } = require('../utils/ProcedureSchema.js');
 
 class ProcedureController {
     constructor({ procedureService = ProcedureService.instance() } = {}) {
@@ -14,6 +14,12 @@ class ProcedureController {
         this.procedureService.getProcedure(code)
             .then(d => res.status(200).json(d))
             .catch(next);
+    }
+
+    getProcedures(req, res, next) {
+        this.procedureService.getProcedures()
+            .then(d => res.status(200).json(d))
+            .catch(next)
     }
 
     postProcedure(req, res, next) {
@@ -30,6 +36,27 @@ class ProcedureController {
                 .catch(next)
         } catch (error) {
             next(error)
+        }
+    }
+
+    patchProcedure(req, res, next) {
+        try {
+            const code = req.params.code
+            const body = req.body;
+
+            let bodyResult = patchProcedureSchema.safeParse(body);
+            if (bodyResult.error) {
+                const formattedErrors = formatZodErrors(bodyResult.error.issues);
+                throw new BadRequestException("Validation failed", formattedErrors);
+            }
+
+            this.procedureService.modifyProcedure(code,
+                bodyResult.data)
+                .then(d => res.status(200).json(d))
+                .catch(next);
+        }
+        catch (error) {
+            next(error);
         }
     }
 

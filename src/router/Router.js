@@ -22,7 +22,11 @@ router.route("/appointments").get((req, res, next) => appointmentController.getA
 router.route("/appointments").post((req, res, next) => appointmentController.postAppointment(req, res, next))
 router.route("/appointments/:appointmentId").delete((req, res, next) => appointmentController.deleteAppointment(req, res, next))
 
+router.route("/procedures").get((req, res, next) => procedureController.getProcedures(req, res, next));
 router.route("/procedures/:code").get((req, res, next) => procedureController.getProcedure(req, res, next));
 router.route("/procedures").post((req, res, next) => procedureController.postProcedure(req, res, next));
+router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
+router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
+
 
 module.exports = router

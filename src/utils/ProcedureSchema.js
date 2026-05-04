@@ -14,13 +14,19 @@ const createProcedureSchema = z.object({
     cost: z.number()
         .nonnegative("El costo no puede ser negativo")
 });
-/*
-// 1. Schema para Crear (POST) - Validamos el body
-const createProcedureSchema = z.object({
-    ...procedureBase
+
+
+const patchProcedureSchema = z.object({
+    name: z.string()
+        .min(1, "El nombre es obligatorio").optional(),
+    minuteDuration: z.number()
+        .int("Debe ser un número entero")
+        .positive("La duración debe ser mayor a 0").optional(),
+    cost: z.number()
+        .nonnegative("El costo no puede ser negativo").optional()
 });
-*/
 
 module.exports = {
-    createProcedureSchema
+    createProcedureSchema,
+    patchProcedureSchema
 };
