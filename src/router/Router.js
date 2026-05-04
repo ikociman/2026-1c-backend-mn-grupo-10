@@ -22,6 +22,5 @@ router.route("/appointments").get((req, res, next) => appointmentController.getA
 router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
 router.route("/appointments/:appointmentId").delete((req,res,next) => appointmentController.deleteAppointment(req, res, next))
 router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
-router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
 module.exports = router

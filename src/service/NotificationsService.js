@@ -13,8 +13,4 @@ class NotificationsService{
     getNotifications(state) {
         return this.notificationsRepository.getNotifications(state);
     }
-
-    patchNotification(notificationId, changes) {
-        return this.notificationsRepository.updateNotification(notificationId, changes);
-    }
 }

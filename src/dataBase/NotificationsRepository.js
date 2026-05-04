@@ -41,13 +41,6 @@ class NotificationsRepository {
             });
     }
 
-    updateNotification(notificationId, changes) {
-        return this.getById(notificationId)
-            .then(notification => {
-                Object.assign(notification, changes);
-                return notification;
-            });
-    }
 }
 
 module.exports = NotificationsRepository
