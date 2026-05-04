@@ -13,19 +13,23 @@ class NotificationsController{
         return this._instance;
     }
 
-    getNotifications(req, res, next) {
-        const validatedNotificationQuery = getNotificationsQuerySchema.safeParse(req.query);
+    async getNotifications(req, res, next) {
+        try {
+            const validatedNotificationQuery = getNotificationsQuerySchema.safeParse(req.query);
 
-        if (validatedNotificationQuery.error) {
-            const formattedErrors = formatZodErrors(validatedNotificationQuery.error.issues);
-            return next(new BadRequestException("Validation failed", formattedErrors));
+            if (validatedNotificationQuery.error) {
+                const formattedErrors = formatZodErrors(validatedNotificationQuery.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
+            const state = validatedNotificationQuery.data.state;
+
+            const notifications = await this.notificationsService.getNotifications(state);
+            return res.status(200).json(notifications);
+        } catch (error) {
+            next(error);
         }
-
-        const state = validatedNotificationQuery.data.state;
-
-        return this.notificationsService
-            .getNotifications(state)
-            .then(notifications => res.status(200).json(notifications))
-            .catch(next);
     }
 }
+
+module.exports = NotificationsController;

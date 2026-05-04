@@ -1,46 +1,70 @@
 const { NotFoundException } = require("../exception/HttpException");
+const Notification = require("../domain/Notification");
+const NotificationsDAO = require("./model/NotificationsDAO");
 
 class NotificationsRepository {
-    constructor() {
-        this.notifications = [];
-        this.nextId = 1;
-    }
-
     static instance() {
         this._instance ||= new this();
         return this._instance;
     }
 
-    save(notification) {
-        return Promise.resolve()
-            .then(() => {
-                if (!notification.id) {
-                    notification.id = this.nextId.toString();
-                    this.nextId = this.nextId + 1;
-                }
+    async getNotifications(state) {
+        try {
+            const query = state ? { state } : {};
+            const notificationsDocs = await NotificationsDAO.find(query).lean();
 
-                this.notifications.push(notification);
-                return notification;
+            return notificationsDocs.map(notificationsDocs => new Notification(
+                notificationsDocs._id.toString(),
+                notificationsDocs.senderId,
+                notificationsDocs.recipientId,
+                notificationsDocs.state
+            ));
+        } catch (error) {
+            console.error("Error retrieving notifications from DB:", error.message);
+            throw new Error("Could not retrieve notifications");
+        }
+    }
+
+    async getById(id) {
+        try {
+            const notificationDoc = await NotificationsDAO.findById(id).lean();
+
+            if (!notificationDoc) {
+                throw new NotFoundException(`Notification doesn't exist with id ${id}`);
+            }
+
+            return new Notification(
+                notificationDoc._id.toString(),
+                notificationDoc.senderId,
+                notificationDoc.recipientId,
+                notificationDoc.state
+            );
+        } catch (error) {
+            if (error instanceof NotFoundException) throw error;
+            throw new Error(`Database error: ${error.message}`);
+        }
+    }
+
+    async save(notification) {
+        try {
+            const newNotification = new NotificationsDAO({
+                senderId: notification.getSenderId(),
+                recipientId: notification.getRecipientId(),
+                state: notification.getState()
             });
+
+            const notificationsDocs = await newNotification.save();
+
+            return new Notification(
+                notificationsDocs._id.toString(),
+                notificationsDocs.senderId,
+                notificationsDocs.recipientId,
+                notificationsDocs.state
+            );
+        } catch (error) {
+            throw error;
+        }
     }
-
-    getNotifications(state) {
-        return Promise.resolve()
-            .then(() => this.notifications.filter(notification => !state || notification.state === state));
-    }
-
-    getById(id) {
-        return Promise.resolve()
-            .then(() => {
-                const notification = this.notifications.find(notification => notification.id == id);
-                if (!notification) {
-                    return Promise.reject(new NotFoundException(`Notification doesn't exist with id ${id}`));
-                }
-
-                return notification;
-            });
-    }
-
 }
 
 module.exports = NotificationsRepository

@@ -10,7 +10,9 @@ class NotificationsService{
         return this._instance;
     }
 
-    getNotifications(state) {
+    async getNotifications(state) {
         return this.notificationsRepository.getNotifications(state);
     }
 }
+
+module.exports = NotificationsService;
