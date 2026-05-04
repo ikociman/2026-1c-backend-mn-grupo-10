@@ -25,26 +25,6 @@ class NotificationsRepository {
         }
     }
 
-    async getById(id) {
-        try {
-            const notificationDoc = await NotificationsDAO.findById(id).lean();
-
-            if (!notificationDoc) {
-                throw new NotFoundException(`Notification doesn't exist with id ${id}`);
-            }
-
-            return new Notification(
-                notificationDoc._id.toString(),
-                notificationDoc.senderId,
-                notificationDoc.recipientId,
-                notificationDoc.state
-            );
-        } catch (error) {
-            if (error instanceof NotFoundException) throw error;
-            throw new Error(`Database error: ${error.message}`);
-        }
-    }
-
     async save(notification) {
         try {
             const newNotification = new NotificationsDAO({
