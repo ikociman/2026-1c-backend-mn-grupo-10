@@ -4,26 +4,26 @@ const formatZodErrors = require("./zodFormatError");
 const createProcedureSchema = z.object({
 
     code: z.string()
-        .min(3, "El código debe tener al menos 3 caracteres")
-        .max(10, "El código es demasiado largo"),
+        .min(3, "Code must be at least 3 characters long")
+        .max(10, "Code is too long"),
     name: z.string()
-        .min(1, "El nombre es obligatorio"),
+        .min(1, "Name is required"),
     minuteDuration: z.number()
-        .int("Debe ser un número entero")
-        .positive("La duración debe ser mayor a 0"),
+        .int("Duration must be an integer")
+        .positive("Duration must be greater than 0"),
     cost: z.number()
-        .nonnegative("El costo no puede ser negativo")
+        .nonnegative("Cost cannot be negative")
 });
 
 
 const patchProcedureSchema = z.object({
     name: z.string()
-        .min(1, "El nombre es obligatorio").optional(),
+        .min(1, "Name is required").optional(),
     minuteDuration: z.number()
-        .int("Debe ser un número entero")
-        .positive("La duración debe ser mayor a 0").optional(),
+        .int("Duration must be an integer")
+        .positive("Duration must be greater than 0").optional(),
     cost: z.number()
-        .nonnegative("El costo no puede ser negativo").optional()
+        .nonnegative("Cost cannot be negative").optional()
 });
 
 module.exports = {
