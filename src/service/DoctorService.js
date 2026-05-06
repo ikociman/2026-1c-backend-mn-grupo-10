@@ -26,5 +26,10 @@ class DoctorService {
     doctorHasProcedure(doctor, procedure) {
         return doctor.getProcedures().some(proc => proc.getId() === procedure.getId())
     }
+
+    getDoctorsByProcedure(procedure) {
+        return [];
+    }
+
 }
 module.exports = DoctorService
