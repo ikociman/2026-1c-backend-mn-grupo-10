@@ -111,8 +111,16 @@ class AppointmentController {
 
             this.appointmentService.getAvailableAppointments(patientId, procedureId, doctorId,
                 headquarterId, dateRangeFrom, dateRangeTo, pagination)
-                .then(appointments =>
-                    res.status(200).json(appointments))
+                .then(result =>
+                    res.status(200).json({
+                        appointments: result.appointments,
+                        pagination: {
+                            page: pagination.page,
+                            limit: pagination.limit,
+                            totalPages: result.totalPages,
+                            totalAppointments: result.totalAppointments
+                        }
+                    }))
                 .catch(next)
 
         } catch(error){

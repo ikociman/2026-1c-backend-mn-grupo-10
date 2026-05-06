@@ -176,11 +176,14 @@ class AppointmentService {
         const start = (pagination.page - 1) * pagination.limit
         const end = start + pagination.limit
 
+        const totalAppointments = availableAppointments.length
+
+        const totalPages = totalAppointments === 0 ? 0 : Math.ceil(totalAppointments / limit)
+
         return {
             appointments: availableAppointments.slice(start, end),
-            totalAppointments: availableAppointments.length,
-            page: pagination.page,
-            limit: pagination.limit
+            totalAppointments: totalAppointments,
+            totalPages: totalPages
         }
 
     }
