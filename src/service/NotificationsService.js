@@ -13,6 +13,10 @@ class NotificationsService{
     async getNotifications(state) {
         return this.notificationsRepository.getNotifications(state);
     }
+
+    async updateNotification(notificationId, changes) {
+        return this.notificationsRepository.updateNotification(notificationId, changes);
+    }
 }
 
 module.exports = NotificationsService;

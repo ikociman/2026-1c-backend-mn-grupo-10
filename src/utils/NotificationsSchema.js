@@ -5,6 +5,11 @@ const getNotificationsQuerySchema = z.object({
     state: notificationsStateEnum.optional()
 });
 
+const patchNotificationSchema = z.object({
+    state: notificationsStateEnum
+}).strict();
+
 module.exports = {
-    getNotificationsQuerySchema
+    getNotificationsQuerySchema,
+    patchNotificationSchema
 };

@@ -1,5 +1,5 @@
 const NotificationsService = require("../service/NotificationsService");
-const { getNotificationsQuerySchema } = require("../utils/NotificationsSchema");
+const { getNotificationsQuerySchema, patchNotificationSchema } = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
 const {BadRequestException} = require("../exception/HttpException");
 
@@ -26,6 +26,25 @@ class NotificationsController{
 
             const notifications = await this.notificationsService.getNotifications(state);
             return res.status(200).json(notifications);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async patchNotification(req, res, next) {
+        try {
+            const validatedNotificationBody = patchNotificationSchema.safeParse(req.body);
+
+            if (validatedNotificationBody.error) {
+                const formattedErrors = formatZodErrors(validatedNotificationBody.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
+            const notificationId = req.params.notificationId;
+            const changes = validatedNotificationBody.data;
+
+            const updatedNotification = await this.notificationsService.updateNotification(notificationId, changes);
+            return res.status(200).json(updatedNotification);
         } catch (error) {
             next(error);
         }
