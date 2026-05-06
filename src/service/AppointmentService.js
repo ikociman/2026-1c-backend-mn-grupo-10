@@ -156,7 +156,7 @@ class AppointmentService {
     }
 
 
-    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo) {
+    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo, pagination) {
         const patient = await this.patientService.getPatient(patientId);
         const procedure = await this.procedureService.getProcedure(procedureId);
         let doctor = null
@@ -167,7 +167,11 @@ class AppointmentService {
         if(headquarterId) {
             headquarter = await this.headquarterService.getHeadquarter(headquarterId);
         }
-        return await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo);
+        const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo);
+        //sort
+        //paginar
+        //return
+
     }
 
     async filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo) {
