@@ -32,8 +32,7 @@ describe('AppointmentService test', () => {
             const changes = { state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
             const existingAppointment = {
                 id: 1,
-                startHour: '2099-01-01T10:00:00.000Z',
-                endHour: '2099-01-01T10:30:00.000Z',
+                startDate: '2099-01-01T10:00:00.000Z',
                 state: 'RESERVED'
             };
             const updatedAppointment = { ...existingAppointment, ...changes };
@@ -68,8 +67,7 @@ describe('AppointmentService test', () => {
             const changes = { state: 'DONE', reason: 'Appointment occurred' };
             const existingAppointment = {
                 id: 2,
-                startHour: '2000-01-01T10:00:00.000Z',
-                endHour: '2000-01-01T10:30:00.000Z',
+                startDate: '2000-01-01T10:00:00.000Z',
                 state: 'CONFIRMED'
             };
 
@@ -88,8 +86,7 @@ describe('AppointmentService test', () => {
             const changes = { state: 'CANCELED', reason: 'Patient requested cancellation' };
             const existingAppointment = {
                 id: 3,
-                startHour: '2099-01-01T10:00:00.000Z',
-                endHour: '2099-01-01T10:30:00.000Z',
+                startDate: '2099-01-01T10:00:00.000Z',
                 state: 'CONFIRMED'
             };
 
@@ -315,7 +312,8 @@ describe('AppointmentService test', () => {
 
             const conflictingAppointment = {
                 getDateHour: jest.fn().mockReturnValue('2099-05-15T10:15:00.000Z'),
-                getProcedure: jest.fn().mockReturnValue(mockProcedure)
+                getProcedure: jest.fn().mockReturnValue(mockProcedure),
+                getState: jest.fn().mockReturnValue(APPOINTMENT_STATE_RESERVED)
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
