@@ -168,9 +168,20 @@ class AppointmentService {
             headquarter = await this.headquarterService.getHeadquarter(headquarterId);
         }
         const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo);
-        //sort
-        //paginar
-        //return
+
+        availableAppointments.sort(
+            (a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()
+        );
+
+        const start = (pagination.page - 1) * pagination.limit
+        const end = start + pagination.limit
+
+        return {
+            appointments: availableAppointments.slice(start, end),
+            totalAppointments: availableAppointments.length,
+            page: pagination.page,
+            limit: pagination.limit
+        }
 
     }
 
