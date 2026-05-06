@@ -11,25 +11,25 @@ class ProcedureService {
         return this._instance;
     }
 
-    async getProcedure(code) {
-        return await this.procedureRepository.getProcedureByCode(code);
+    getProcedure(code) {
+        return this.procedureRepository.getProcedureByCode(code);
     }
 
-    async getProcedures() {
-        return await this.procedureRepository.getProcedures();
+    getProcedures() {
+        return this.procedureRepository.getProcedures();
     }
 
-    async modifyProcedure(code, data) {
-        return await this.procedureRepository.updateProcedure(code, data);
+    modifyProcedure(code, data) {
+        return this.procedureRepository.updateProcedure(code, data);
 
     }
 
-    async deleteProcedure(code) {
-        return await this.procedureRepository.deleteProcedure(code);
+    deleteProcedure(code) {
+        return this.procedureRepository.deleteProcedure(code);
     }
 
-    async saveProcedure(procedureData) {
-        return await this.procedureRepository.saveProcedure(procedureData);
+    saveProcedure(procedureData) {
+        return this.procedureRepository.saveProcedure(procedureData);
     }
 }
 module.exports = ProcedureService

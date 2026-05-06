@@ -8,7 +8,7 @@ const createProcedureSchema = z.object({
         .max(10, "Code is too long"),
     name: z.string()
         .min(1, "Name is required"),
-    minuteDuration: z.number()
+    minutesDuration: z.number()
         .int("Duration must be an integer")
         .positive("Duration must be greater than 0"),
     cost: z.number()
@@ -19,7 +19,7 @@ const createProcedureSchema = z.object({
 const patchProcedureSchema = z.object({
     name: z.string()
         .min(1, "Name is required").optional(),
-    minuteDuration: z.number()
+    minutesDuration: z.number()
         .int("Duration must be an integer")
         .positive("Duration must be greater than 0").optional(),
     cost: z.number()

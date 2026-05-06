@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const procedureSchema = new mongoose.Schema({
     code: { type: String, unique: true },
     name: { type: String, required: true },
-    minuteDuration: { type: Number, required: true },
+    minutesDuration: { type: Number, required: true },
     cost: { type: Number, required: true }
 }, {
     // Configuración para limpiar la respuesta JSON
