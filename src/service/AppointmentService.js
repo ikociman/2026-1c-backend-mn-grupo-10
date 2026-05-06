@@ -105,7 +105,7 @@ class AppointmentService {
         }
     }
 
-    async validAppointment(doctor, dateHour, minuteDuration, existingAppointments = null) {
+    async isValidAppointment(doctor, dateHour, minuteDuration, existingAppointments = null) {
         const blockingStates = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
         const appointments = existingAppointments != null
             ? existingAppointments
@@ -260,7 +260,7 @@ class AppointmentService {
         const availabilitySlot = this.availabilitySlotFromRangeSlot(timeSlot);
         const durationMinutes = (new Date(timeSlot.end) - new Date(timeSlot.start)) / 60000;
         return this.availabilityService.isAvailable(doctor, headquarter, availabilitySlot)
-            && (await this.validAppointment(doctor, timeSlot.start, durationMinutes, existingAppointments));
+            && (await this.isValidAppointment(doctor, timeSlot.start, durationMinutes, existingAppointments));
     }
 }
 
