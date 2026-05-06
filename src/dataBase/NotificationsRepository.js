@@ -1,4 +1,4 @@
-const { NotFoundException } = require("../exception/HttpException");
+const { NotFoundException, BadRequestException } = require("../exception/HttpException");
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
 
@@ -8,42 +8,42 @@ class NotificationsRepository {
         return this._instance;
     }
 
-    async getNotifications(state) {
-        try {
-            const query = state ? { state } : {};
-            const notificationsDocs = await NotificationsDAO.find(query).lean();
+    getNotifications(recipientId, state) {
+        return Promise.resolve()
+            .then(() => {
+                const query = {};
+                if (recipientId) query.recipientId = recipientId;
+                if (state) query.state = state;
 
-            return notificationsDocs.map(notificationsDocs => new Notification(
-                notificationsDocs._id.toString(),
-                notificationsDocs.senderId,
-                notificationsDocs.recipientId,
-                notificationsDocs.state
-            ));
-        } catch (error) {
-            console.error("Error retrieving notifications from DB:", error.message);
-            throw new Error("Could not retrieve notifications");
-        }
+                return NotificationsDAO.find(query).lean()
+                    .then(docs => docs.map(doc => new Notification(
+                        doc._id.toString(),
+                        doc.senderId,
+                        doc.recipientId,
+                        doc.state
+                    )));
+            })
+            .catch(error => Promise.reject(error));
     }
 
-    async save(notification) {
-        try {
-            const newNotification = new NotificationsDAO({
-                senderId: notification.getSenderId(),
-                recipientId: notification.getRecipientId(),
-                state: notification.getState()
-            });
+    save(notification) {
+        return Promise.resolve()
+            .then(() => {
+                const newNotification = new NotificationsDAO({
+                    senderId: notification.getSenderId(),
+                    recipientId: notification.getRecipientId(),
+                    state: notification.getState()
+                });
 
-            const notificationsDocs = await newNotification.save();
-
-            return new Notification(
+                return newNotification.save();
+            })
+            .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
                 notificationsDocs.senderId,
                 notificationsDocs.recipientId,
                 notificationsDocs.state
-            );
-        } catch (error) {
-            throw error;
-        }
+            ))
+            .catch(error => Promise.reject(error));
     }
 }
 

@@ -9,6 +9,7 @@ const { NOTIFICATIONS_READ, NOTIFICATIONS_UNREAD } = require('../../src/domain/N
 describe('NotificationsService test', () => {
     let notificationsService;
     let mockNotificationsRepository;
+    const USER_ID = '1';
 
     beforeEach(() => {
         mockNotificationsRepository = {
@@ -32,9 +33,9 @@ describe('NotificationsService test', () => {
 
             mockNotificationsRepository.getNotifications.mockResolvedValue(mockNotifications);
 
-            const result = await notificationsService.getNotifications(undefined);
+            const result = await notificationsService.getNotifications(USER_ID, undefined);
 
-            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(undefined);
+            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(USER_ID, undefined);
             expect(result).toHaveLength(2);
             expect(result).toEqual(mockNotifications);
         });
@@ -47,9 +48,9 @@ describe('NotificationsService test', () => {
 
             mockNotificationsRepository.getNotifications.mockResolvedValue(mockNotifications);
 
-            const result = await notificationsService.getNotifications(NOTIFICATIONS_UNREAD);
+            const result = await notificationsService.getNotifications(USER_ID, NOTIFICATIONS_UNREAD);
 
-            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(NOTIFICATIONS_UNREAD);
+            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(USER_ID, NOTIFICATIONS_UNREAD);
             expect(result).toHaveLength(2);
             expect(result[0].getState()).toBe(NOTIFICATIONS_UNREAD);
             expect(result[1].getState()).toBe(NOTIFICATIONS_UNREAD);
@@ -62,9 +63,9 @@ describe('NotificationsService test', () => {
 
             mockNotificationsRepository.getNotifications.mockResolvedValue(mockNotifications);
 
-            const result = await notificationsService.getNotifications(NOTIFICATIONS_READ);
+            const result = await notificationsService.getNotifications(USER_ID, NOTIFICATIONS_READ);
 
-            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(NOTIFICATIONS_READ);
+            expect(mockNotificationsRepository.getNotifications).toHaveBeenCalledWith(USER_ID, NOTIFICATIONS_READ);
             expect(result).toHaveLength(1);
             expect(result[0].getState()).toBe(NOTIFICATIONS_READ);
         });
@@ -74,7 +75,7 @@ describe('NotificationsService test', () => {
             mockNotificationsRepository.getNotifications.mockRejectedValue(error);
 
             try {
-                await notificationsService.getNotifications(undefined);
+                await notificationsService.getNotifications(USER_ID, undefined);
                 fail('Should have thrown an error');
             } catch (err) {
                 expect(err).toEqual(error);
@@ -85,7 +86,7 @@ describe('NotificationsService test', () => {
         test('Should return empty array when no notifications are found', async () => {
             mockNotificationsRepository.getNotifications.mockResolvedValue([]);
 
-            const result = await notificationsService.getNotifications(NOTIFICATIONS_UNREAD);
+            const result = await notificationsService.getNotifications(USER_ID, NOTIFICATIONS_UNREAD);
 
             expect(result).toHaveLength(0);
             expect(result).toEqual([]);

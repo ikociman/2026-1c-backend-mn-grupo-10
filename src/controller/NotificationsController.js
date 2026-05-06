@@ -23,8 +23,13 @@ class NotificationsController{
             }
 
             const state = validatedNotificationQuery.data.state;
+            const userId = req.params.userId;
 
-            const notifications = await this.notificationsService.getNotifications(state);
+            if (!userId) {
+                return next(new BadRequestException('Missing user id in path'));
+            }
+
+            const notifications = await this.notificationsService.getNotifications(userId, state);
             return res.status(200).json(notifications);
         } catch (error) {
             next(error);
