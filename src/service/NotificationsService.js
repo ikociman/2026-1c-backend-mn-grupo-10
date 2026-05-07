@@ -10,8 +10,8 @@ class NotificationsService{
         return this._instance;
     }
 
-    async getNotifications(recipientId, state) {
-        return this.notificationsRepository.getNotifications(recipientId, state);
+    async getNotifications(receiverId, state) {
+        return this.notificationsRepository.getNotifications(receiverId, state);
     }
 }
 

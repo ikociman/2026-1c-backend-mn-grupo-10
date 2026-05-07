@@ -1,8 +1,8 @@
 class Notification {
-    constructor(id, senderId, recipientId, state) {
+    constructor(id, senderId, receiverId, state) {
         this.id = id;
         this.senderId = senderId;
-        this.recipientId = recipientId;
+        this.receiverId = receiverId;
         this.state = state;
     }
 
@@ -22,12 +22,12 @@ class Notification {
         this.senderId = senderId;
     }
 
-    getRecipientId() {
-        return this.recipientId;
+    getReceiverId() {
+        return this.receiverId;
     }
 
-    setRecipientId(recipientId) {
-        this.recipientId = recipientId;
+    setReceiverId(receiverId) {
+        this.receiverId = receiverId;
     }
 
     getState() {

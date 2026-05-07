@@ -8,18 +8,18 @@ class NotificationsRepository {
         return this._instance;
     }
 
-    getNotifications(recipientId, state) {
+    getNotifications(receiverId, state) {
         return Promise.resolve()
             .then(() => {
                 const query = {};
-                if (recipientId) query.recipientId = recipientId;
+                if (receiverId) query.receiverId = receiverId;
                 if (state) query.state = state;
 
                 return NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
                         doc._id.toString(),
                         doc.senderId,
-                        doc.recipientId,
+                        doc.receiverId,
                         doc.state
                     )));
             })
@@ -31,7 +31,7 @@ class NotificationsRepository {
             .then(() => {
                 const newNotification = new NotificationsDAO({
                     senderId: notification.getSenderId(),
-                    recipientId: notification.getRecipientId(),
+                    recipientId: notification.getReceiverId(),
                     state: notification.getState()
                 });
 
@@ -40,7 +40,7 @@ class NotificationsRepository {
             .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
                 notificationsDocs.senderId,
-                notificationsDocs.recipientId,
+                notificationsDocs.receiverId,
                 notificationsDocs.state
             ))
             .catch(error => Promise.reject(error));
