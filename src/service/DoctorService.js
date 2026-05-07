@@ -28,7 +28,7 @@ class DoctorService {
     }
 
     getDoctorsByProcedure(procedure) {
-        return [];
+        return this.doctorRepository.getDoctorsByProcedure(procedure)
     }
 
 }

@@ -57,5 +57,31 @@ class DoctorRepository {
         }
         return Promise.reject(new NotFoundException(`Doctor with id ${doctor.id} not found`));
     }
+
+    getDoctorsByProcedure(procedure) {
+        return undefined;
+    }
+
+    /*
+    esto es para guiarme
+     async getProcedures() {
+        try {
+            const proceduresDocs = await ProcedureModel.find().lean();
+
+            return proceduresDocs.map(doc => new Procedure(
+                null,
+                doc.code,
+                doc.name,
+                doc.minuteDuration,
+                doc.cost
+            ));
+        } catch (error) {
+            console.error("Error al obtener procedimientos de la DB:", error.message);
+            throw new Error("Could not retrieve procedures");
+        }
+    }
+
+     */
+
 }
 module.exports = DoctorRepository
