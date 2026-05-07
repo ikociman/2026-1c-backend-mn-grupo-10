@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 
 const notificationsSchema = new mongoose.Schema({
     senderId: {type: String, required: true},
-    recipientId: {type: String, required: true},
+    receiverId: {type: String, required: true},
     state: {type: String, required: true}
 },{
     toJSON: {
