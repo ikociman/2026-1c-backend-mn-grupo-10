@@ -19,57 +19,49 @@ class ProcedureRepository {
     }
 
     async getProcedureByCode(code) {
-        try {
-            const procedureDoc = await ProcedureModel.findOne({ code: String(code) }).lean();
 
-            /*if (!procedureDoc) {
-                throw new NotFoundException(`Procedure with code ${code} not found`);
-            }*/
+        const procedureDoc = await ProcedureModel.findOne({ code: String(code) }).lean();
 
-            return new Procedure(
-                procedureDoc._id,
-                procedureDoc.code,
-                procedureDoc.name,
-                procedureDoc.minutesDuration,
-                procedureDoc.cost
-            );
-        } catch (error) {
-            if (error instanceof NotFoundException) throw error;
+        /*if (!procedureDoc) {
+            throw new NotFoundException(`Procedure with code ${code} not found`);
+        }*/
 
-            throw new Error(`Database error: ${error.message}`);
-        }
+        return new Procedure(
+            procedureDoc._id,
+            procedureDoc.code,
+            procedureDoc.name,
+            procedureDoc.minutesDuration,
+            procedureDoc.cost
+        );
+
     }
 
     async getProcedures(filters) {
-        try {
-            const mongoQuery = {};
+        const mongoQuery = {};
 
-            Object.keys(filters).forEach(key => {
-                const value = filters[key];
+        Object.keys(filters).forEach(key => {
+            const value = filters[key];
 
-                if (value !== undefined && value !== null && value !== '') {
-                    if (key === 'name') {
-                        mongoQuery.name = { $regex: value, $options: 'i' };
-                    } else {
-                        mongoQuery[key] = value;
-                    }
+            if (value !== undefined && value !== null && value !== '') {
+                if (key === 'name') {
+                    mongoQuery.name = { $regex: value, $options: 'i' };
+                } else {
+                    mongoQuery[key] = value;
                 }
-            })
+            }
+        })
 
 
-            const proceduresDocs = await ProcedureModel.find(mongoQuery).exec()//.lean();
+        const proceduresDocs = await ProcedureModel.find(mongoQuery).exec()//.lean();
 
-            return proceduresDocs.map(doc => new Procedure(
-                doc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
-                doc.code,
-                doc.name,
-                doc.minutesDuration,
-                doc.cost
-            ));
-        } catch (error) {
-            console.error("Error al obtener procedimientos de la DB:", error.message);
-            throw new Error("Could not retrieve procedures");
-        }
+        return proceduresDocs.map(doc => new Procedure(
+            doc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+            doc.code,
+            doc.name,
+            doc.minutesDuration,
+            doc.cost
+        ));
+
     }
 
     async saveProcedure(data) {
@@ -118,7 +110,7 @@ class ProcedureRepository {
             // if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
 
             return new Procedure(
-                null, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                updatedDoc.id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
                 updatedDoc.code,
                 updatedDoc.name,
                 updatedDoc.minuteDuration,
