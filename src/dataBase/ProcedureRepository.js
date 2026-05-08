@@ -22,9 +22,9 @@ class ProcedureRepository {
 
         const procedureDoc = await ProcedureModel.findOne({ code: String(code) }).lean();
 
-        /*if (!procedureDoc) {
+        if (!procedureDoc) {
             throw new NotFoundException(`Procedure with code ${code} not found`);
-        }*/
+        }
 
         return new Procedure(
             procedureDoc._id,
@@ -107,7 +107,7 @@ class ProcedureRepository {
                 }
             ).lean();
 
-            // if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
+            if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
 
             return new Procedure(
                 updatedDoc.id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
