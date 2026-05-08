@@ -9,7 +9,6 @@ const procedureSchema = new mongoose.Schema({
     // Configuración para limpiar la respuesta JSON
     toJSON: {
         transform: (doc, ret) => {
-            delete ret._id;
             delete ret.__v;
             return ret;
         }

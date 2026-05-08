@@ -22,15 +22,15 @@ class ProcedureRepository {
         try {
             const procedureDoc = await ProcedureModel.findOne({ code: String(code) }).lean();
 
-            if (!procedureDoc) {
+            /*if (!procedureDoc) {
                 throw new NotFoundException(`Procedure with code ${code} not found`);
-            }
+            }*/
 
             return new Procedure(
-                procedureDoc.id,
+                procedureDoc._id,
                 procedureDoc.code,
                 procedureDoc.name,
-                procedureDoc.minuteDuration,
+                procedureDoc.minutesDuration,
                 procedureDoc.cost
             );
         } catch (error) {
@@ -40,15 +40,30 @@ class ProcedureRepository {
         }
     }
 
-    async getProcedures() {
+    async getProcedures(filters) {
         try {
-            const proceduresDocs = await ProcedureModel.find().lean();
+            const mongoQuery = {};
+
+            Object.keys(filters).forEach(key => {
+                const value = filters[key];
+
+                if (value !== undefined && value !== null && value !== '') {
+                    if (key === 'name') {
+                        mongoQuery.name = { $regex: value, $options: 'i' };
+                    } else {
+                        mongoQuery[key] = value;
+                    }
+                }
+            })
+
+
+            const proceduresDocs = await ProcedureModel.find(mongoQuery).exec()//.lean();
 
             return proceduresDocs.map(doc => new Procedure(
-                null, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                doc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
                 doc.code,
                 doc.name,
-                doc.minuteDuration,
+                doc.minutesDuration,
                 doc.cost
             ));
         } catch (error) {
@@ -100,7 +115,7 @@ class ProcedureRepository {
                 }
             ).lean();
 
-            if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
+            // if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
 
             return new Procedure(
                 null, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual

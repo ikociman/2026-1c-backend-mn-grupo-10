@@ -15,8 +15,8 @@ class ProcedureService {
         return this.procedureRepository.getProcedureByCode(code);
     }
 
-    getProcedures() {
-        return this.procedureRepository.getProcedures();
+    getProcedures(filters) {
+        return this.procedureRepository.getProcedures(filters);
     }
 
     modifyProcedure(code, data) {

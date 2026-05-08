@@ -17,7 +17,8 @@ class ProcedureController {
     }
 
     getProcedures(req, res, next) {
-        this.procedureService.getProcedures()
+        const filters = req.query;
+        this.procedureService.getProcedures(filters)
             .then(d => res.status(200).json(d))
             .catch(next)
     }
