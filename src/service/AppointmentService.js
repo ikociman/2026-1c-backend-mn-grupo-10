@@ -7,6 +7,8 @@ const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
 const {BadRequestException, ConflictException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
+const Notification = require("../domain/Notification");
+const NotificationsService = require("../service/NotificationsService");
 const {
     APPOINTMENT_STATE_RESERVED,
     APPOINTMENT_STATE_CONFIRMED,
@@ -23,6 +25,7 @@ class AppointmentService {
                     availabilityService = AvailabilityService.instance(),
                     headquarterService = HeadquarterService.instance(),
                     procedureService = ProcedureService.instance(),
+                    notificationsService = NotificationsService.instance(),
                     planService = PlanService.instance()} = {}) {
         this.appointmentRepository = appointmentRepository
         this.patientService = patientService
@@ -31,6 +34,7 @@ class AppointmentService {
         this.headquarterService = headquarterService
         this.procedureService = procedureService
         this.planService = planService
+        this.notificationsService = notificationsService
     }
 
     static instance() {
@@ -46,6 +50,16 @@ class AppointmentService {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
                 .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
+
+        if(changes.state === APPOINTMENT_STATE_CONFIRMED) {
+            const newNotification = new Notification(
+                null, // El primer campo es el del que manda.
+                appointment.patient, // El segundo el que recibe.
+                APPOINTMENT_STATE_CONFIRMED, // Estado del appointment en la notificación.
+                "Appointment accepted", // Razon de notificacion
+                null // Procedimiento asociado.
+            )
+        }
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
@@ -86,6 +100,11 @@ class AppointmentService {
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
             headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
+
+        const newNotification = new Notification(
+           patient, doctor, APPOINTMENT_STATE_RESERVED, null, procedure
+        )
+        notificationsService.createNotifications(doctor, newNotification)
         return this.appointmentRepository.save(appointment)
 
     }
