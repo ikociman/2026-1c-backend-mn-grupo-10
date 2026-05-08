@@ -48,8 +48,9 @@ class AppointmentController {
     deleteAppointment(req, res, next) {
         try{
             const appointmentId = req.params.appointmentId;
+            const userId = req.params.userId;
             return this.appointmentService
-                .deleteAppointment(appointmentId)
+                .deleteAppointment(appointmentId, userId)
                 .then(data => res.status(200).json(data))
                 .catch(next);
         } catch(error) {

@@ -18,6 +18,6 @@ router.route("/appointments/:appointmentId").patch((req, res, next) => appointme
 router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
 router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
 router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
-router.route("/appointments/:appointmentId").delete((req,res,next) => appointmentController.deleteAppointment(req, res, next))
+router.route("/appointments/:userId/:appointmentId").delete((req,res,next) => appointmentController.deleteAppointment(req, res, next))
 
 module.exports = router

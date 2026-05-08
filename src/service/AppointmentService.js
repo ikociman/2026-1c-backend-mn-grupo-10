@@ -54,7 +54,7 @@ class AppointmentService {
         if(changes.state === APPOINTMENT_STATE_CONFIRMED) {
             const newNotification = new Notification(
                 null, // El primer campo es el del que manda.
-                appointment.patient, // El segundo el que recibe.
+                appointment.patientId, // El segundo el que recibe.
                 APPOINTMENT_STATE_CONFIRMED, // Estado del appointment en la notificación.
                 "Appointment accepted", // Razon de notificacion
                 null // Procedimiento asociado.
@@ -157,13 +157,16 @@ class AppointmentService {
         return Promise.resolve(appointment);
     }
 
-    deleteAppointment(appointmentId) {
+    deleteAppointment(appointmentId, userId) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
                 return this.appointmentRepository.updateAppointment(appointmentId,appointment);
             });
+         const newNotification = new Notification(
+             null, userId, APPOINTMENT_STATE_CANCELED, null, null
+         )
     }
 
 
