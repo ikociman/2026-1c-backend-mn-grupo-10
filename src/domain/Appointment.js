@@ -11,6 +11,7 @@ class Appointment{
         this.state = state
         this.historicalState = historicalState
         this.cost = cost
+        this.cancellationReason = null
     }
 
     getId(){
@@ -63,6 +64,10 @@ class Appointment{
 
     getStartDate(){
         return this.startDate
+    }
+
+    getCancellationReason(){
+        return this.cancellationReason;
     }
 
 }

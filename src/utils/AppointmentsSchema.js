@@ -1,6 +1,10 @@
 const { z } = require('zod');
 const { appointmentStateEnum } = require('../domain/AppointmentState');
 
+const deleteAppointmentSchema = z.object({
+    reason: z.string().min(5, "El motivo debe tener al menos 5 caracteres")
+});
+
 const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
     patient: z.string().min(1).optional(),
@@ -48,6 +52,7 @@ module.exports = {
     patchAppointmentSchema,
     getAppointmentsQuerySchema,
     postAppointmentSchema,
-    getAvailableAppointmentsSchema
+    getAvailableAppointmentsSchema,
+    deleteAppointmentSchema
 };
 
