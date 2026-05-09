@@ -143,15 +143,35 @@ class AppointmentService {
                 new ConflictException(`Cannot cancel appointment in ${appointment.state} state`)
             );
         }
+
+        const now = new Date();
+        const appointmentDate = new Date(appointment.getDateHour());
+        const diffMs = appointmentDate - now;
+        const oneHourMs = 60 * 60 * 1000;
+
+        if (diffMs < oneHourMs) {
+            return Promise.reject(
+                new ConflictException(
+                    'Appointments can only be canceled up to 1 hour before'
+                )
+            );
+        }
+
         return Promise.resolve(appointment);
     }
 
-    deleteAppointment(appointmentId) {
+    deleteAppointment(appointmentId, reason) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
-                return this.appointmentRepository.updateAppointment(appointmentId,appointment);
+                // Agregar el motivo al historicalState o crear campo cancellationReason
+                appointment.historicalState.push({
+                    state: APPOINTMENT_STATE_CANCELED,
+                    reason: reason,
+                    canceledAt: new Date()
+                });
+                return this.appointmentRepository.updateAppointment(appointmentId, appointment);
             });
     }
 
