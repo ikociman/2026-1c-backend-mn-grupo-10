@@ -33,21 +33,33 @@ class AppointmentRepository {
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
-        return Promise.resolve()
-            .then(() => {
-                const filters = {
-                    doctorId,
-                    patientId,
-                    procedureId,
-                    state,
-                    startDate: startDate ? new Date(startDate) : null,
-                    endDate: endDate ? new Date(endDate) : null
-                };
-
-                return this.appointments.filter(appointment => this.matchFilters(appointment, filters));
-        });
+        const query = {};
+        if (doctorId) {
+            query['doctor.id'] = doctorId;
+        }
+        if (patientId) {
+            query['patient.id'] = patientId;
+        }
+        if (procedureId) {
+            query['procedure.id'] = procedureId;
+        }
+        if (state) {
+            query.state = state;
+        }
+        if (startDate || endDate) {
+            query.dateHour = {};
+            if (startDate) {
+                query.dateHour.$gte = new Date(startDate);
+            }
+            if (endDate) {
+                query.dateHour.$lte = new Date(endDate);
+            }
+        }
+        return AppointmentDao.find(query);
     }
 
+    /*
+    Innecesario se hace la consulta en mongo
     matchFilters(appointment, filters) {
         const { doctorId, patientId, procedureId, state, startDate, endDate } = filters;
         const appointmentDate = new Date(appointment.dateHour);
@@ -64,6 +76,7 @@ class AppointmentRepository {
             (!endDate || appointmentDate <= endDate)
         );
     }
+    */
 
     getById(id) {
         return AppointmentDao.findById(id)
