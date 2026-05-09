@@ -1,26 +1,25 @@
-import mongoose from "mongoose";
-import {WeekDay} from "../../domain/WeekDay";
-import Datetime from "zod/src/v3/benchmarks/datetime";
+const mongoose = require("mongoose");
+const { WeekDay } = require("../../domain/WeekDay");
 
 const doctorAvailabilitySchema = new mongoose.Schema({
     weekDay: {
         type: String,
-        enum: WeekDay,
+        enum: Object.values(WeekDay),
         required: true,
     },
     startTime: {
-        type: Datetime,
+        type: String,
         required: true
     },
     endTime: {
-        type: Datetime,
+        type: String,
         required: true
     },
     headquarterId: {
         type: String,
         required: true
     }
-})
+});
 
 const doctorSchema = new mongoose.Schema({
     userId: {
@@ -46,8 +45,12 @@ const doctorSchema = new mongoose.Schema({
         default: []
     },
     availabilities: {
-        type: doctorAvailabilitySchema,
+        type: [doctorAvailabilitySchema],
         required: true,
         default: []
     }
-})
+});
+
+const DoctorDao = mongoose.model('Doctor', doctorSchema);
+
+module.exports = DoctorDao;

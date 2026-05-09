@@ -27,8 +27,8 @@ class DoctorService {
         return doctor.getProcedures().some(proc => proc.getId() === procedure.getId())
     }
 
-    getDoctorsByProcedure(procedure) {
-        return this.doctorRepository.getDoctorsByProcedure(procedure)
+    async getDoctorsByProcedure(procedureId) {
+        return this.doctorRepository.getDoctorsByProcedure(procedureId)
     }
 
 }

@@ -1,6 +1,13 @@
 const express = require('express');
 const router = require("./router/Router.js");
 const { exceptionHandler } = require("./midleware/ExceptionHandler");
+const dotenv = require('dotenv');
+const connectDB = require('./config/db.js');
+
+dotenv.config();
+
+connectDB();
+
 
 const app = express();
 app.use(express.json());

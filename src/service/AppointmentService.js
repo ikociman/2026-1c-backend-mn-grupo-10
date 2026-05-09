@@ -190,7 +190,7 @@ class AppointmentService {
 
     async filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo) {
         const appointmentsCost = this.getAppointmentCost(patient, procedure);
-        let doctors = doctor ? [doctor] : this.doctorService.getDoctorsByProcedure(procedure)
+        let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
         doctors = doctors.filter(d =>
             !headquarter || d.getHeadquarter().getId() === headquarter.getId())
         const slots = this.buildTimeSlotsBetween(dateRangeFrom, dateRangeTo, procedure.getMinutesDuration());
