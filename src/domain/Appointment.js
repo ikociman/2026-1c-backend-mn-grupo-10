@@ -70,6 +70,10 @@ class Appointment{
         return this.cancellationReason;
     }
 
+    getHistoricalState(){
+        return this.historicalState;
+    }
+
 }
 
 module.exports = Appointment

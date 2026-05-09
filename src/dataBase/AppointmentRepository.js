@@ -1,5 +1,5 @@
 const {NotFoundException} = require("../exception/HttpException");
-const AppointmentModel = require("./model/AppointmentDao");
+const { AppointmentDao } = require("./model/AppointmentDao");
 
 class AppointmentRepository {
     constructor() {
@@ -73,7 +73,7 @@ class AppointmentRepository {
 
     save(appointment){
 
-        return new AppointmentModel({
+        return new AppointmentDao({
             patient: {
                 id: appointment.getPatient().getId(),
                 name: appointment.getPatient().getName()

@@ -8,7 +8,7 @@ const Procedure = require("../domain/Procedure");
 class DoctorRepository {
         constructor() {
             const user = new User("1", "juan_perez", "password123");
-            const procedure = new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500);
+            const procedure = new Procedure("1", "CONS001", "Consulta Cardiología", 30, 500);
             const hq1 = new Headquarter("1", "Sanatorio 123", "Calle 123");
             const hq2 = new Headquarter("2", "Sanatorio 456", "Calle 456");
             
