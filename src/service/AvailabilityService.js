@@ -1,6 +1,7 @@
 const DoctorService = require('../service/DoctorService');
 const HeadquarterService = require('./HeadquarterService');
 const Availability = require("../domain/Availability");
+const { AvailabilityDto } = require("../dto/DoctorDto");
 const { ConflictException, BadRequestException, NotFoundException } = require("../exception/HttpException");
 
 class AvailabilityService {
@@ -75,7 +76,8 @@ class AvailabilityService {
                     );
                 }
 
-                return this.doctorService.updateDoctor(d);
+return this.doctorService.updateDoctor(d)
+                    .then(() => AvailabilityDto.fromAvailability(availability));
             };
 
             if (request.headquarterId) {

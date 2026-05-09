@@ -1,4 +1,5 @@
 const DoctorRepository = require('../dataBase/DoctorRepository');
+const { DoctorDto } = require('../dto/DoctorDto');
 
 class DoctorService {
     constructor({ doctorRepository = DoctorRepository.instance() } = {}) {
@@ -13,6 +14,7 @@ class DoctorService {
 
     getDoctor(id) {
         return this.doctorRepository.getDoctorById(id)
+            .then(doctor => DoctorDto.fromDoctor(doctor));
     }
 
     updateDoctor(doctor) {
