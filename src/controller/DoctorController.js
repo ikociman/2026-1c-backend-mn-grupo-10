@@ -6,94 +6,6 @@ const formatZodErrors = require("../utils/zodFormatError.js");
 const { availabilityUrlParamsSchema, patchAvailabilityBodySchema, postAvailabilitySchema } = require("../utils/AvailabilitySchema.js");
 const DoctorService = require("../service/DoctorService");
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     Doctor:
- *       type: object
- *       properties:
- *         id:
- *           type: string
- *           description: Doctor unique identifier
- *         name:
- *           type: string
- *           description: Doctor name
- *         registration:
- *           type: string
- *           description: Doctor registration number
- *     AvailabilityRequest:
- *       type: object
- *       required:
- *         - weekDay
- *         - startTime
- *         - endTime
- *         - headquarterId
- *       properties:
- *         weekDay:
- *           type: string
- *           enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
- *         startTime:
- *           type: string
- *           format: time
- *           description: ISO 8601 time format (HH:mm:ss)
- *         endTime:
- *           type: string
- *           format: time
- *           description: ISO 8601 time format (HH:mm:ss)
- *         headquarterId:
- *           type: string
- *     AvailabilityUpdate:
- *       type: object
- *       properties:
- *         weekDay:
- *           type: string
- *           enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
- *         startTime:
- *           type: string
- *           format: time
- *         endTime:
- *           type: string
- *           format: time
- *         headquarterId:
- *           type: string
- *     AvailabilityResponse:
- *       type: object
- *       properties:
- *         weekDay:
- *           type: string
- *         startTime:
- *           type: string
- *         endTime:
- *           type: string
- *         headquarterId:
- *           type: string
- *   responses:
- *     AvailabilityCreated:
- *       type: object
- *       properties:
- *         message:
- *           type: string
- *           example: availability successfully created
- *     AvailabilityUpdated:
- *       type: object
- *       properties:
- *         weekDay:
- *           type: string
- *         startTime:
- *           type: string
- *         endTime:
- *           type: string
- *         headquarterId:
- *           type: string
- *     AvailabilityDeleted:
- *       type: object
- *       properties:
- *         message:
- *           type: string
- *           example: availability successfully deleted
- */
-
 class DoctorController {
     constructor({ availabilityService = AvailabilityService.instance(), doctorService = DoctorService.instance() } = {}) {
         this.availabilityService = availabilityService;
@@ -102,7 +14,7 @@ class DoctorController {
 
     /**
      * @swagger
-     * /api/doctors/{id}:
+     * /doctors/{id}:
      *   get:
      *     summary: Get a doctor by ID
      *     tags: [Doctors]
@@ -119,7 +31,7 @@ class DoctorController {
      *         content:
      *           application/json:
      *             schema:
-     *               $ref: '#/components/schemas/Doctor'
+     *               $ref: '#/components/schemas/DoctorResponse'
      *       404:
      *         description: Doctor not found
      */
@@ -132,7 +44,7 @@ class DoctorController {
 
     /**
      * @swagger
-     * /api/doctors/{doctorId}/availabilities:
+     * /doctors/{doctorId}/availabilities:
      *   post:
      *     summary: Create a new availability for a doctor
      *     tags: [Doctors]
@@ -147,7 +59,7 @@ class DoctorController {
      *       content:
      *         application/json:
      *           schema:
-     *             $ref: '#/components/schemas/AvailabilityRequest'
+     *             $ref: '#/components/schemas/CreateAvailabilityRequest'
      *     responses:
      *       201:
      *         description: Availability created
@@ -179,7 +91,7 @@ class DoctorController {
 
     /**
      * @swagger
-     * /api/doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
+     * /doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
      *   patch:
      *     summary: Update an existing availability for a doctor
      *     tags: [Doctors]
@@ -205,7 +117,7 @@ class DoctorController {
      *       content:
      *         application/json:
      *           schema:
-     *             $ref: '#/components/schemas/AvailabilityUpdate'
+     *             $ref: '#/components/schemas/UpdateAvailabilityRequest'
      *     responses:
      *       200:
      *         description: Availability updated
@@ -252,7 +164,7 @@ class DoctorController {
 
     /**
      * @swagger
-     * /api/doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
+     * /doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
      *   delete:
      *     summary: Delete an availability for a doctor
      *     tags: [Doctors]
