@@ -1,4 +1,5 @@
 const {NotFoundException} = require("../exception/HttpException");
+const AppointmentModel = require("./model/AppointmentDao");
 
 class AppointmentRepository {
     constructor() {
@@ -71,13 +72,36 @@ class AppointmentRepository {
     }
 
     save(appointment){
-        return Promise.resolve()
-            .then(() => {
-                appointment.setId(this.nextId.toString());
-                this.appointments.push(appointment);
-                this.nextId = this.nextId + 1;
-                return appointment;
-            });
+
+        return new AppointmentModel({
+            patient: {
+                id: appointment.getPatient().getId(),
+                name: appointment.getPatient().getName()
+            },
+            doctor: {
+                id: appointment.getDoctor().getId(),
+                name: appointment.getDoctor().getName(),
+                registration: appointment.getDoctor().getRegistration()
+            },
+            dateHour: appointment.getDateHour(),
+            duration: appointment.getDuration(),
+            headquarter: {
+                name: appointment.getHeadquarter().getName(),
+                address: appointment.getHeadquarter().getAddress()
+            },
+            procedure: {
+                code: appointment.getProcedure().getCode(),
+                name: appointment.getProcedure().getName(),
+            },
+            state: appointment.getState(),
+            historicalState: appointment.getHistoricalState().map(hs => ({
+                dateHour: hs.dateHour,
+                state: hs.state,
+                reason: hs.reason
+            })),
+            cost: appointment.getCost()
+        }).save();
+        
     }
 
 }
