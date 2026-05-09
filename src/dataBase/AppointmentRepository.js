@@ -13,17 +13,22 @@ class AppointmentRepository {
     }
 
     updateAppointment(appointmentId, changes) {
-        return Promise.resolve()
-            .then(() => {
-                const appointment = this.appointments.find(a => a.id == appointmentId);
+        return AppointmentDao.findById(appointmentId)
+            .then(appointment => {
                 if (!appointment) {
-                    return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`));
+                    return Promise.reject(
+                        new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`)
+                    );
                 }
-                if(changes.state){
-                    appointment.historicalState.push(appointment.state)
+                if (changes.state) {
+                    appointment.historicalState.push({
+                        dateHour: new Date(),
+                        state: appointment.state,
+                        reason: changes.reason || ''
+                    });
                 }
                 Object.assign(appointment, changes);
-                return appointment;
+                return appointment.save();
             });
     }
 
@@ -61,9 +66,8 @@ class AppointmentRepository {
     }
 
     getById(id) {
-        return Promise.resolve()
-            .then(() => {
-                const appointment = this.appointments.find(a => a.id == id);
+        return AppointmentDao.findById(id)
+            .then(appointment => {
                 if (!appointment) {
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${id}`));
                 }
