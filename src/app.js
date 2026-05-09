@@ -8,7 +8,7 @@ const swaggerController = SwaggerController.instance();
 
 const app = express();
 app.use(express.json());
-app.use('/api', router);
+app.use(router);
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerController.getSpec()));
 app.get('/swagger.json', (req, res) => swaggerController.getDocs(req, res));
 app.use(exceptionHandler)
