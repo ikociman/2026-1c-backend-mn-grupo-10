@@ -25,16 +25,20 @@ class DoctorController {
      *         schema:
      *           type: string
      *         description: Doctor unique identifier
-     *     responses:
-     *       200:
-     *         description: Doctor found
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/DoctorResponse'
-     *       404:
-     *         description: Doctor not found
-     */
+*     responses:
+ *       200:
+ *         description: Doctor found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DoctorResponse'
+ *       404:
+ *         description: Doctor not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     getDoctor(req, res, next) {
         const id = req.params.id;
         this.doctorService.getDoctor(id)
@@ -60,18 +64,36 @@ class DoctorController {
      *         application/json:
      *           schema:
      *             $ref: '#/components/schemas/CreateAvailabilityRequest'
-     *     responses:
-     *       201:
-     *         description: Availability created
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/AvailabilityCreated'
-     *       400:
-     *         description: Validation error or doctor does not work at this headquarter
-     *       409:
-     *         description: Availability overlap
-     */
+*     responses:
+ *       201:
+ *         description: Availability created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: availability successfully created
+ *       400:
+ *         description: Validation error or doctor does not work at this headquarter
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Doctor not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Availability overlap
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     postAvailability(req, res, next) {
         try {
             const body = req.body
@@ -118,20 +140,32 @@ class DoctorController {
      *         application/json:
      *           schema:
      *             $ref: '#/components/schemas/UpdateAvailabilityRequest'
-     *     responses:
-     *       200:
-     *         description: Availability updated
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/AvailabilityResponse'
-     *       400:
-     *         description: Validation error
-     *       404:
-     *         description: Availability not found
-     *       409:
-     *         description: Availability overlap
-     */
+*     responses:
+ *       200:
+ *         description: Availability updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AvailabilityResponse'
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Availability not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Availability overlap
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     patchAvailability(req, res, next) {
         try {
             const body = req.body;
@@ -186,12 +220,22 @@ class DoctorController {
      *         schema:
      *           type: string
      *           format: time
-     *     responses:
-     *       204:
-     *         description: Availability deleted
-     *       404:
-     *         description: Availability not found
-     */
+*     responses:
+ *       204:
+ *         description: Availability deleted
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Availability not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     deleteAvailability(req, res, next) {
         try {
 

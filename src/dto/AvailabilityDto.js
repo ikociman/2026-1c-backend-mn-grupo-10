@@ -46,18 +46,6 @@
  *           type: string
  *         headquarterId:
  *           type: string
- *     AvailabilityCreated:
- *       type: object
- *       properties:
- *         message:
- *           type: string
- *           example: availability successfully created
- *     AvailabilityDeleted:
- *       type: object
- *       properties:
- *         message:
- *           type: string
- *           example: availability successfully deleted
  */
 
 class AvailabilityResponse {
