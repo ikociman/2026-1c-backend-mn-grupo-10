@@ -1,4 +1,4 @@
-const { NotFoundException, BadRequestException } = require("../exception/HttpException");
+const { NotFoundException, BadRequestException, ValidationException} = require("../exception/HttpException");
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
 
@@ -25,16 +25,13 @@ class NotificationsRepository {
 
     updateNotification(notificationId, changes) {
         return Promise.resolve()
-            .then(() => NotificationsDAO.findByIdAndUpdate(
-                notificationId,
-                { $set: { state: changes.state } },
-                { new: true, runValidators: true }
-            ).lean())
+            .then(() => NotificationsDAO.findByIdAndUpdate(notificationId,
+                {$set: { state: changes.state }},
+                {new: true, runValidators: true}).lean())
             .then(updateNotificationsDoc => {
                 if (!updateNotificationsDoc) {
-                    return Promise.reject(new NotFoundException(`Notification doesn't exist with id ${notificationId}`));
+                    return Promise.reject(new ValidationException(`Notification doesn't exist with id ${notificationId}`));
                 }
-
                 return new Notification(
                     updateNotificationsDoc._id.toString(),
                     updateNotificationsDoc.senderId,

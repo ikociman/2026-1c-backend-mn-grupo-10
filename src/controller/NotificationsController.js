@@ -1,7 +1,7 @@
 const NotificationsService = require("../service/NotificationsService");
 const { getNotificationsQuerySchema, patchNotificationSchema } = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
-const {BadRequestException} = require("../exception/HttpException");
+const {BadRequestException, ValidationException} = require("../exception/HttpException");
 
 class NotificationsController{
     constructor({notificationsService = NotificationsService.instance()} = {}) {
@@ -19,7 +19,7 @@ class NotificationsController{
 
             if (validatedNotificationQuery.error) {
                 const formattedErrors = formatZodErrors(validatedNotificationQuery.error.issues);
-                return next(new BadRequestException("Validation failed", formattedErrors));
+                return next(new ValidationException("Validation failed", formattedErrors));
             }
 
             const state = validatedNotificationQuery.data.state;
@@ -37,7 +37,7 @@ class NotificationsController{
 
             if (validatedNotificationBody.error) {
                 const formattedErrors = formatZodErrors(validatedNotificationBody.error.issues);
-                return next(new BadRequestException("Validation failed", formattedErrors));
+                return next(new ValidationException("Validation failed", formattedErrors));
             }
 
             const notificationId = req.params.notificationId;
