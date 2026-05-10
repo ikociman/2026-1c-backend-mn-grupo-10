@@ -1,9 +1,19 @@
 const NotificationsRepository = require("../dataBase/NotificationsRepository");
+const PatientService = require("./PatientService");
+const DoctorService = require("./DoctorService");
 const Notification = require("../domain/Notification");
+const { NOTIFICATIONS_UNREAD } = require("../domain/NotificationsState");
+const { BadRequestException } = require("../exception/HttpException");
 
-class NotificationsService{
-    constructor({notificationsRepository = NotificationsRepository.instance()} = {}) {
+class NotificationsService {
+    constructor({
+        notificationsRepository = NotificationsRepository.instance(),
+        patientService = PatientService.instance(),
+        doctorService = DoctorService.instance()
+    } = {}) {
         this.notificationsRepository = notificationsRepository;
+        this.patientService = patientService;
+        this.doctorService = doctorService;
     }
 
     static instance() {
@@ -11,10 +21,30 @@ class NotificationsService{
         return this._instance;
     }
 
-    createNotifications(receiverId, notification) {
-        receiverId.add(notification);
-    }
+    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD) {
+        return Promise.resolve()
+            .then(() => {
+                // Validar que el receiver existe (puede ser patient o doctor)
+                return this.patientService.getPatient(receiverId)
+                    .catch(() => this.doctorService.getDoctor(receiverId));
+            })
+            .then(user => {
+                if (!user) {
+                    return Promise.reject(
+                        new BadRequestException(`User with id ${receiverId} not found`)
+                    );
+                }
 
+                // Crear notificación con datos válidos
+                const notification = new Notification(
+                    receiverId,
+                    state,
+                    message
+                );
+
+                return this.notificationsRepository.save(notification);
+            });
+    }
 }
 
 module.exports = NotificationsService;
