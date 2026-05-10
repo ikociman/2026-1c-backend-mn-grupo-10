@@ -11,7 +11,6 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    senderId: notification.getSenderId(),
                     recipientId: notification.getReceiverId(),
                     state: notification.getState()
                 });
@@ -20,7 +19,6 @@ class NotificationsRepository {
             })
             .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
-                notificationsDocs.senderId,
                 notificationsDocs.receiverId,
                 notificationsDocs.state
             ))
