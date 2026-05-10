@@ -5,6 +5,7 @@ const AvailabilityService = require('../service/AvailabilityService')
 const HeadquarterService = require('../service/HeadquarterService')
 const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
+const NotificationsService = require("../service/NotificationsService");
 const {BadRequestException, ConflictException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
 const Notification = require("../domain/Notification");
@@ -49,17 +50,19 @@ class AppointmentService {
     updateAppointment(appointmentId, changes) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
-                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
-
-        if(changes.state === APPOINTMENT_STATE_CONFIRMED) {
-            const newNotification = new Notification(
-                null, // El primer campo es el del que manda.
-                appointment.patientId, // El segundo el que recibe.
-                APPOINTMENT_STATE_CONFIRMED, // Estado del appointment en la notificación.
-                "Appointment accepted", // Razon de notificacion
-                null // Procedimiento asociado.
-            )
-        }
+                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes))
+                .then(updatedAppointment => {
+                    // Notificar al paciente cuando se confirma el turno por parte del médico.
+                    if (changes.state === APPOINTMENT_STATE_CONFIRMED) {
+                        const message = `Your appointment is confirmed.`;
+                        return this.notificationsService.createNotification(
+                            updatedAppointment.patientId,
+                            message
+                        ).then(() => updatedAppointment);
+                    }
+                    return updatedAppointment;
+                })
+            );
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
@@ -87,7 +90,6 @@ class AppointmentService {
             }
         }
 
-
         return Promise.resolve();
     }
 
@@ -106,7 +108,18 @@ class AppointmentService {
         )
         notificationsService.createNotifications(doctor, newNotification)
         return this.appointmentRepository.save(appointment)
+            .then(savedAppointment => {
 
+                // Notificar al médico cuando se reserva un turno por parte del paciente indicando sus datos y procedimiento.
+                const procedureName = procedure.name;
+                const patientName = patient.name;
+                const message = `New appointment from ${patientName} for ${procedureName}`;
+
+                return this.notificationsService.createNotification(
+                    doctor.id,
+                    message
+                ).then(() => savedAppointment);
+            });
     }
 
     async validateAppointment(doctor, headquarter, procedure, request) {
@@ -162,14 +175,19 @@ class AppointmentService {
             .then((appointment) => this.isCancelable(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
-                return this.appointmentRepository.updateAppointment(appointmentId,appointment);
+                return this.appointmentRepository.updateAppointment(appointmentId, appointment)
+                    .then(canceledAppointment => {
+                        // Cancelar el turno e indicar a la contraparte.
+                        const receiverId = userId === appointment.doctorId ? appointment.patientId : appointment.doctorId;
+                        const message = `The ${userType} has cancelled your appointment.`;
+
+                        return this.notificationsService.createNotification(
+                            receiverId,
+                            message
+                        ).then(() => canceledAppointment);
+                    });
             });
-         const newNotification = new Notification(
-             null, userId, APPOINTMENT_STATE_CANCELED, null, null
-         )
     }
-
-
 }
 
 module.exports = AppointmentService
