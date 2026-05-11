@@ -46,28 +46,22 @@ class AppointmentService {
     }
 
     validateChangeAppointment(appointment, newDateHour) {
-        if (!newDateHour) {
-            return Promise.resolve();
-        }
+        if (!newDateHour) return Promise.resolve();
         return this.isCancelable(appointment)
             .then(() => this.validateAtLeastOneHourBefore(appointment))
-            .then(() => {
-                return Promise.all([
-                    this.doctorService.getDoctor(appointment.doctor.id),
-                    this.headquarterService.getHeadquarterByName(appointment.headquarter.name)
-                ])
-                    .then(([doctor, headquarter]) => {
-                        const start = new Date(newDateHour);
-                        const end = this.getEndHour(newDateHour, appointment.duration);
-                        const timeSlot = { start, end };
-                        return this.isAvailable(doctor, headquarter, timeSlot)
-                            .then(isValid => {
-                                if (!isValid) {
-                                    return Promise.reject(new ConflictException("Doctor is not available at the new time"));
-                                }
-                                return Promise.resolve();
-                            });
-                    });
+            .then(() => Promise.all([
+                this.doctorService.getDoctor(appointment.doctor.id),
+                this.headquarterService.getHeadquarterByName(appointment.headquarter.name)
+            ]))
+            .then(([doctor, headquarter]) => {
+                const timeSlot = {
+                    start: new Date(newDateHour),
+                    end: this.getEndHour(newDateHour, appointment.duration)
+                };
+                return this.isAvailable(doctor, headquarter, timeSlot);
+            })
+            .then(isValid => {
+                if (!isValid) throw new ConflictException("Doctor is not available at the new time");
             });
     }
 
