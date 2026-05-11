@@ -80,16 +80,6 @@ class AppointmentService {
         });
     }
 
-    async patientRejectChange(appointment, changes) {
-        if (appointment.state !== APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
-            throw new BadRequestException("No pending change to reject");
-        }
-        return this.appointmentRepository.updateAppointment(appointment.id, {
-            state: APPOINTMENT_STATE_CANCELED,
-            reason: changes.reason || "Patient rejected reschedule"
-        });
-    }
-
     async defaultUpdate(appointment, changes) {
         await this.validateModificationsInUpdate(appointment, changes);
         await this.validateChangeAppointment(appointment, changes.dateHour);
@@ -123,9 +113,6 @@ class AppointmentService {
         if (isPatient && changes.confirmChange) {
             return this.patientConfirmChange(appointment);
         }
-        if (isPatient && changes.rejectChange) {
-            return this.patientRejectChange(appointment, changes);
-        }
 
         return this.defaultUpdate(appointment, changes);
     }
@@ -148,10 +135,6 @@ class AppointmentService {
             }
         }
 
-        if (appointment?.state === APPOINTMENT_STATE_DONE) {
-            return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
-        }
-
         if (appointmentDate < new Date()) {
             return Promise.reject(new BadRequestException('Cannot update an appointment that has already occurred'));
         }
@@ -165,7 +148,6 @@ class AppointmentService {
                 return Promise.reject(new BadRequestException('You cannot set DONE before the appointment date has passed'));
             }
         }
-
 
         return Promise.resolve();
     }

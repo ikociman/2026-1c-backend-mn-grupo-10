@@ -15,9 +15,6 @@ const patchAppointmentSchema = z.object({
 }).refine((data) => !data.dateHour || data.reason, {
     message: "reason is required when changing dateHour",
     path: ["reason"]
-}).refine((data) => !(data.confirmChange && data.rejectChange), {
-    message: "Cannot confirm and reject at the same time",
-    path: ["confirmChange"]
 });
 
 const getAppointmentsQuerySchema = z.object({
