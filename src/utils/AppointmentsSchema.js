@@ -2,7 +2,7 @@ const { z } = require('zod');
 const { appointmentStateEnum } = require('../domain/AppointmentState');
 
 const deleteAppointmentSchema = z.object({
-    reason: z.string().min(5, "El motivo debe tener al menos 5 caracteres")
+    reason: z.string()
 });
 
 const patchAppointmentSchema = z.object({

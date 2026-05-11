@@ -136,6 +136,17 @@ class AppointmentService {
         return procedure.getCost() * coverageMultiplicator(coverageLevel)
     }
 
+    validateAtLeastOneHourBefore(appointment) {
+        const now = new Date();
+        const appointmentDate = new Date(appointment.dateHour);
+        const diffMs = appointmentDate - now;
+        const oneHourMs = 60 * 60 * 1000;
+        if (diffMs < oneHourMs) {
+            throw new ConflictException('Appointments can only be modified up to 1 hour before');
+        }
+        return Promise.resolve(appointment);
+    }
+
     isCancelable(appointment){
         const validStatesForDelete = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
         if (!validStatesForDelete.includes(appointment.state)) {
@@ -143,26 +154,13 @@ class AppointmentService {
                 new ConflictException(`Cannot cancel appointment in ${appointment.state} state`)
             );
         }
-
-        const now = new Date();
-        const appointmentDate = new Date(appointment.dateHour);
-        const diffMs = appointmentDate - now;
-        const oneHourMs = 60 * 60 * 1000;
-
-        if (diffMs < oneHourMs) {
-            return Promise.reject(
-                new ConflictException(
-                    'Appointments can only be canceled up to 1 hour before'
-                )
-            );
-        }
-
         return Promise.resolve(appointment);
     }
 
     deleteAppointment(appointmentId, reason) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
+            .then((appointment) => this.validateAtLeastOneHourBefore(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
                 appointment.historicalState.push({
