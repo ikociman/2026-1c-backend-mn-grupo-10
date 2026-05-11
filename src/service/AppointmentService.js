@@ -62,7 +62,7 @@ class AppointmentService {
                 return this.isAvailable(doctor, headquarter, timeSlot);
             })
             .then(isValid => {
-                if (!isValid) throw new ConflictException("Doctor is not available at the new time");
+                if (!isValid) return Promise.reject(new ConflictException("Doctor is not available at the new time"));
             });
     }
 
