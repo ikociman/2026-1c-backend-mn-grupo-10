@@ -47,6 +47,7 @@ class AppointmentService {
 
     validateChangeAppointment(appointment, newDateHour) {
         if (!newDateHour) return Promise.resolve();
+
         return this.isCancelable(appointment)
             .then(() => this.validateAtLeastOneHourBefore(appointment))
             .then(() => Promise.all([
@@ -65,13 +66,16 @@ class AppointmentService {
             });
     }
 
-    updateAppointment(appointmentId, changes) {
-        return this.appointmentRepository.getById(appointmentId)
-            .then((appointment) =>
-                this.validateModificationsInUpdate(appointment, changes)
-                    .then(() => this.validateChangeAppointment(appointment, changes.dateHour))
-            )
-            .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes));
+    async updateAppointment(appointmentId, changes, userId) {
+        const appointment = await this.appointmentRepository.getById(appointmentId);
+        await this.validateModificationsInUpdate(appointment, changes);
+        await this.validateChangeAppointment(appointment, changes.dateHour);
+        const updatedAppointment = await this.appointmentRepository.updateAppointment(appointmentId, changes);
+        if (userId && userId === updatedAppointment.doctor.id && changes.dateHour) {
+            // TODO
+            console.log(`[TODO: NOTIFICATION] Appointment ${appointmentId} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
+        }
+        return updatedAppointment;
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {

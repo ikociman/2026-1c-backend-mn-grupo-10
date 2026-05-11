@@ -18,7 +18,10 @@ class AppointmentController {
     patchAppointment(req, res, next) {
         try{
         const validatedData = patchAppointmentSchema.safeParse(req.body);
-
+        const userId = req.headers['x-user-id'];
+        if (!userId) {
+            return next(new BadRequestException("x-user-id header is required"));
+        }
         if (validatedData.error) {
             const formattedErrors = formatZodErrors(validatedData.error.issues);
             return next(new BadRequestException("Validation failed", formattedErrors));
@@ -28,7 +31,7 @@ class AppointmentController {
         const changes = validatedData.data;
 
         return this.appointmentService
-            .updateAppointment(appointmentId, changes)
+            .updateAppointment(appointmentId, changes, userId)
             .then(data => res.status(200).json(data))
             .catch(next);
     } catch(error) {

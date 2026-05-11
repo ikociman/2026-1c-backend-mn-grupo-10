@@ -43,7 +43,7 @@ class AppointmentRepository {
                         new NotFoundException(`Appointment doesn't exist with id ${appointmentId}`)
                     );
                 }
-                if (changes.state) {
+                if (changes.state || changes.dateHour) {
                     appointment.historicalState.push({
                         dateHour: new Date(),
                         state: appointment.state,
