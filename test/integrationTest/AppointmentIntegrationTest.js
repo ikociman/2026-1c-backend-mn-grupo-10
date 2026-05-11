@@ -1,91 +1,126 @@
 const { describe, expect, test, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
+const mongoose = require('mongoose');
 
 const app = require('../../src/app');
-const AppointmentRepository = require('../../src/dataBase/AppointmentRepository');
-const Appointment = require('../../src/domain/Appointment');
-const DoctorRepository = require('../../src/dataBase/DoctorRepository');
 const PatientRepository = require('../../src/dataBase/PatientRepository');
-const ProcedureRepository = require('../../src/dataBase/ProcedureRepository');
 const HeadquarterRepository = require('../../src/dataBase/HeadquarterRepository');
+const { AppointmentDao } = require('../../src/dataBase/model/AppointmentDao');
+const DoctorDao = require('../../src/dataBase/model/DoctorDao');
+const ProcedureDao = require('../../src/dataBase/model/ProcedureDAO');
 
 describe('Appointment integration test', () => {
     let request;
-    let appointmentRepository;
-    let doctorRepository;
     let patientRepository;
-    let procedureRepository;
     let headquarterRepository;
+    let doctorId1;
+    let doctorId2;
+    let appointmentId1;
+    let appointmentId2;
+    let appointmentId3;
+    let missingDoctorId;
+    let missingAppointmentId;
 
-    beforeEach(() => {
+    beforeEach(async () => {
         request = supertest(app);
 
-        // Reset appointment repository for each test
-        appointmentRepository = AppointmentRepository.instance();
-        appointmentRepository.appointments = [];
-        appointmentRepository.nextId = 1;
+        await Promise.all([
+            AppointmentDao.deleteMany({}),
+            DoctorDao.deleteMany({}),
+            ProcedureDao.deleteMany({})
+        ]);
 
-        // Get fresh instances of repositories
-        doctorRepository = DoctorRepository.instance();
+        doctorId1 = new mongoose.Types.ObjectId();
+        doctorId2 = new mongoose.Types.ObjectId();
+        appointmentId1 = new mongoose.Types.ObjectId();
+        appointmentId2 = new mongoose.Types.ObjectId();
+        appointmentId3 = new mongoose.Types.ObjectId();
+        missingDoctorId = new mongoose.Types.ObjectId();
+        missingAppointmentId = new mongoose.Types.ObjectId();
+
         patientRepository = PatientRepository.instance();
-        procedureRepository = ProcedureRepository.instance();
         headquarterRepository = HeadquarterRepository.instance();
 
-        // Create test appointments using real domain objects from repositories
-        const doctor1 = doctorRepository.doctors[0];
-        const doctor2 = doctorRepository.doctors[1];
+        const procedureSeed = [
+            { code: 'CARD001', name: 'Consulta Cardiologia', minutesDuration: 30, cost: 500 },
+            { code: 'DERM001', name: 'Consulta Dermatologia', minutesDuration: 30, cost: 400 },
+            { code: 'ORTHO001', name: 'Consulta Ortopedia', minutesDuration: 45, cost: 600 },
+            { code: 'NEURO001', name: 'Consulta Neurologia', minutesDuration: 30, cost: 550 }
+        ];
+        await ProcedureDao.insertMany(procedureSeed);
+
+        const doctorSeed = [
+            {
+                _id: doctorId1,
+                userId: '1',
+                registration: 'MP-123456',
+                name: 'Dr. Juan Perez',
+                proceduresIds: ['1'],
+                headquartersIds: ['1', '2'],
+                availabilities: [
+                    { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: '1' },
+                    { weekDay: 'MONDAY', startTime: '22:00', endTime: '23:00', headquarterId: '1' }
+                ]
+            },
+            {
+                _id: doctorId2,
+                userId: '2',
+                registration: 'MP-654321',
+                name: 'Dra. Maria Gomez',
+                proceduresIds: ['1'],
+                headquartersIds: ['1'],
+                availabilities: [
+                    { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: '1' },
+                    { weekDay: 'MONDAY', startTime: '22:00', endTime: '23:00', headquarterId: '1' }
+                ]
+            }
+        ];
+        await DoctorDao.insertMany(doctorSeed);
+
         const patient1 = patientRepository.patients[0];
         const patient2 = patientRepository.patients[1];
-        const procedure1 = procedureRepository.procedures[0];
-        const procedure2 = procedureRepository.procedures[1];
         const headquarter1 = headquarterRepository.headquarters[0];
+        const procedure1 = procedureSeed[0];
+        const procedure2 = procedureSeed[1];
 
-        // Create test appointments with real domain objects using MONDAY dates
-        // 2099-06-14 is a Monday
-        const appointment1 = new Appointment(
-            null,
-            doctor1,
-            patient1,
-            '2099-06-14T10:00:00.000Z',
-            30,
-            headquarter1,
-            procedure1,
-            'RESERVED',
-            [],
-            procedure1.getCost()
-        );
-        appointment1.setId('1');
-
-        const appointment2 = new Appointment(
-            null,
-            doctor2,
-            patient2,
-            '2099-06-21T12:00:00.000Z',
-            30,
-            headquarter1,
-            procedure2,
-            'CONFIRMED',
-            [],
-            procedure2.getCost()
-        );
-        appointment2.setId('2');
-
-        const appointment3 = new Appointment(
-            null,
-            doctor1,
-            patient1,
-            '2000-01-01T10:00:00.000Z',
-            30,
-            headquarter1,
-            procedure1,
-            'DONE',
-            [],
-            procedure1.getCost()
-        );
-        appointment3.setId('3');
-
-        appointmentRepository.appointments = [appointment1, appointment2, appointment3];
-        appointmentRepository.nextId = 4;
+        await AppointmentDao.insertMany([
+            {
+                _id: appointmentId1,
+                patient: { id: patient1.id, name: patient1.name },
+                doctor: { id: doctorId1.toString(), name: 'Dr. Juan Perez', registration: 'MP-123456' },
+                dateHour: new Date('2099-06-14T10:00:00.000Z'),
+                duration: procedure1.minutesDuration,
+                headquarter: { name: headquarter1.name, address: headquarter1.address },
+                procedure: { code: procedure1.code, name: procedure1.name },
+                state: 'RESERVED',
+                historicalState: [],
+                cost: procedure1.cost
+            },
+            {
+                _id: appointmentId2,
+                patient: { id: patient2.id, name: patient2.name },
+                doctor: { id: doctorId2.toString(), name: 'Dra. Maria Gomez', registration: 'MP-654321' },
+                dateHour: new Date('2099-06-21T12:00:00.000Z'),
+                duration: procedure2.minutesDuration,
+                headquarter: { name: headquarter1.name, address: headquarter1.address },
+                procedure: { code: procedure2.code, name: procedure2.name },
+                state: 'CONFIRMED',
+                historicalState: [],
+                cost: procedure2.cost
+            },
+            {
+                _id: appointmentId3,
+                patient: { id: patient1.id, name: patient1.name },
+                doctor: { id: doctorId1.toString(), name: 'Dr. Juan Perez', registration: 'MP-123456' },
+                dateHour: new Date('2000-01-01T10:00:00.000Z'),
+                duration: procedure1.minutesDuration,
+                headquarter: { name: headquarter1.name, address: headquarter1.address },
+                procedure: { code: procedure1.code, name: procedure1.name },
+                state: 'DONE',
+                historicalState: [],
+                cost: procedure1.cost
+            }
+        ]);
     });
 
     describe('GET /appointments', () => {
@@ -99,20 +134,20 @@ describe('Appointment integration test', () => {
         });
 
         test('Should filter appointments by procedureId', () => {
-            return request.get('/appointments?procedureId=1')
+            return request.get('/appointments?procedureId=CARD001')
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBe(2);
-                    expect(res.body.every(apt => apt.procedure.id === '1')).toBe(true);
+                    expect(res.body.every(apt => apt.procedure.code === 'CARD001')).toBe(true);
                 });
         });
 
         test('Should filter appointments by doctorId', () => {
-            return request.get('/appointments?doctorId=1')
+            return request.get(`/appointments?doctorId=${doctorId1.toString()}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBe(2);
-                    expect(res.body.every(apt => apt.doctor.id === '1')).toBe(true);
+                    expect(res.body.every(apt => apt.doctor.id === doctorId1.toString())).toBe(true);
                 });
         });
 
@@ -165,11 +200,11 @@ describe('Appointment integration test', () => {
         test('Should create appointment successfully  on a Monday', () => {
             // 2099-12-14 is a Monday and doctor 1 has MONDAY availability from 09:00 to 17:00
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '1',
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -178,10 +213,10 @@ describe('Appointment integration test', () => {
                     expect(res.status).toBe(201);
                     expect(res.body).toBeDefined();
                     expect(res.body.id).toBeDefined();
-                    expect(res.body.doctor.id).toBe('1');
+                    expect(res.body.doctor.id).toBe(doctorId1.toString());
                     expect(res.body.patient.id).toBe('1');
                     expect(res.body.state).toBe('RESERVED');
-                    expect(res.body.procedure.id).toBe('1');
+                    expect(res.body.procedure.code).toBe('CARD001');
                 });
         });
 
@@ -203,11 +238,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when dateHour is invalid format', () => {
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '1',
                 dateHour: '2099-12-14 10:00:00', // Invalid ISO format
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -220,11 +255,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 404 when doctor does not exist', () => {
             const postData = {
-                doctorId: '999',
+                doctorId: missingDoctorId.toString(),
                 patientId: '1',
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -236,11 +271,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 404 when patient does not exist', () => {
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '999',
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -252,11 +287,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 404 when procedure does not exist', () => {
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '1',
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '1',
-                procedureId: '999'
+                procedureId: 'NOPE001'
             };
 
             return request.post('/appointments')
@@ -268,11 +303,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 404 when headquarter does not exist', () => {
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '1',
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '999',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -284,11 +319,11 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when doctor is not available at requested time and headquarter', () => {
             const postData = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '1',
                 dateHour: '2099-12-15T10:00:00.000Z', // Tuesday - doctor 1 only has MONDAY availability
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -315,11 +350,11 @@ describe('Appointment integration test', () => {
         test('Should return 400 when creating appointment at overlapping time', () => {
             // First, create an appointment on Monday at 11:00
             const firstAppointment = {
-                doctorId: '1',
+                doctorId: doctorId1.toString(),
                 patientId: '2',
                 dateHour: '2099-07-07T11:00:00.000Z', // Monday (2099-07-07), procedure 1 takes 30 min
                 headquarterId: '1',
-                procedureId: '1'
+                procedureId: 'CARD001'
             };
 
             return request.post('/appointments')
@@ -327,11 +362,11 @@ describe('Appointment integration test', () => {
                 .then(() => {
                     // Try to create another at overlapping time (11:10 still overlaps with 11:00-11:30)
                     const secondAppointment = {
-                        doctorId: '1',
+                        doctorId: doctorId1.toString(),
                         patientId: '1',
                         dateHour: '2099-07-07T11:10:00.000Z', // Same Monday, overlapping time
                         headquarterId: '1',
-                        procedureId: '1'
+                        procedureId: 'CARD001'
                     };
                     return request.post('/appointments').send(secondAppointment);
                 })
@@ -345,16 +380,16 @@ describe('Appointment integration test', () => {
     describe('GET /appointments/:appointmentId', () => {
         test('Should return 200 and appointment data when exists', async () => {
             const res = await request
-                .get('/appointments/1')
+                .get(`/appointments/${appointmentId1.toString()}`)
                 .expect(200);
 
             expect(res.body).toBeDefined();
-            expect(res.body.id).toBe("1");
+            expect(res.body.id).toBe(appointmentId1.toString());
         });
 
         test('Should return 404 if appointment does not exist', async () => {
             const res = await request
-                .get('/appointments/999')
+                .get(`/appointments/${missingAppointmentId.toString()}`)
                 .expect(404);
 
             expect(res.body).toBeDefined();
@@ -374,7 +409,7 @@ describe('Appointment integration test', () => {
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(200);
-                    expect(res.body.id).toBe('1');
+                    expect(res.body.id).toBe(appointmentId1.toString());
                     expect(res.body.state).toBe('CONFIRMED');
                     expect(res.body.reason).toBe('Confirmed appointment');
                 });
@@ -385,7 +420,7 @@ describe('Appointment integration test', () => {
                 state: 'CANCELED'
             };
 
-            return request.patch('/appointments/2')
+            return request.patch(`/appointments/${appointmentId2.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -399,7 +434,7 @@ describe('Appointment integration test', () => {
                 reason: 'Some reason with minimum length'
             };
 
-            return request.patch('/appointments/1')
+            return request.patch(`/appointments/${appointmentId1.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -414,7 +449,7 @@ describe('Appointment integration test', () => {
                 reason: 'abc' // Less than 5 characters
             };
 
-            return request.patch('/appointments/1')
+            return request.patch(`/appointments/${appointmentId1.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -429,7 +464,7 @@ describe('Appointment integration test', () => {
                 reason: 'Patient is not going to assist.'
             };
 
-            return request.patch('/appointments/999')
+            return request.patch(`/appointments/${missingAppointmentId.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -443,7 +478,7 @@ describe('Appointment integration test', () => {
                 reason: 'Outdated appointment'
             };
 
-            return request.patch('/appointments/3')
+            return request.patch(`/appointments/${appointmentId3.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -457,7 +492,7 @@ describe('Appointment integration test', () => {
                 reason: 'Update name for records'
             };
 
-            return request.patch('/appointments/1')
+            return request.patch(`/appointments/${appointmentId1.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(200);
@@ -471,7 +506,7 @@ describe('Appointment integration test', () => {
                 reason: 'Patient confirmed attendance'
             };
 
-            return request.patch('/appointments/1')
+            return request.patch(`/appointments/${appointmentId1.toString()}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(200);
@@ -482,16 +517,16 @@ describe('Appointment integration test', () => {
 
     describe('DELETE /appointments/:appointmentId', () => {
         test('Should delete appointment successfully when appointment is RESERVED', () => {
-            return request.delete('/appointments/1')
+            return request.delete(`/appointments/${appointmentId1.toString()}`)
                 .then(res => {
                     expect(res.status).toBe(200);
-                    expect(res.body.id).toBe('1');
+                    expect(res.body.id).toBe(appointmentId1.toString());
                     expect(res.body.state).toBe('CANCELED');
                 });
         });
 
         test('Should return 409 when appointment is in DONE state', () => {
-            return request.delete('/appointments/3')
+            return request.delete(`/appointments/${appointmentId3.toString()}`)
                 .then(res => {
                     expect(res.status).toBe(409);
                     expect(res.body.message).toBe('Cannot cancel appointment in DONE state');
@@ -499,7 +534,7 @@ describe('Appointment integration test', () => {
         });
 
         test('Should return 404 when appointment does not exist', () => {
-            return request.delete('/appointments/999')
+            return request.delete(`/appointments/${missingAppointmentId.toString()}`)
                 .then(res => {
                     expect(res.status).toBe(404);
                     expect(res.body.message).toContain("doesn't exist");

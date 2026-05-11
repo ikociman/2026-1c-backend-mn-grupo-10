@@ -69,7 +69,7 @@ class AppointmentRepository {
             query['patient.id'] = patientId;
         }
         if (procedureId) {
-            query['procedure.id'] = procedureId;
+            query['procedure.code'] = procedureId;
         }
         if (state) {
             query.state = state;
