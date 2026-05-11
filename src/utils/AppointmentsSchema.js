@@ -9,10 +9,15 @@ const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
     patient: z.string().min(1).optional(),
     reason: z.string().optional(),
-    dateHour: z.iso.datetime().optional()
+    dateHour: z.iso.datetime().optional(),
+    confirmChange: z.boolean().optional(),
+    rejectChange: z.boolean().optional()
 }).refine((data) => !data.dateHour || data.reason, {
     message: "reason is required when changing dateHour",
     path: ["reason"]
+}).refine((data) => !(data.confirmChange && data.rejectChange), {
+    message: "Cannot confirm and reject at the same time",
+    path: ["confirmChange"]
 });
 
 const getAppointmentsQuerySchema = z.object({
