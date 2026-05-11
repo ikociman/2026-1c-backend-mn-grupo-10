@@ -22,10 +22,6 @@ const doctorAvailabilitySchema = new mongoose.Schema({
 })
 
 const doctorSchema = new mongoose.Schema({
-    _id: {
-        type: String,
-        required: true
-    },
     userId: {
         type: String,
         required: true
