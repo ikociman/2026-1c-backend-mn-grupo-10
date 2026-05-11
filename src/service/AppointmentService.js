@@ -56,7 +56,7 @@ class AppointmentService {
     }
 
     validateModificationsInUpdate(appointment, changes) {
-        const appointmentDate = new Date(appointment.startDate);
+        const appointmentDate = new Date(appointment.dateHour);
 
         if (appointment?.state === APPOINTMENT_STATE_DONE) {
             return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
@@ -114,15 +114,15 @@ class AppointmentService {
         const requestEnd = this.getEndHour(dateHour, minuteDuration);
 
         const overlaps = (appointment) => {
-            const existingStart = new Date(appointment.getDateHour());
+            const existingStart = new Date(appointment.dateHour);
             const existingEnd = this.getEndHour(
-                appointment.getDateHour(),
-                appointment.getProcedure().getMinutesDuration());
+                appointment.dateHour,
+                appointment.duration);
             return existingStart < requestEnd && existingEnd > requestStart;
         };
 
         return !appointments
-            .filter((a) => blockingStates.includes(a.getState()))
+            .filter((a) => blockingStates.includes(a.state))
             .some(overlaps);
     }
 
@@ -145,7 +145,7 @@ class AppointmentService {
         }
 
         const now = new Date();
-        const appointmentDate = new Date(appointment.getDateHour());
+        const appointmentDate = new Date(appointment.dateHour);
         const diffMs = appointmentDate - now;
         const oneHourMs = 60 * 60 * 1000;
 
@@ -165,11 +165,10 @@ class AppointmentService {
             .then((appointment) => this.isCancelable(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
-                // Agregar el motivo al historicalState o crear campo cancellationReason
                 appointment.historicalState.push({
                     state: APPOINTMENT_STATE_CANCELED,
                     reason: reason,
-                    canceledAt: new Date()
+                    dateHour: new Date()
                 });
                 return this.appointmentRepository.updateAppointment(appointmentId, appointment);
             });

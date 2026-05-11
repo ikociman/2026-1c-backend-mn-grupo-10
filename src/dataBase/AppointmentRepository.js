@@ -1,3 +1,4 @@
+const Appointment = require("../domain/Appointment");
 const {NotFoundException} = require("../exception/HttpException");
 const { AppointmentDao } = require("./model/AppointmentDao");
 
@@ -12,6 +13,28 @@ class AppointmentRepository {
         return this._instance;
     }
 
+    /**
+     * @returns {Appointment|null}
+     */
+    _mapToDomain(dao) {
+        if (!dao) return null;
+        return new Appointment(
+            dao._id.toString(),
+            dao.doctor,
+            dao.patient,
+            dao.dateHour,
+            dao.duration,
+            dao.headquarter,
+            dao.procedure,
+            dao.state,
+            dao.historicalState,
+            dao.cost
+        );
+    }
+
+    /**
+     * @returns {Promise<Appointment>}
+     */
     updateAppointment(appointmentId, changes) {
         return AppointmentDao.findById(appointmentId)
             .then(appointment => {
@@ -29,10 +52,15 @@ class AppointmentRepository {
                 }
                 Object.assign(appointment, changes);
                 return appointment.save();
-            });
+            })
+            .then(savedDao => this._mapToDomain(savedDao));
     }
 
+    /**
+     * @returns {Promise<Appointment[]>}
+     */
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
+        
         const query = {};
         if (doctorId) {
             query['doctor.id'] = doctorId;
@@ -55,8 +83,11 @@ class AppointmentRepository {
                 query.dateHour.$lte = new Date(endDate);
             }
         }
-        return AppointmentDao.find(query);
+        return AppointmentDao.find(query)
+            .then(daos => daos.map(dao => this._mapToDomain(dao)));
     }
+
+
 
     /*
     Innecesario se hace la consulta en mongo
@@ -78,47 +109,57 @@ class AppointmentRepository {
     }
     */
 
+    /**
+     * @returns {Promise<Appointment>}
+     */
     getById(id) {
         return AppointmentDao.findById(id)
             .then(appointment => {
                 if (!appointment) {
                     return Promise.reject(new NotFoundException(`Appointment doesn't exist with id ${id}`));
                 }
-                return appointment;
+                return this._mapToDomain(appointment);
             });
     }
 
+    /**
+     * @returns {Promise<Appointment>}
+     */
     save(appointment){
-
-        return new AppointmentDao({
+        const dao = new AppointmentDao({
             patient: {
-                id: appointment.getPatient().getId(),
-                name: appointment.getPatient().getName()
+                id: appointment.patient.id,
+                name: appointment.patient.name
             },
             doctor: {
-                id: appointment.getDoctor().getId(),
-                name: appointment.getDoctor().getName(),
-                registration: appointment.getDoctor().getRegistration()
+                id: appointment.doctor.id,
+                name: appointment.doctor.name,
+                registration: appointment.doctor.registration
             },
-            dateHour: appointment.getDateHour(),
-            duration: appointment.getDuration(),
+            dateHour: appointment.dateHour,
+            duration: appointment.duration,
             headquarter: {
-                name: appointment.getHeadquarter().getName(),
-                address: appointment.getHeadquarter().getAddress()
+                name: appointment.headquarter.name,
+                address: appointment.headquarter.address
             },
             procedure: {
-                code: appointment.getProcedure().getCode(),
-                name: appointment.getProcedure().getName(),
+                code: appointment.procedure.code,
+                name: appointment.procedure.name,
             },
-            state: appointment.getState(),
-            historicalState: appointment.getHistoricalState().map(hs => ({
+            state: appointment.state,
+            historicalState: (appointment.historicalState || []).map(hs => ({
                 dateHour: hs.dateHour,
                 state: hs.state,
                 reason: hs.reason
             })),
-            cost: appointment.getCost()
-        }).save();
-        
+            cost: appointment.cost
+        });
+
+        if (appointment.id) {
+            dao._id = appointment.id;
+        }
+
+        return dao.save().then(savedDao => this._mapToDomain(savedDao));
     }
 
 }
