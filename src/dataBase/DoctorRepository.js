@@ -8,7 +8,7 @@ const Procedure = require("../domain/Procedure");
 class DoctorRepository {
         constructor() {
             const user = new User("1", "juan_perez", "password123");
-            const procedure = new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500);
+            const procedure = new Procedure("1", "CONS001", "Consulta Cardiología", 30, 500);
             const hq1 = new Headquarter("1", "Sanatorio 123", "Calle 123");
             const hq2 = new Headquarter("2", "Sanatorio 456", "Calle 456");
             
@@ -57,5 +57,31 @@ class DoctorRepository {
         }
         return Promise.reject(new NotFoundException(`Doctor with id ${doctor.id} not found`));
     }
+
+    getDoctorsByProcedure(procedure) {
+        return undefined;
+    }
+
+    /*
+    esto es para guiarme
+     async getProcedures() {
+        try {
+            const proceduresDocs = await ProcedureModel.find().lean();
+
+            return proceduresDocs.map(doc => new Procedure(
+                null,
+                doc.code,
+                doc.name,
+                doc.minuteDuration,
+                doc.cost
+            ));
+        } catch (error) {
+            console.error("Error al obtener procedimientos de la DB:", error.message);
+            throw new Error("Could not retrieve procedures");
+        }
+    }
+
+     */
+
 }
 module.exports = DoctorRepository
