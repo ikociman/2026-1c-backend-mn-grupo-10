@@ -30,8 +30,5 @@
     "testMatch": [
       "**/test/**/*.js"
     ]
-  },
-  "devDependencies": {
-    "mongodb-memory-server": "^11.1.0"
   }
 }
