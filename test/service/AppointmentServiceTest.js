@@ -29,18 +29,23 @@ describe('AppointmentService test', () => {
     describe('patchAppointment', () => {
         test('Should patch appointment successfully when Appointment exists', () => {
             const appointmentId = '1';
+            const userId = '999'; // Diferente a doctor/patient para ir al defaultUpdate
             const changes = { state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+
             const existingAppointment = {
-                id: 1,
-                startDate: '2099-01-01T10:00:00.000Z',
-                state: 'RESERVED'
+                id: '1',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                state: 'RESERVED',
+                doctor: { id: '2' },
+                patient: { id: '3' },
+                historicalState: []
             };
             const updatedAppointment = { ...existingAppointment, ...changes };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .then(result => {
                     expect(mockAppointmentRepository.getById).toHaveBeenCalledWith('1');
                     expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith('1', changes);
@@ -64,16 +69,20 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when appointment already occurred', () => {
             const appointmentId = '2';
+            const userId = '999';
             const changes = { state: 'DONE', reason: 'Appointment occurred' };
             const existingAppointment = {
-                id: 2,
-                startDate: '2000-01-01T10:00:00.000Z',
-                state: 'CONFIRMED'
+                id: '2',
+                dateHour: '2000-01-01T10:00:00.000Z',
+                state: 'CONFIRMED',
+                doctor: { id: '2' },
+                patient: { id: '3' },
+                historicalState: []
             };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .catch(error => {
                     expect(error).toBeInstanceOf(BadRequestException);
                     expect(error.message).toBe('Cannot update an appointment that has already occurred');
@@ -83,16 +92,20 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when trying to update state to CANCELED', () => {
             const appointmentId = '3';
+            const userId = '999';
             const changes = { state: 'CANCELED', reason: 'Patient requested cancellation' };
             const existingAppointment = {
-                id: 3,
-                startDate: '2099-01-01T10:00:00.000Z',
-                state: 'CONFIRMED'
+                id: '3',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                state: 'CONFIRMED',
+                doctor: { id: '2' },
+                patient: { id: '3' },
+                historicalState: []
             };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .catch(error => {
                     expect(error).toBeInstanceOf(BadRequestException);
                     expect(error.message).toBe('You cannot update an appointment to CANCELED state, use the DELETE endpoint instead');
@@ -311,9 +324,9 @@ describe('AppointmentService test', () => {
             };
 
             const conflictingAppointment = {
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:15:00.000Z'),
-                getProcedure: jest.fn().mockReturnValue(mockProcedure),
-                getState: jest.fn().mockReturnValue(APPOINTMENT_STATE_RESERVED)
+                dateHour: '2099-05-15T10:15:00.000Z',
+                duration: 30,
+                state: APPOINTMENT_STATE_RESERVED
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -385,15 +398,18 @@ describe('AppointmentService test', () => {
 
     describe('deleteAppointment', () => {
         test('Should delete appointment successfully when appointment is RESERVED', () => {
-            // Cita en estado RESERVED
-            const existingAppointment = { id: 1, state: APPOINTMENT_STATE_RESERVED, patient: 'Martin' };
+            const existingAppointment = {
+                id: '1',
+                state: APPOINTMENT_STATE_RESERVED,
+                patient: 'Martin',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                historicalState: []
+            };
 
-            // Mock que devuelve la cita
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue({ ...existingAppointment, state: APPOINTMENT_STATE_CANCELED });
 
-            // Verifica que se cambió a CANCELED
-            return appointmentService.deleteAppointment('1')
+            return appointmentService.deleteAppointment('1', 'Test reason')
                 .then(result => {
                     expect(result.state).toBe(APPOINTMENT_STATE_CANCELED);
                 });
