@@ -45,10 +45,39 @@ class AppointmentService {
         return this.appointmentRepository.getById(appointmentId);
     }
 
+    validateChangeAppointment(appointment, newDateHour) {
+        if (!newDateHour) {
+            return Promise.resolve();
+        }
+        return this.isCancelable(appointment)
+            .then(() => this.validateAtLeastOneHourBefore(appointment))
+            .then(() => {
+                return Promise.all([
+                    this.doctorService.getDoctor(appointment.doctor.id),
+                    this.headquarterService.getHeadquarterByName(appointment.headquarter.name)
+                ])
+                    .then(([doctor, headquarter]) => {
+                        const start = new Date(newDateHour);
+                        const end = this.getEndHour(newDateHour, appointment.duration);
+                        const timeSlot = { start, end };
+                        return this.isAvailable(doctor, headquarter, timeSlot)
+                            .then(isValid => {
+                                if (!isValid) {
+                                    return Promise.reject(new ConflictException("Doctor is not available at the new time"));
+                                }
+                                return Promise.resolve();
+                            });
+                    });
+            });
+    }
+
     updateAppointment(appointmentId, changes) {
         return this.appointmentRepository.getById(appointmentId)
-            .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
-                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
+            .then((appointment) =>
+                this.validateModificationsInUpdate(appointment, changes)
+                    .then(() => this.validateChangeAppointment(appointment, changes.dateHour))
+            )
+            .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes));
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {

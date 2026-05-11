@@ -14,5 +14,9 @@ class HeadquarterService {
     getHeadquarter(id){
         return this.headquarterRepository.getHeadquarterById(id)
     }
+
+    getHeadquarterByName(name){
+        return this.headquarterRepository.getHeadquarterByName(name)
+    }
 }
 module.exports = HeadquarterService

@@ -8,7 +8,11 @@ const deleteAppointmentSchema = z.object({
 const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
     patient: z.string().min(1).optional(),
-    reason: z.string().min(5).optional()
+    reason: z.string().optional(),
+    dateHour: z.iso.datetime().optional()
+}).refine((data) => !data.dateHour || data.reason, {
+    message: "reason is required when changing dateHour",
+    path: ["reason"]
 });
 
 const getAppointmentsQuerySchema = z.object({
