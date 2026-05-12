@@ -165,7 +165,14 @@ class AppointmentService {
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
             headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
-        return this.appointmentRepository.save(appointment)
+
+        const saved = await this.appointmentRepository.save(appointment);
+
+        // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
+        const message = `Patient ${patient.name} reserved an appointment in ${procedure.name}`;
+        await this.notificationsService.createNotification(saved.doctor.userId, message, undefined, saved.id, procedure.name);
+
+        return saved;
 
     }
 
