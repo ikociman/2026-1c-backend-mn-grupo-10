@@ -1,4 +1,4 @@
-const { NotFoundException, BadRequestException, ValidationException} = require("../exception/HttpException");
+const {BadRequestException, NotFoundException} = require("../exception/HttpException");
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
 
@@ -8,21 +8,6 @@ class NotificationsRepository {
         return this._instance;
     }
 
-    getNotifications(state) {
-        return Promise.resolve()
-            .then(() => {
-                const query = state ? { state } : {};
-                return NotificationsDAO.find(query).lean()
-                    .then(notificationsDocs => notificationsDocs.map(doc => new Notification(
-                        doc._id.toString(),
-                        doc.senderId,
-                        doc.recipientId,
-                        doc.state
-                    )));
-            })
-            .catch(error => Promise.reject(error));
-    }
-
     updateNotification(notificationId, changes) {
         return Promise.resolve()
             .then(() => NotificationsDAO.findByIdAndUpdate(notificationId,
@@ -30,11 +15,10 @@ class NotificationsRepository {
                 {new: true, runValidators: true}).lean())
             .then(updateNotificationsDoc => {
                 if (!updateNotificationsDoc) {
-                    return Promise.reject(new ValidationException(`Notification doesn't exist with id ${notificationId}`));
+                    return Promise.reject(new NotFoundException(`Notification doesn't exist with id ${notificationId}`));
                 }
                 return new Notification(
                     updateNotificationsDoc._id.toString(),
-                    updateNotificationsDoc.senderId,
                     updateNotificationsDoc.recipientId,
                     updateNotificationsDoc.state
                 );
@@ -46,7 +30,6 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    senderId: notification.getSenderId(),
                     recipientId: notification.getRecipientId(),
                     state: notification.getState()
                 });
@@ -55,7 +38,6 @@ class NotificationsRepository {
             })
             .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
-                notificationsDocs.senderId,
                 notificationsDocs.recipientId,
                 notificationsDocs.state
             ))
