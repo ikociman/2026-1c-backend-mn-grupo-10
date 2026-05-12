@@ -32,7 +32,15 @@ describe('DoctorService test', () => {
         mockHeadquarter2 = new Headquarter(2, 'HQ 2', 'Address 2');
 
         // Setup mock doctor
-         mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1, mockHeadquarter2], []);
+        mockDoctor = new Doctor(
+            1,
+            null,
+            '12345',
+            'Dr. Test',
+            [],
+            [mockHeadquarter1.getId(), mockHeadquarter2.getId()],
+            []
+        );
     });
 
     describe('getDoctor', () => {
@@ -73,7 +81,15 @@ describe('DoctorService test', () => {
 
     describe('updateDoctor', () => {
         test('should update doctor successfully', () => {
-             const updatedDoctor = new Doctor(1, null, '12345', 'Dr. Updated', [], [mockHeadquarter1], []);
+            const updatedDoctor = new Doctor(
+                1,
+                null,
+                '12345',
+                'Dr. Updated',
+                [],
+                [mockHeadquarter1.getId()],
+                []
+            );
             mockDoctorRepository.updateDoctor.mockResolvedValue(updatedDoctor);
 
             return doctorService.updateDoctor(updatedDoctor)
@@ -84,7 +100,7 @@ describe('DoctorService test', () => {
         });
 
         test('should reject with NotFoundException when doctor does not exist', () => {
-             const nonExistentDoctor = new Doctor(999, null, '99999', 'Dr. Non-existent', [], [], []);
+            const nonExistentDoctor = new Doctor(999, null, '99999', 'Dr. Non-existent', [], [], []);
             const error = new NotFoundException(`Doctor with id ${nonExistentDoctor.id} not found`);
             mockDoctorRepository.updateDoctor.mockRejectedValue(error);
 
@@ -96,7 +112,15 @@ describe('DoctorService test', () => {
         });
 
         test('should return updated doctor with same id', () => {
-             const updatedDoctor = new Doctor(1, null, '12345', 'Dr. Updated Name', [], [mockHeadquarter1, mockHeadquarter2], []);
+            const updatedDoctor = new Doctor(
+                1,
+                null,
+                '12345',
+                'Dr. Updated Name',
+                [],
+                [mockHeadquarter1.getId(), mockHeadquarter2.getId()],
+                []
+            );
             mockDoctorRepository.updateDoctor.mockResolvedValue(updatedDoctor);
 
             return doctorService.updateDoctor(updatedDoctor)
@@ -125,7 +149,7 @@ describe('DoctorService test', () => {
         });
 
         test('should return false when doctor has no headquarters', () => {
-             const doctorWithoutHQ = new Doctor(2, null, '54321', 'Dr. No HQ', [], [], []);
+            const doctorWithoutHQ = new Doctor(2, null, '54321', 'Dr. No HQ', [], [], []);
             const result = doctorService.doctorHasHeadquarter(doctorWithoutHQ, mockHeadquarter1);
             expect(result).toBe(false);
         });
