@@ -1,16 +1,11 @@
-const { describe, expect, test, beforeEach } = require('@jest/globals');
+const { describe, expect, test, beforeAll, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
-const mongoose = require('mongoose');
-
 const app = require('../../src/app');
-const HeadquarterRepository = require('../../src/dataBase/HeadquarterRepository');
-const DoctorDao = require('../../src/dataBase/model/DoctorDao');
-const ProcedureDao = require('../../src/dataBase/model/ProcedureDAO');
+const { seedIntegrationData } = require('../seed/integrationSeed');
 
 describe("Availability test", () => {
 
     let request;
-    let headquarterRepository;
     let drJuanId;
     let draMariaId;
     let missingDoctorId;
@@ -20,66 +15,24 @@ describe("Availability test", () => {
     let sanatorio456Id;
     let cardiologyProcedureCode;
 
+    // seed for every describe ( per endpoint )
     beforeEach(async () => {
         request = supertest(app);
-
-        await Promise.all([
-            DoctorDao.deleteMany({}),
-            ProcedureDao.deleteMany({})
-        ]);
-
-        drJuanId = new mongoose.Types.ObjectId();
-        draMariaId = new mongoose.Types.ObjectId();
-        missingDoctorId = new mongoose.Types.ObjectId();
-
-        cardiologyProcedureCode = 'CARD001';
-
-        await ProcedureDao.insertMany([
-            { code: cardiologyProcedureCode, name: 'Consulta Cardiologia', minutesDuration: 30, cost: 500 }
-        ]);
-
-        // Get fresh instances of repositories
-        headquarterRepository = HeadquarterRepository.instance();
-
-        // Get test doctors and headquarters from repositories
-        headquarter1 = headquarterRepository.headquarters[0];
-        headquarter2 = headquarterRepository.headquarters[1];
-        sanatorio123Id = headquarter1.id;
-        sanatorio456Id = headquarter2.id;
-
-        await DoctorDao.insertMany([
-            {
-                _id: drJuanId,
-                userId: '1',
-                registration: 'MP-123456',
-                name: 'Dr. Juan Perez',
-                proceduresIds: [cardiologyProcedureCode],
-                headquartersIds: [sanatorio123Id, sanatorio456Id],
-                availabilities: [
-                    { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: sanatorio123Id },
-                    { weekDay: 'MONDAY', startTime: '22:00', endTime: '23:00', headquarterId: sanatorio123Id }
-                ]
-            },
-            {
-                _id: draMariaId,
-                userId: '2',
-                registration: 'MP-654321',
-                name: 'Dra. Maria Gomez',
-                proceduresIds: [cardiologyProcedureCode],
-                headquartersIds: [sanatorio123Id],
-                availabilities: [
-                    { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: sanatorio123Id },
-                    { weekDay: 'MONDAY', startTime: '22:00', endTime: '23:00', headquarterId: sanatorio123Id }
-                ]
-            }
-        ]);
+        const seeded = await seedIntegrationData();
+        drJuanId = seeded.drJuanId;
+        draMariaId = seeded.draMariaId;
+        missingDoctorId = seeded.missingDoctorId;
+        headquarter1 = seeded.headquarter1;
+        headquarter2 = seeded.headquarter2;
+        sanatorio123Id = seeded.sanatorio123Id;
+        sanatorio456Id = seeded.sanatorio456Id;
+        cardiologyProcedureCode = seeded.cardiologyProcedureCode;
     });
 
     describe("GET /doctors/:id", () => {
         test("should return doctor data", async () => {
             const response = await request.get(`/doctors/${drJuanId.toString()}`);
             expect(response.status).toBe(200);
-            console.log(response.body);
             expect(response.body.id).toBe(drJuanId.toString());
         });
 
@@ -216,6 +169,7 @@ describe("Availability test", () => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
                         .send(wednesdayAvailability)
                         .then(res => {
+                            console.log(res.body);
                             expect(res.status).toBe(201);
                             expect(res.body.message).toBe('availability successfully created');
                         });
