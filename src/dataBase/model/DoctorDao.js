@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
-const { WeekDay } = require('../../domain/WeekDay');
+const mongoose = require("mongoose");
+const { WeekDay } = require("../../domain/WeekDay");
 
 const doctorAvailabilitySchema = new mongoose.Schema({
     weekDay: {
         type: String,
-        enum: WeekDay.options,
+        enum: Object.values(WeekDay),
         required: true,
     },
     startTime: {
@@ -19,7 +19,7 @@ const doctorAvailabilitySchema = new mongoose.Schema({
         type: String,
         required: true
     }
-})
+});
 
 const doctorSchema = new mongoose.Schema({
     userId: {
@@ -51,4 +51,6 @@ const doctorSchema = new mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model('Doctor', doctorSchema);
+const DoctorDao = mongoose.model('Doctor', doctorSchema);
+
+module.exports = DoctorDao;
