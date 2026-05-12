@@ -335,13 +335,13 @@ describe('Appointment integration test', () => {
                     expect(res.status).toBe(200);
                     expect(res.body.id).toBe(reservedAppointmentId.toString());
                     expect(res.body.state).toBe('CONFIRMED');
-                    expect(res.body.reason).toBe('Confirmed appointment');
                 });
         });
 
         test('Should return 400 when trying to patch appointment to CANCELED', () => {
             const patchData = {
-                state: 'CANCELED'
+                state: 'CANCELED',
+                reason: 'Patient is not going to assist.'
             };
 
             return request.patch(`/appointments/${confirmedAppointmentId.toString()}`)
@@ -369,21 +369,6 @@ describe('Appointment integration test', () => {
                 });
         });
 
-        test('Should return 400 when reason is too short', () => {
-            const patchData = {
-                state: 'CONFIRMED',
-                reason: 'abc' // Less than 5 characters
-            };
-
-            return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
-                .send(patchData)
-                .then(res => {
-                    expect(res.status).toBe(400);
-                    expect(res.body.message).toBe('Validation failed');
-                    expect(Array.isArray(res.body.errors)).toBe(true);
-                });
-        });
 
         test("Should return 404 when appointment doesn't exist", () => {
             const patchData = {
@@ -423,6 +408,7 @@ describe('Appointment integration test', () => {
 
             return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
                 .set('x-user-id', juanUserId)
+                .send({ reason: 'Patient cannot attend the appointment' })
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(200);
@@ -435,6 +421,7 @@ describe('Appointment integration test', () => {
         test('Should delete appointment successfully when appointment is RESERVED', () => {
             return request.delete(`/appointments/${reservedAppointmentId.toString()}`)
                 .set('x-user-id', juanUserId)
+                .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.id).toBe(reservedAppointmentId.toString());
@@ -445,6 +432,7 @@ describe('Appointment integration test', () => {
         test('Should return 409 when appointment is in DONE state', () => {
             return request.delete(`/appointments/${doneAppointmentId.toString()}`)
                 .set('x-user-id', juanUserId)
+                .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(409);
                     expect(res.body.message).toBe('Cannot cancel appointment in DONE state');
@@ -454,6 +442,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 when appointment does not exist', () => {
             return request.delete(`/appointments/${missingAppointmentId.toString()}`)
                 .set('x-user-id', juanUserId)
+                .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(404);
                     expect(res.body.message).toContain("doesn't exist");

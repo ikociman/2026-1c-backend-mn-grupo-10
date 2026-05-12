@@ -11,6 +11,6 @@
       "<rootDir>/test/globalTeardown.js",
       "<rootDir>/test/globalSetup.js",
       "<rootDir>/test/setupFile.js",
-      "<rootDir>/test/seed/*.js"
+      "<rootDir>/test/seed/integrationSeed.js"
     ]
 }

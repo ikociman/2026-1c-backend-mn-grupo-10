@@ -169,7 +169,6 @@ describe("Availability test", () => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
                         .send(wednesdayAvailability)
                         .then(res => {
-                            console.log(res.body);
                             expect(res.status).toBe(201);
                             expect(res.body.message).toBe('availability successfully created');
                         });
