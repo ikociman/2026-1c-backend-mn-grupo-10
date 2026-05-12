@@ -1,4 +1,4 @@
-const { describe, test, expect, beforeEach } = require('@jest/globals');
+const { describe, test, expect, beforeEach, afterEach } = require('@jest/globals');
 const NotificationsService = require('../../src/service/NotificationsService');
 const Notification = require('../../src/domain/Notification');
 const { NOTIFICATIONS_UNREAD } = require('../../src/domain/NotificationsState');
@@ -86,5 +86,60 @@ describe('NotificationsService createNotification', () => {
                 expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
             });
     });
-});
 
+    describe('getNotifications', () => {
+        const fixedDate = new Date('2026-05-12T10:00:00Z');
+        const expectedReminder = `You have one appointment tomorrow ${fixedDate.toISOString().split('T')[0]}`;
+
+        beforeEach(() => {
+            jest.useFakeTimers().setSystemTime(fixedDate);
+            mockNotificationsRepository.hasNotificationWithMessage = jest.fn();
+            mockNotificationsRepository.getNotifications = jest.fn();
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        test('should create reminder when it does not exist', () => {
+            const receiverId = 'p1';
+            const state = 'UNREAD';
+            const notifications = [{ id: 'n1' }];
+
+            mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
+            mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
+            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
+
+            return notificationsService.getNotifications(receiverId, state)
+                .then(result => {
+                    expect(result).toBe(notifications);
+                    expect(mockNotificationsRepository.hasNotificationWithMessage)
+                        .toHaveBeenCalledWith(receiverId, expectedReminder);
+                    expect(notificationsService.createNotification)
+                        .toHaveBeenCalledWith(receiverId, expectedReminder);
+                    expect(mockNotificationsRepository.getNotifications)
+                        .toHaveBeenCalledWith(receiverId, state);
+                });
+        });
+
+        test('should not create reminder when it already exists', () => {
+            const receiverId = 'p2';
+            const state = 'READ';
+            const notifications = [{ id: 'n2' }];
+
+            mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(true);
+            mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
+            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
+
+            return notificationsService.getNotifications(receiverId, state)
+                .then(result => {
+                    expect(result).toBe(notifications);
+                    expect(mockNotificationsRepository.hasNotificationWithMessage)
+                        .toHaveBeenCalledWith(receiverId, expectedReminder);
+                    expect(notificationsService.createNotification).not.toHaveBeenCalled();
+                    expect(mockNotificationsRepository.getNotifications)
+                        .toHaveBeenCalledWith(receiverId, state);
+                });
+        });
+    });
+});
