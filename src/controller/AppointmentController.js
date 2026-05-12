@@ -123,7 +123,7 @@ class AppointmentController {
 
             this.appointmentService.getAvailableAppointments(patientId, procedureId, doctorId,
                 headquarterId, date)
-                .then(result =>
+                .then(appointments =>
                     res.status(200)
                         .json(appointments))
                 .catch(next)

@@ -40,7 +40,6 @@ function exceptionHandler(error, _req, res, next) {
 
     return res.status(500).json(error);
 
-    return next(error);
 }
 
 module.exports = {
