@@ -13,17 +13,17 @@
  *           type: string
  *         durationMinutes:
  *           type: integer
- *         price:
+ *         cost:
  *           type: number
  */
 
 class ProcedureResponse {
-    constructor(id, code, description, durationMinutes, price) {
+    constructor(id, code, description, durationMinutes, cost) {
         this.id = id;
         this.code = code;
         this.description = description;
         this.durationMinutes = durationMinutes;
-        this.price = price;
+        this.cost = cost;
     }
 
     static fromProcedure(procedure) {
