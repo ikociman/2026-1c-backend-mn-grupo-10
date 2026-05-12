@@ -1,10 +1,20 @@
 const { z } = require('zod');
 const { appointmentStateEnum } = require('../domain/AppointmentState');
 
+const deleteAppointmentSchema = z.object({
+    reason: z.string()
+});
+
 const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
     patient: z.string().min(1).optional(),
-    reason: z.string().min(5).optional()
+    reason: z.string().optional(),
+    dateHour: z.iso.datetime().optional(),
+    confirmChange: z.boolean().optional(),
+    rejectChange: z.boolean().optional()
+}).refine((data) => !data.dateHour || data.reason, {
+    message: "reason is required when changing dateHour",
+    path: ["reason"]
 });
 
 const getAppointmentsQuerySchema = z.object({
@@ -48,6 +58,7 @@ module.exports = {
     patchAppointmentSchema,
     getAppointmentsQuerySchema,
     postAppointmentSchema,
-    getAvailableAppointmentsSchema
+    getAvailableAppointmentsSchema,
+    deleteAppointmentSchema
 };
 

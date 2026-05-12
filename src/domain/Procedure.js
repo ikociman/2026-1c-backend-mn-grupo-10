@@ -26,5 +26,17 @@ class Procedure {
     getCost() {
         return this.cost;
     }
+
+    setName(name) {
+        this.name = name;
+    }
+
+    setMinutesDuration(minutesDuration) {
+        this.minutesDuration = minutesDuration;
+    }
+
+    setCost(cost) {
+        this.cost = cost;
+    }
 }
 module.exports = Procedure;

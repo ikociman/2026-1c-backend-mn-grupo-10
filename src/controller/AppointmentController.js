@@ -14,25 +14,30 @@ class AppointmentController {
         this._instance ||= new this();
         return this._instance;
     }
-    
+
     patchAppointment(req, res, next) {
-        try{
-        const validatedData = patchAppointmentSchema.safeParse(req.body);
+        try {
+            const userId = req.headers['x-user-id'];
+            if (!userId) {
+                return next(new BadRequestException("x-user-id header is required / Session Simulator"));
+            }
 
-        if (validatedData.error) {
-            const formattedErrors = formatZodErrors(validatedData.error.issues);
-            return next(new BadRequestException("Validation failed", formattedErrors));
+            const validatedData = patchAppointmentSchema.safeParse(req.body);
+            if (validatedData.error) {
+                const formattedErrors = formatZodErrors(validatedData.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
+            const appointmentId = req.params.appointmentId;
+            const changes = validatedData.data;
+
+            return this.appointmentService
+                .updateAppointment(appointmentId, changes, userId)
+                .then(data => res.status(200).json(data))
+                .catch(next);
+        } catch(error) {
+            next(error);
         }
-
-        const appointmentId = req.params.appointmentId;
-        const changes = validatedData.data;
-
-        return this.appointmentService
-            .updateAppointment(appointmentId, changes)
-            .then(data => res.status(200).json(data))
-            .catch(next);
-    } catch(error) {
-        next(error);}
     }
 
     getAppointment(req, res, next) {
@@ -49,9 +54,17 @@ class AppointmentController {
 
     deleteAppointment(req, res, next) {
         try{
+            const validatedData = deleteAppointmentSchema.safeParse(req.body);
+            if (validatedData.error) {
+                const formattedErrors = formatZodErrors(validatedData.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
             const appointmentId = req.params.appointmentId;
+            const { reason } = validatedData.data;
+
             return this.appointmentService
-                .deleteAppointment(appointmentId)
+                .deleteAppointment(appointmentId, reason)  // <-- Pasar el reason
                 .then(data => res.status(200).json(data))
                 .catch(next);
         } catch(error) {

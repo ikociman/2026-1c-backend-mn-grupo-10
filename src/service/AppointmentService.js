@@ -11,7 +11,8 @@ const {
     APPOINTMENT_STATE_RESERVED,
     APPOINTMENT_STATE_CONFIRMED,
     APPOINTMENT_STATE_CANCELED,
-    APPOINTMENT_STATE_DONE
+    APPOINTMENT_STATE_DONE,
+    APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
 } = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
@@ -45,10 +46,75 @@ class AppointmentService {
         return this.appointmentRepository.getById(appointmentId);
     }
 
-    updateAppointment(appointmentId, changes) {
-        return this.appointmentRepository.getById(appointmentId)
-            .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
-                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
+    validateChangeAppointment(appointment, newDateHour) {
+        if (!newDateHour) return Promise.resolve();
+
+        return this.isCancelable(appointment)
+            .then(() => this.validateAtLeastOneHourBefore(appointment))
+            .then(() => Promise.all([
+                this.doctorService.getDoctor(appointment.doctor.id),
+                this.headquarterService.getHeadquarterByName(appointment.headquarter.name)
+            ]))
+            .then(([doctor, headquarter]) => {
+                const timeSlot = {
+                    start: new Date(newDateHour),
+                    end: this.getEndHour(newDateHour, appointment.duration)
+                };
+                return this.isAvailable(doctor, headquarter, timeSlot);
+            })
+            .then(isValid => {
+                if (!isValid) return Promise.reject(new ConflictException("Doctor is not available at the new time"));
+            });
+    }
+
+    async patientConfirmChange(appointment) {
+        if (appointment.state !== APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
+            throw new BadRequestException("No pending change to confirm");
+        }
+        const lastHistory = appointment.historicalState[appointment.historicalState.length - 1];
+        const reason = lastHistory ? lastHistory.reason : "Patient confirmed reschedule";
+
+        return this.appointmentRepository.updateAppointment(appointment.id, {
+            state: APPOINTMENT_STATE_CONFIRMED,
+            reason: reason
+        });
+    }
+
+    async defaultUpdate(appointment, changes) {
+        await this.validateModificationsInUpdate(appointment, changes);
+        await this.validateChangeAppointment(appointment, changes.dateHour);
+        return this.appointmentRepository.updateAppointment(appointment.id, changes);
+    }
+
+    async doctorProposeReschedule(appointment, changes) {
+        await this.validateChangeAppointment(appointment, changes.dateHour);
+        await this.validateModificationsInUpdate(appointment, changes);
+
+        const updatedAppointment = await this.appointmentRepository.updateAppointment(appointment.id, {
+            ...changes,
+            state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
+        });
+
+        // TODO: Implementar notificación real
+        console.log(`[TODO: NOTIFICATION] Appointment ${appointment.id} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
+
+        return updatedAppointment;
+    }
+
+    async updateAppointment(appointmentId, changes, userId) {
+        const appointment = await this.appointmentRepository.getById(appointmentId);
+
+        const isDoctor = userId === appointment.doctor.id;
+        const isPatient = userId === appointment.patient.id;
+
+        if (isDoctor && changes.dateHour) {
+            return this.doctorProposeReschedule(appointment, changes);
+        }
+        if (isPatient && changes.confirmChange) {
+            return this.patientConfirmChange(appointment);
+        }
+
+        return this.defaultUpdate(appointment, changes);
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
@@ -56,10 +122,17 @@ class AppointmentService {
     }
 
     validateModificationsInUpdate(appointment, changes) {
-        const appointmentDate = new Date(appointment.startDate);
+        const appointmentDate = new Date(appointment.dateHour);
 
         if (appointment?.state === APPOINTMENT_STATE_DONE) {
             return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
+        }
+
+        if (appointment?.state === APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
+            const onlyConfirmationAllowed = !changes.dateHour && !changes.state && !changes.patient;
+            if (!onlyConfirmationAllowed) {
+                return Promise.reject(new BadRequestException('Cannot modify appointment while awaiting patient confirmation'));
+            }
         }
 
         if (appointmentDate < new Date()) {
@@ -75,7 +148,6 @@ class AppointmentService {
                 return Promise.reject(new BadRequestException('You cannot set DONE before the appointment date has passed'));
             }
         }
-
 
         return Promise.resolve();
     }
@@ -114,15 +186,15 @@ class AppointmentService {
         const requestEnd = this.getEndHour(dateHour, minuteDuration);
 
         const overlaps = (appointment) => {
-            const existingStart = new Date(appointment.getDateHour());
+            const existingStart = new Date(appointment.dateHour);
             const existingEnd = this.getEndHour(
-                appointment.getDateHour(),
-                appointment.getProcedure().getMinutesDuration());
+                appointment.dateHour,
+                appointment.duration);
             return existingStart < requestEnd && existingEnd > requestStart;
         };
 
         return !appointments
-            .filter((a) => blockingStates.includes(a.getState()))
+            .filter((a) => blockingStates.includes(a.state))
             .some(overlaps);
     }
 
@@ -136,6 +208,17 @@ class AppointmentService {
         return procedure.getCost() * coverageMultiplicator(coverageLevel)
     }
 
+    validateAtLeastOneHourBefore(appointment) {
+        const now = new Date();
+        const appointmentDate = new Date(appointment.dateHour);
+        const diffMs = appointmentDate - now;
+        const oneHourMs = 60 * 60 * 1000;
+        if (diffMs < oneHourMs) {
+            throw new ConflictException('Appointments can only be modified up to 1 hour before');
+        }
+        return Promise.resolve(appointment);
+    }
+
     isCancelable(appointment){
         const validStatesForDelete = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
         if (!validStatesForDelete.includes(appointment.state)) {
@@ -146,12 +229,18 @@ class AppointmentService {
         return Promise.resolve(appointment);
     }
 
-    deleteAppointment(appointmentId) {
+    deleteAppointment(appointmentId, reason) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
+            .then((appointment) => this.validateAtLeastOneHourBefore(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
-                return this.appointmentRepository.updateAppointment(appointmentId,appointment);
+                appointment.historicalState.push({
+                    state: APPOINTMENT_STATE_CANCELED,
+                    reason: reason,
+                    dateHour: new Date()
+                });
+                return this.appointmentRepository.updateAppointment(appointmentId, appointment);
             });
     }
 

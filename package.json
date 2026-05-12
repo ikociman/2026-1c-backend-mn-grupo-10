@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jest": "^30.3.0",
     "mongoose": "^9.6.1",

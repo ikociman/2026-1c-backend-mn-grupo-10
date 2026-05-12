@@ -29,5 +29,13 @@ class HeadquarterRepository {
         }
         return Promise.reject(new NotFoundException(`Headquarter with id ${id} not found`));
     }
+
+    getHeadquarterByName(name){
+        const headquarter = this.headquarters.find(h => h.name === name);
+        if (headquarter) {
+            return Promise.resolve(headquarter);
+        }
+        return Promise.reject(new NotFoundException(`Headquarter with name ${name} not found`));
+    }
 }
 module.exports = HeadquarterRepository
