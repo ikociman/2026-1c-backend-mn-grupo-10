@@ -7,7 +7,6 @@ const deleteAppointmentSchema = z.object({
 
 const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
-    patient: z.string().min(1).optional(),
     reason: z.string().optional(),
     dateHour: z.iso.datetime().optional(),
     confirmChange: z.boolean().optional(),

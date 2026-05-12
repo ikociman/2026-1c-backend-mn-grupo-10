@@ -23,7 +23,7 @@ describe('Appointment integration test', () => {
     let missingProcedureCode;
 
     
-    // seed for every describe aka per endpoint
+    // seed for every describe ( per endpoint )
     beforeEach(async () => {
         const seeded = await seedIntegrationData();
         drJuanId = seeded.drJuanId;
@@ -412,21 +412,6 @@ describe('Appointment integration test', () => {
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Cannot update an appointment already in DONE state');
-                });
-        });
-
-        test('Should allow updating patient field', () => {
-            const patchData = {
-                patient: 'New Patient Name',
-                reason: 'Update name for records'
-            };
-
-            return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
-                .send(patchData)
-                .then(res => {
-                    expect(res.status).toBe(200);
-                    expect(res.body.patient).toBe('New Patient Name');
                 });
         });
 
