@@ -468,7 +468,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when reason is too short', () => {
             const patchData = {
-                state: 'CANCELED',
+                state: 'CONFIRMED',
                 reason: 'abc' // Less than 5 characters
             };
 
