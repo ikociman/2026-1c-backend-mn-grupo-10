@@ -27,9 +27,7 @@ class NotificationsRepository {
                 doc.state,
                 doc.message,
                 doc.procedureName || null,
-                doc.appointmentId || null,
-
-
+                doc.appointmentId || null
             ))
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }

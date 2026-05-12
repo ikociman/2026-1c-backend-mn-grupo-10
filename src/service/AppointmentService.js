@@ -174,16 +174,44 @@ class AppointmentService {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
             .then((appointment) => {
-                appointment.state = APPOINTMENT_STATE_CANCELED;
-                return this.appointmentRepository.updateAppointment(appointmentId, appointment)
+
+                const doctorId = appointment.getDoctor ?
+                    (appointment.getDoctor().getId ? appointment.getDoctor().getId() : appointment.getDoctor().id) :
+                    (appointment.doctorId || appointment.doctor?.id);
+
+                const patientId = appointment.getPatient ?
+                    (appointment.getPatient().getId ? appointment.getPatient().getId() : appointment.getPatient().id) :
+                    (appointment.patientId || appointment.patient?.id);
+
+                if (userId !== doctorId && userId !== patientId) {
+                    return Promise.reject(
+                        new BadRequestException('Only the doctor or the patient of the appointment can cancel it')
+                    );
+                }
+                const isDoctor = userId === doctorId;
+                const isPatient = userId === patientId;
+
+                if (!isDoctor && !isPatient) {
+                    return Promise.reject(
+                        new BadRequestException('Only the doctor or the patient of the appointment can cancel it')
+                    );
+                }
+
+                const receiverId = isDoctor ? patientId : doctorId;
+                const userType = isDoctor ? 'doctor' : 'patient';
+
+                const changes = { state: APPOINTMENT_STATE_CANCELED };
+
+                return this.appointmentRepository.updateAppointment(appointmentId, changes)
                     .then(canceledAppointment => {
-                        // Cancelar el turno e indicar a la contraparte.
-                        const receiverId = userId === appointment.doctorId ? appointment.patientId : appointment.doctorId;
                         const message = `The ${userType} has cancelled your appointment.`;
 
                         return this.notificationsService.createNotification(
                             receiverId,
-                            message
+                            message,
+                            undefined,
+                            undefined,
+                            undefined
                         ).then(() => canceledAppointment);
                     });
             });

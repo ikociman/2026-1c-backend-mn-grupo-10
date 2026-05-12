@@ -48,7 +48,12 @@ class AppointmentController {
     deleteAppointment(req, res, next) {
         try{
             const appointmentId = req.params.appointmentId;
-            const userId = req.params.userId;
+            const userId = req.headers['user-id'];
+
+            if(!userId){
+                return next(new BadRequestException("Missing user id."))
+            }
+
             return this.appointmentService
                 .deleteAppointment(appointmentId, userId)
                 .then(data => res.status(200).json(data))
