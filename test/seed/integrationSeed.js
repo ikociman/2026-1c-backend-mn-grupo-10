@@ -23,6 +23,7 @@ async function seedIntegrationData() {
     const missingDoctorId = new mongoose.Types.ObjectId();
     const missingAppointmentId = new mongoose.Types.ObjectId();
     const missingHeadquarterId = new mongoose.Types.ObjectId();
+    const missingPatientId = new mongoose.Types.ObjectId();
 
     const juanUserId = '1';
     const mariaUserId = '2';
@@ -186,6 +187,7 @@ async function seedIntegrationData() {
         missingDoctorId,
         missingAppointmentId,
         missingHeadquarterId,
+        missingPatientId,
         juanUserId,
         mariaUserId,
         headquarter1,

@@ -16,6 +16,8 @@ describe('Appointment integration test', () => {
     let mariaUserId;
     let patient1Id;
     let patient2Id;
+    let missingPatientId;
+    let missingHeadquarterId;
     let sanatorio123Id;
     let sanatorio456Id;
     let cardiologyProcedureCode;
@@ -39,6 +41,8 @@ describe('Appointment integration test', () => {
         mariaUserId = seeded.mariaUserId;
         patient1Id = seeded.patient1Id;
         patient2Id = seeded.patient2Id;
+        missingPatientId = seeded.missingPatientId;
+        missingHeadquarterId = seeded.missingHeadquarterId;
         sanatorio123Id = seeded.sanatorio123Id;
         sanatorio456Id = seeded.sanatorio456Id;
         cardiologyProcedureCode = seeded.cardiologyProcedureCode;
@@ -199,7 +203,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 when patient does not exist', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '999',
+                patientId: missingPatientId.toString(),
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -233,7 +237,7 @@ describe('Appointment integration test', () => {
                 doctorId: drJuanId.toString(),
                 patientId: patient1Id,
                 dateHour: '2099-12-14T10:00:00.000Z',
-                headquarterId: '999',
+                headquarterId: missingHeadquarterId.toString(),
                 procedureId: cardiologyProcedureCode
             };
 
