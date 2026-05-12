@@ -66,16 +66,28 @@ class ProcedureRepository {
 
     async saveProcedure(data) {
         try {
-            // const lastProcedure = await ProcedureModel.findOne().sort('-id').exec();
-            // const nextId = lastProcedure ? lastProcedure.id + 1 : 1; 
 
             const newProcedure = new ProcedureModel({
                 ...data
             });
 
-            return await newProcedure.save();
+            const savedDoc = await newProcedure.save({
+                runValidators: true
+            });
+
+            return new Procedure(
+                savedDoc._id,
+                savedDoc.code,
+                savedDoc.name,
+                savedDoc.minutesDuration,
+                savedDoc.cost
+            );
         } catch (error) {
-            throw error;
+            if (error.code === 11000) {
+                throw new BadRequestException("Procedure code already in use");
+            } else {
+                throw new Error(error.message);
+            }
         }
     }
 
@@ -91,7 +103,6 @@ class ProcedureRepository {
             return true;
 
         } catch (error) {
-            if (error instanceof NotFoundException) throw error;
             throw new Error(`Delete error: ${error.message}`);
         }
     }
@@ -102,8 +113,8 @@ class ProcedureRepository {
                 { code: String(code) }, // Filtro
                 { $set: updateData }, // Datos a cambiar
                 {
-                    new: true,           // Devuelve el documento modificado, no el viejo
-                    runValidators: true  // ¡Importante! Obliga a Zod/Mongoose a validar las reglas del Schema
+                    new: true,
+                    runValidators: true
                 }
             ).lean();
 
