@@ -1,8 +1,9 @@
-const {NotFoundException} = require("../exception/HttpException");
+const { NotFoundException, BadRequestException } = require("../exception/HttpException");
 const Procedure = require("../domain/Procedure");
+const ProcedureModel = require("../dataBase/model/ProcedureDAO");
 
 class ProcedureRepository {
-    constructor() {
+    /*constructor() {
         this.procedures = [
             new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500),
             new Procedure("2", "DERM001", "Consulta Dermatología", 30, 400),
@@ -10,20 +11,129 @@ class ProcedureRepository {
             new Procedure("4", "NEURO001", "Consulta Neurología", 30, 550)
         ];
     }
+    */
 
     static instance() {
         this._instance ||= new this();
         return this._instance;
     }
 
-    getProcedureById(id) {
-        const procedure = this.procedures.find(procedure => procedure.id === id);
-        if (procedure) {
-            return Promise.resolve(procedure);
+    async getProcedureByCode(code) {
+
+        const procedureDoc = await ProcedureModel.findOne({ code: String(code) }).lean();
+
+        if (!procedureDoc) {
+            throw new NotFoundException(`Procedure with code ${code} not found`);
         }
-        return Promise.reject(new NotFoundException(`Procedure with id ${id} not found`));
+
+        return new Procedure(
+            procedureDoc._id,
+            procedureDoc.code,
+            procedureDoc.name,
+            procedureDoc.minutesDuration,
+            procedureDoc.cost
+        );
+
     }
 
+    async getProcedures(filters) {
+        const mongoQuery = {};
+
+        Object.keys(filters).forEach(key => {
+            const value = filters[key];
+
+            if (value !== undefined && value !== null && value !== '') {
+                if (key === 'name') {
+                    mongoQuery.name = { $regex: value, $options: 'i' };
+                } else {
+                    mongoQuery[key] = value;
+                }
+            }
+        })
+
+
+        const proceduresDocs = await ProcedureModel.find(mongoQuery).exec()//.lean();
+
+        return proceduresDocs.map(doc => new Procedure(
+            doc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+            doc.code,
+            doc.name,
+            doc.minutesDuration,
+            doc.cost
+        ));
+
+    }
+
+    async saveProcedure(data) {
+        try {
+
+            const newProcedure = new ProcedureModel({
+                ...data
+            });
+
+            const savedDoc = await newProcedure.save({
+                runValidators: true
+            });
+
+            return new Procedure(
+                savedDoc._id,
+                savedDoc.code,
+                savedDoc.name,
+                savedDoc.minutesDuration,
+                savedDoc.cost
+            );
+        } catch (error) {
+            if (error.code === 11000) {
+                throw new BadRequestException("Procedure code already in use");
+            } else {
+                throw new Error(error.message);
+            }
+        }
+    }
+
+    async deleteProcedure(code) {
+        try {
+
+            const deletedDoc = await ProcedureModel.findOneAndDelete({ code: String(code) }).lean();
+
+            if (!deletedDoc) {
+                throw new NotFoundException(`Procedure with code ${code} not found`);
+            }
+
+            return true;
+
+        } catch (error) {
+            throw new Error(`Delete error: ${error.message}`);
+        }
+    }
+
+    async updateProcedure(code, updateData) {
+        try {
+            const updatedDoc = await ProcedureModel.findOneAndUpdate(
+                { code: String(code) }, // Filtro
+                { $set: updateData }, // Datos a cambiar
+                {
+                    new: true,
+                    runValidators: true
+                }
+            ).lean();
+
+            if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
+
+            return new Procedure(
+                updatedDoc.id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                updatedDoc.code,
+                updatedDoc.name,
+                updatedDoc.minuteDuration,
+                updatedDoc.cost
+            );
+        } catch (error) {
+            if (error.code === 11000) {
+                throw new BadRequestException("El código del procedimiento ya está en uso");
+            }
+            throw error;
+        }
+    }
 }
 
 module.exports = ProcedureRepository
