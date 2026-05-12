@@ -4,7 +4,6 @@ const { WeekDay } = require("../../domain/WeekDay");
 const doctorAvailabilitySchema = new mongoose.Schema({
     weekDay: {
         type: String,
-        enum: Object.values(WeekDay),
         required: true,
     },
     startTime: {
