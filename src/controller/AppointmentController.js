@@ -70,7 +70,7 @@ class AppointmentController {
             const { reason } = validatedData.data;
 
             return this.appointmentService
-                .deleteAppointment(appointmentId, reason)  // <-- Pasar el reason
+                .deleteAppointment(appointmentId, reason, userId)
                 .then(data => res.status(200).json(data))
                 .catch(next);
         } catch(error) {

@@ -117,7 +117,13 @@ class AppointmentService {
             return this.patientConfirmChange(appointment);
         }
 
-        return this.defaultUpdate(appointment, changes);
+        const updated = await this.defaultUpdate(appointment, changes);
+        if (changes?.state === APPOINTMENT_STATE_CONFIRMED) {
+            const message = `The medic confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
+            await this.notificationsService.createNotification(updated.patient.userId, message, undefined, updated.id, updated.procedure.name);
+        }
+
+        return updated;
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
@@ -240,19 +246,44 @@ class AppointmentService {
         return Promise.resolve(appointment);
     }
 
-    deleteAppointment(appointmentId, reason) {
-        return this.appointmentRepository.getById(appointmentId)
-            .then((appointment) => this.isCancelable(appointment))
-            .then((appointment) => this.validateAtLeastOneHourBefore(appointment))
-            .then((appointment) => {
-                appointment.state = APPOINTMENT_STATE_CANCELED;
-                appointment.historicalState.push({
-                    state: APPOINTMENT_STATE_CANCELED,
-                    reason: reason,
-                    dateHour: new Date()
-                });
-                return this.appointmentRepository.updateAppointment(appointmentId, appointment);
-            });
+    async deleteAppointment(appointmentId, reason, userId = null) {
+        const appointment = await this.appointmentRepository.getById(appointmentId);
+        await this.isCancelable(appointment);
+        await this.validateAtLeastOneHourBefore(appointment);
+
+        appointment.state = APPOINTMENT_STATE_CANCELED;
+        appointment.historicalState.push({
+            state: APPOINTMENT_STATE_CANCELED,
+            reason: reason,
+            dateHour: new Date()
+        });
+
+        const updated = await this.appointmentRepository.updateAppointment(appointmentId, appointment);
+
+        // Notificar a la contraparte si se conoce quién canceló
+        if (userId) {
+            let receiverId = null;
+            let message = null;
+            if (userId === appointment.patient?.userId) {
+                // El paciente canceló -> notificar al médico
+                receiverId = appointment.doctor?.userId;
+                message = 'The patient cancelled the appointment with id ${updated.id}'
+            } else if (userId === appointment.doctor?.userId) {
+                // El médico canceló -> notificar al paciente
+                receiverId = appointment.patient?.userId;
+                message = `The doctor cancelled the appointment with id ${updated.id}`;
+            }
+
+            if (receiverId) {
+                await this.notificationsService.createNotification(receiverId,
+                    message,
+                    undefined,
+                    updated.id,
+                    updated.procedure.name);
+            }
+        }
+
+        return updated;
     }
 
 
@@ -267,7 +298,11 @@ class AppointmentService {
         if(headquarterId) {
             headquarter = await this.headquarterService.getHeadquarter(headquarterId);
         }
-        const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, date);
+        const availableAppointments = await this.filterAvailableAppointments(patient,
+            procedure,
+            doctor,
+            headquarter,
+            date);
 
         availableAppointments.sort(
             (a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()
