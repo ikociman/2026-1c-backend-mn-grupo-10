@@ -1,37 +1,9 @@
-const Doctor = require("../domain/Doctor");
-const User = require("../domain/User");
-const Headquarter = require("../domain/Headquarter");
 const {NotFoundException} = require("../exception/HttpException");
-const Availability = require("../domain/Availability");
-const Procedure = require("../domain/Procedure");
+const DoctorModel = require("./model/DoctorDao");
 
 class DoctorRepository {
         constructor() {
-            const user = new User("1", "juan_perez", "password123");
-            const procedure = new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500);
-            const hq1 = new Headquarter("1", "Sanatorio 123", "Calle 123");
-            const hq2 = new Headquarter("2", "Sanatorio 456", "Calle 456");
-            
-            this.doctors = [
-                new Doctor(
-                    "1",
-                    user,
-                    "MP-123456",
-                    "Dr. Juan Pérez",
-                    [procedure],
-                    [hq1, hq2],
-                    [new Availability("MONDAY", "09:00", "17:00", hq1), new Availability("MONDAY", "22:00", "23:00", hq1)]
-                ),
-                new Doctor(
-                    "2",
-                    null,
-                    "MP-654321",
-                    "Dra. María Gómez",
-                    [procedure],
-                    [hq1],
-                    [new Availability("MONDAY", "09:00", "17:00", hq1), new Availability("MONDAY", "22:00", "23:00", hq1)]
-                )
-            ];
+            this.model = DoctorModel;
         }
 
     static instance() {
@@ -40,22 +12,26 @@ class DoctorRepository {
         return this._instance;
     }
 
-    getDoctorById(id){
-        const doctor = this.doctors.find(doctor => doctor.id === id);
-        if (doctor) {
-            return Promise.resolve(doctor);
+    async getDoctorById(id){
+        const doctor = await this.model.findById(id);
+        if (!doctor) {
+            throw new NotFoundException(`Doctor with id ${id} not found`);
         }
-        return Promise.reject(new NotFoundException(`Doctor with id ${id} not found`));
+        return doctor
     }
-    
 
-    updateDoctor(doctor) {
-        const index = this.doctors.findIndex(d => d.id === doctor.id);
-        if (index !== -1) {
-            this.doctors[index] = doctor;
-            return Promise.resolve(doctor);
+
+    async updateDoctor(doctor) {
+        const doctorUpdated = await this.model.findByIdAndUpdate(doctor.id, doctor, {new: true});
+        if (!doctorUpdated) {
+            throw new NotFoundException(`Doctor with id ${doctor.id} not found`);
         }
-        return Promise.reject(new NotFoundException(`Doctor with id ${doctor.id} not found`));
+        return doctorUpdated;
     }
+
+    async getDoctorsByProcedure(procedureId) {
+        return this.model.find({proceduresIds: {$in: [procedureId]}});
+    }
+
 }
 module.exports = DoctorRepository

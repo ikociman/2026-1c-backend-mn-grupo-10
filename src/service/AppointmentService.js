@@ -11,10 +11,14 @@ const {
     APPOINTMENT_STATE_RESERVED,
     APPOINTMENT_STATE_CONFIRMED,
     APPOINTMENT_STATE_CANCELED,
-    APPOINTMENT_STATE_DONE
+    APPOINTMENT_STATE_DONE,
+    APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
 } = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
+const AppointmentAvailableDto = require("../controller/model/AppointmentAvailableDto");
+
+const MS_PER_DAY = 86400000;
 
 class AppointmentService {
     constructor({appointmentRepository = AppointmentRepository.instance(),
@@ -42,10 +46,75 @@ class AppointmentService {
         return this.appointmentRepository.getById(appointmentId);
     }
 
-    updateAppointment(appointmentId, changes) {
-        return this.appointmentRepository.getById(appointmentId)
-            .then((appointment) => this.validateModificationsInUpdate(appointment, changes)
-                .then(() => this.appointmentRepository.updateAppointment(appointmentId, changes)));
+    validateChangeAppointment(appointment, newDateHour) {
+        if (!newDateHour) return Promise.resolve();
+
+        return this.isCancelable(appointment)
+            .then(() => this.validateAtLeastOneHourBefore(appointment))
+            .then(() => Promise.all([
+                this.doctorService.getDoctor(appointment.doctor.id),
+                this.headquarterService.getHeadquarterByName(appointment.headquarter.name)
+            ]))
+            .then(([doctor, headquarter]) => {
+                const timeSlot = {
+                    start: new Date(newDateHour),
+                    end: this.getEndHour(newDateHour, appointment.duration)
+                };
+                return this.isAvailable(doctor, headquarter, timeSlot);
+            })
+            .then(isValid => {
+                if (!isValid) return Promise.reject(new ConflictException("Doctor is not available at the new time"));
+            });
+    }
+
+    async patientConfirmChange(appointment) {
+        if (appointment.state !== APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
+            throw new BadRequestException("No pending change to confirm");
+        }
+        const lastHistory = appointment.historicalState[appointment.historicalState.length - 1];
+        const reason = lastHistory ? lastHistory.reason : "Patient confirmed reschedule";
+
+        return this.appointmentRepository.updateAppointment(appointment.id, {
+            state: APPOINTMENT_STATE_CONFIRMED,
+            reason: reason
+        });
+    }
+
+    async defaultUpdate(appointment, changes) {
+        await this.validateModificationsInUpdate(appointment, changes);
+        await this.validateChangeAppointment(appointment, changes.dateHour);
+        return this.appointmentRepository.updateAppointment(appointment.id, changes);
+    }
+
+    async doctorProposeReschedule(appointment, changes) {
+        await this.validateChangeAppointment(appointment, changes.dateHour);
+        await this.validateModificationsInUpdate(appointment, changes);
+
+        const updatedAppointment = await this.appointmentRepository.updateAppointment(appointment.id, {
+            ...changes,
+            state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
+        });
+
+        // TODO: Implementar notificación real
+        console.log(`[TODO: NOTIFICATION] Appointment ${appointment.id} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
+
+        return updatedAppointment;
+    }
+
+    async updateAppointment(appointmentId, changes, userId) {
+        const appointment = await this.appointmentRepository.getById(appointmentId);
+
+        const isDoctor = userId === appointment.doctor.id;
+        const isPatient = userId === appointment.patient.id;
+
+        if (isDoctor && changes.dateHour) {
+            return this.doctorProposeReschedule(appointment, changes);
+        }
+        if (isPatient && changes.confirmChange) {
+            return this.patientConfirmChange(appointment);
+        }
+
+        return this.defaultUpdate(appointment, changes);
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
@@ -53,10 +122,17 @@ class AppointmentService {
     }
 
     validateModificationsInUpdate(appointment, changes) {
-        const appointmentDate = new Date(appointment.startDate);
+        const appointmentDate = new Date(appointment.dateHour);
 
         if (appointment?.state === APPOINTMENT_STATE_DONE) {
             return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
+        }
+
+        if (appointment?.state === APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
+            const onlyConfirmationAllowed = !changes.dateHour && !changes.state && !changes.patient;
+            if (!onlyConfirmationAllowed) {
+                return Promise.reject(new BadRequestException('Cannot modify appointment while awaiting patient confirmation'));
+            }
         }
 
         if (appointmentDate < new Date()) {
@@ -72,7 +148,6 @@ class AppointmentService {
                 return Promise.reject(new BadRequestException('You cannot set DONE before the appointment date has passed'));
             }
         }
-
 
         return Promise.resolve();
     }
@@ -94,38 +169,54 @@ class AppointmentService {
         if(!this.doctorService.doctorHasProcedure(doctor, procedure)){
             throw new BadRequestException("Doctor does not perform the requested procedure")
         }
-        const dateObj = new Date(request.dateHour);
-        const startTimeStr = dateObj.toISOString().substring(11, 16);
-        const endTime = this.getEndHour(request.dateHour, procedure)
-        const endTimeStr = endTime.toISOString().substring(11, 16);
-        const timeSlot = {weekDay: getDayOfWeek(request.dateHour), startTime: startTimeStr, endTime: endTimeStr};
-        if(!this.availabilityService.isAvailable(doctor, headquarter, timeSlot)
-            || await this.invalidAppointment(doctor,request,procedure)){
+        const start = new Date(request.dateHour);
+        const end = this.getEndHour(request.dateHour, procedure.getMinutesDuration());
+        const timeSlot = { start, end };
+        if (!(await this.isAvailable(doctor, headquarter, timeSlot))) {
             throw new BadRequestException("Doctor is not available at the requested time and headquarter")
         }
     }
 
-    async invalidAppointment(doctor,request, procedure){
-        const appointments = await this.getAppointments(doctor.getId());
-        return appointments.some(appointment => {
-            const existingStart = new Date(appointment.getDateHour());
-            const existingEnd = this.getEndHour(appointment.getDateHour(), appointment.getProcedure());
-            const requestStart = new Date(request.dateHour);
-            const requestEnd = this.getEndHour(request.dateHour, procedure);
+    async isValidAppointment(doctor, dateHour, minuteDuration, existingAppointments = null) {
+        const blockingStates = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
+        const appointments = existingAppointments != null
+            ? existingAppointments
+            : await this.getAppointments(doctor.getId());
+        const requestStart = new Date(dateHour);
+        const requestEnd = this.getEndHour(dateHour, minuteDuration);
 
-            return existingStart <= requestEnd && existingEnd >= requestStart;
-        })
+        const overlaps = (appointment) => {
+            const existingStart = new Date(appointment.dateHour);
+            const existingEnd = this.getEndHour(
+                appointment.dateHour,
+                appointment.duration);
+            return existingStart < requestEnd && existingEnd > requestStart;
+        };
+
+        return !appointments
+            .filter((a) => blockingStates.includes(a.state))
+            .some(overlaps);
     }
 
-
-    getEndHour(dateHour, procedure){
+    getEndHour(dateHour, minuteDuration){
         return  new Date(new Date(dateHour).getTime()
-            + procedure.getMinutesDuration() * 60000);
+            + minuteDuration * 60000);
     }
 
     getAppointmentCost(patient, procedure){
         const coverageLevel = this.planService.getCoverageLevel(patient.getPlan(), procedure)
         return procedure.getCost() * coverageMultiplicator(coverageLevel)
+    }
+
+    validateAtLeastOneHourBefore(appointment) {
+        const now = new Date();
+        const appointmentDate = new Date(appointment.dateHour);
+        const diffMs = appointmentDate - now;
+        const oneHourMs = 60 * 60 * 1000;
+        if (diffMs < oneHourMs) {
+            throw new ConflictException('Appointments can only be modified up to 1 hour before');
+        }
+        return Promise.resolve(appointment);
     }
 
     isCancelable(appointment){
@@ -138,16 +229,133 @@ class AppointmentService {
         return Promise.resolve(appointment);
     }
 
-    deleteAppointment(appointmentId) {
+    deleteAppointment(appointmentId, reason) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => this.isCancelable(appointment))
+            .then((appointment) => this.validateAtLeastOneHourBefore(appointment))
             .then((appointment) => {
                 appointment.state = APPOINTMENT_STATE_CANCELED;
-                return this.appointmentRepository.updateAppointment(appointmentId,appointment);
+                appointment.historicalState.push({
+                    state: APPOINTMENT_STATE_CANCELED,
+                    reason: reason,
+                    dateHour: new Date()
+                });
+                return this.appointmentRepository.updateAppointment(appointmentId, appointment);
             });
     }
 
 
+    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, date) {
+        const patient = await this.patientService.getPatient(patientId);
+        const procedure = await this.procedureService.getProcedure(procedureId);
+        let doctor = null
+        if(doctorId){
+            doctor = await this.doctorService.getDoctor(doctorId);
+        }
+        let headquarter = null
+        if(headquarterId) {
+            headquarter = await this.headquarterService.getHeadquarter(headquarterId);
+        }
+        const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, date);
+
+        availableAppointments.sort(
+            (a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()
+        );
+
+
+        return availableAppointments;
+
+    }
+
+    async filterAvailableAppointments(patient, procedure, doctor, headquarter, date) {
+        const appointmentsCost = this.getAppointmentCost(patient, procedure);
+        let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
+        doctors = doctors.filter(d =>
+            !headquarter || d.getHeadquarter().getId() === headquarter.getId())
+        const slots = this.buildTimeSlotsBetween(date, procedure.getMinutesDuration());
+        const perDoctor = await Promise.all(doctors.map((d) =>
+            this.getAllAvailableAppointmentsForDoctor(
+                d, procedure, headquarter, patient, slots, appointmentsCost, date)));
+        return perDoctor.flat();
+    }
+
+
+    startOfUtcDay(date) {
+        const d = new Date(date);
+        return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
+    }
+
+    endOfUtcDay(date) {
+        const d = new Date(date);
+        return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999));
+    }
+
+    appointmentFetchBoundsForAvailabilitySearch(date) {
+        const dayStart = this.startOfUtcDay(date);
+        const queryFrom = new Date(dayStart.getTime() - MS_PER_DAY);
+        const queryTo = this.endOfUtcDay(date);
+        return { queryFrom, queryTo };
+    }
+
+    buildTimeSlotsBetween(date, durationMinutes) {
+        const durationMs = durationMinutes * 60000;
+        const startMs = this.startOfUtcDay(date).getTime();
+        const endMs = this.endOfUtcDay(date).getTime();
+        const slots = [];
+        for (let t = startMs; t + durationMs <= endMs; t += durationMs) {
+            slots.push({ start: new Date(t), end: new Date(t + durationMs) });
+        }
+        return slots;
+    }
+
+    createAppointmentAvailable(patient, doctor, cost, procedure, dateHour, headquarter){
+        return new AppointmentAvailableDto(doctor, dateHour, procedure.getMinutesDuration(),
+            headquarter, procedure, cost)
+    }
+
+    async getAllAvailableAppointmentsForDoctor(
+        doctor, procedure, headquarter, patient, slots, cost, date
+    ) {
+        const { queryFrom, queryTo } = this.appointmentFetchBoundsForAvailabilitySearch(date);
+        const doctorAppointments = await this.getAppointments(
+            doctor.getId(),
+            null,
+            queryFrom,
+            queryTo
+        );
+        const results = await Promise.all(
+            slots.map(async (slot) =>
+                (await this.isAvailable(doctor, headquarter, slot, doctorAppointments))
+                    ? this.createAppointmentAvailable(
+                          patient,
+                          doctor,
+                          cost,
+                          procedure,
+                          slot.start,
+                          headquarter
+                      )
+                    : null
+            )
+        );
+        return results.filter((dto) => dto != null);
+    }
+
+    availabilitySlotFromRangeSlot(slot) {
+        const start = new Date(slot.start);
+        const end = new Date(slot.end);
+        return {
+            weekDay: getDayOfWeek(start),
+            startTime: start.toISOString().substring(11, 16),
+            endTime: end.toISOString().substring(11, 16),
+        };
+    }
+
+    async isAvailable(doctor, headquarter, timeSlot, existingAppointments = null) {
+        const availabilitySlot = this.availabilitySlotFromRangeSlot(timeSlot);
+        const durationMinutes = (new Date(timeSlot.end) - new Date(timeSlot.start)) / 60000;
+        return this.availabilityService.isAvailable(doctor, headquarter, availabilitySlot)
+            && (await this.isValidAppointment(doctor, timeSlot.start, durationMinutes, existingAppointments));
+    }
 }
 
 module.exports = AppointmentService

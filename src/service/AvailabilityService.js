@@ -147,7 +147,8 @@ class AvailabilityService {
 
     isAvailable(doctor, headquarter ,timeSlot){
         return doctor.getAvailabilities().some(availability =>
-            availability.getHeadquarter().getId() === headquarter.getId() && this.containsTimeSlot(availability, timeSlot))
+            (!headquarter ||availability.getHeadquarter().getId() === headquarter.getId())
+            && this.containsTimeSlot(availability, timeSlot))
     }
 
     containsTimeSlot(availability, timeSlot) {
