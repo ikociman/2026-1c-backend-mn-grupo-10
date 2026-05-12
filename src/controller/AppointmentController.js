@@ -111,7 +111,6 @@ class AppointmentController {
 
     getAvailableAppointments(req, res, next) {
         try{
-            const pagination = this.extractPagination(req.query);
             const patientId = req.params.patientId;
             const validatedQuery = getAvailableAppointmentsSchema.safeParse(req.query);
 
@@ -120,20 +119,13 @@ class AppointmentController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const {procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo} = validatedQuery.data;
+            const {procedureId, doctorId, headquarterId, date} = validatedQuery.data;
 
             this.appointmentService.getAvailableAppointments(patientId, procedureId, doctorId,
-                headquarterId, dateRangeFrom, dateRangeTo, pagination)
-                .then(result =>
-                    res.status(200).json({
-                        appointments: result.appointments,
-                        pagination: {
-                            page: pagination.page,
-                            limit: pagination.limit,
-                            totalPages: result.totalPages,
-                            totalAppointments: result.totalAppointments
-                        }
-                    }))
+                headquarterId, date)
+                .then(appointments =>
+                    res.status(200)
+                        .json(appointments))
                 .catch(next)
 
         } catch(error){
@@ -141,22 +133,6 @@ class AppointmentController {
         }
     }
 
-
-    extractPagination(query) {
-        const pageNumber = query?.page === undefined ? 1 : Number(query.page)
-        const pageLimit = query?.limit === undefined ? 10 : Number(query.limit)
-
-        this.validateIntegerPositive(pageNumber, "page")
-        this.validateIntegerPositive(pageLimit, "limit")
-
-        return { pageNumber, pageLimit }
-    }
-
-    validateIntegerPositive(number, parameter) {
-        if (!Number.isInteger(number) || number <= 0) {
-            throw new BadRequestException(`Parameter ${parameter} must be a positive integer`);
-        }
-    }
 }
 
 module.exports = AppointmentController

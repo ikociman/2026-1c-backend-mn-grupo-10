@@ -11,7 +11,7 @@ class PatientService {
         return this._instance;
     }
 
-    getPatient(id){
+    async getPatient(id){
         return this.userRepository.getPatientById(id)
     }
 
