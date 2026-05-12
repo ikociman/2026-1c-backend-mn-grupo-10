@@ -5,10 +5,8 @@ const AvailabilityService = require('../service/AvailabilityService')
 const HeadquarterService = require('../service/HeadquarterService')
 const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
-const NotificationsService = require("../service/NotificationsService");
 const {BadRequestException, ConflictException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
-const Notification = require("../domain/Notification");
 const NotificationsService = require("../service/NotificationsService");
 const {
     APPOINTMENT_STATE_RESERVED,
@@ -103,10 +101,6 @@ class AppointmentService {
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
             headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
 
-        const newNotification = new Notification(
-           patient, doctor, APPOINTMENT_STATE_RESERVED, null, procedure
-        )
-        notificationsService.createNotifications(doctor, newNotification)
         return this.appointmentRepository.save(appointment)
             .then(savedAppointment => {
 
@@ -115,10 +109,16 @@ class AppointmentService {
                 const patientName = patient.name;
                 const message = `New appointment from ${patientName} for ${procedureName}`;
 
+                const doctorId = doctor.getId ? doctor.getId() : doctor.id;
+                const appointmentId = savedAppointment.getId ? savedAppointment.getId() : savedAppointment.id;
+
                 return this.notificationsService.createNotification(
-                    doctor.id,
-                    message
-                ).then(() => savedAppointment);
+                    doctorId,
+                    message,
+                    undefined,
+                    appointmentId,
+                    procedureName
+                    ).then(() => savedAppointment);
             });
     }
 

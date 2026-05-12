@@ -21,7 +21,7 @@ class NotificationsService {
         return this._instance;
     }
 
-    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD) {
+    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, appointmentId = null, procedureName = null) {
         return Promise.resolve()
             .then(() => {
                 // Validar que el receiver existe (puede ser patient o doctor)
@@ -37,9 +37,12 @@ class NotificationsService {
 
                 // Crear notificación con datos válidos
                 const notification = new Notification(
+                    null,
                     receiverId,
                     state,
-                    message
+                    message,
+                    procedureName,
+                    appointmentId
                 );
 
                 return this.notificationsRepository.save(notification);

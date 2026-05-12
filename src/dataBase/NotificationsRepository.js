@@ -1,5 +1,6 @@
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
+const {BadRequestException} = require("../exception/HttpException");
 
 class NotificationsRepository {
     static instance() {
@@ -11,18 +12,26 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    recipientId: notification.getReceiverId(),
-                    state: notification.getState()
+                    receiverId: notification.getReceiverId(),
+                    state: notification.getState(),
+                    message: notification.getMessage(),
+                    appointmentId: notification.getAppointmentId(),
+                    procedureName: notification.getProcedureName()
                 });
 
                 return newNotification.save();
             })
-            .then(notificationsDocs => new Notification(
-                notificationsDocs._id.toString(),
-                notificationsDocs.receiverId,
-                notificationsDocs.state
+            .then(doc => new Notification(
+                doc._id.toString(),
+                doc.receiverId,
+                doc.state,
+                doc.message,
+                doc.procedureName || null,
+                doc.appointmentId || null,
+
+
             ))
-            .catch(error => Promise.reject(error));
+            .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }
 }
 
