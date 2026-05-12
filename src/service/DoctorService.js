@@ -20,7 +20,11 @@ class DoctorService {
     }
 
     doctorHasHeadquarter(doctor, headquarter) {
-        return doctor.getHeadquarters().some(hq => hq.getId() === headquarter.getId())
+        const hid = headquarter.getId();
+        return doctor.getHeadquarters().some((hq) => {
+            const hqId = typeof hq === 'string' ? hq : hq.getId?.();
+            return hqId === hid;
+        });
     }
 
     doctorHasProcedure(doctor, procedure) {

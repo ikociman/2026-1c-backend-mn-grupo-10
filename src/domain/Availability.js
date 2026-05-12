@@ -29,6 +29,14 @@ class Availability {
       return this.headquarter;
     }
 
+    getHeadquarterId() {
+        const h = this.headquarter;
+        if (typeof h === 'string') {
+            return h;
+        }
+        return h?.getId?.();
+    }
+
     setHeadquarter(headquarter) {
       this.headquarter = headquarter;
     }
