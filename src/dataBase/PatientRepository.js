@@ -1,6 +1,6 @@
 const {NotFoundException} = require("../exception/HttpException");
+const PatientModel = require("./model/PatientDao");
 const Patient = require("../domain/Patient");
-const User = require("../domain/User");
 const HealthInsurance = require("../domain/HealthInsurance");
 const Plan = require("../domain/Plan");
 const Procedure = require("../domain/Procedure");
@@ -8,24 +8,7 @@ const ProcedureCoverage = require("../domain/ProcedureCoverage");
 
 class PatientRepository {
     constructor() {
-        const user1 = new User("1", "martin_lopez", "password123");
-        const user2 = new User("2", "carlos_garcia", "password456");
-        const healthInsurance1 = new HealthInsurance("1", "OSDE");
-        const healthInsurance2 = new HealthInsurance("2", "IOMA");
-        
-        const procedure1 = new Procedure("1", "CARD001", "Consulta Cardiología", 30, 500);
-        const procedure2 = new Procedure("2", "DERM001", "Consulta Dermatología", 30, 400);
-        
-        const coverage1 = new ProcedureCoverage(procedure1, "TOTAL");
-        const coverage2 = new ProcedureCoverage(procedure2, "PARTIAL");
-        
-        const plan1 = new Plan("1", "Plan 200", [coverage1]);
-        const plan2 = new Plan("2", "Plan 300", [coverage2]);
-
-        this.patients = [
-            new Patient("1", user1, "12345678", "Martín López", healthInsurance1, plan1),
-            new Patient("2", user2, "87654321", "Carlos García", healthInsurance2, plan2)
-        ]
+        this.model = PatientModel;
     }
 
     static instance() {
@@ -34,12 +17,44 @@ class PatientRepository {
         return this._instance;
     }
 
-    getPatientById(id){
-        const patient = this.patients.find(patient => patient.id === id);
-        if (patient) {
-            return Promise.resolve(patient);
+    mapProcedureCoverage(cov) {
+        const procedure = new Procedure(cov.procedureId, "", "", 0, 0);
+        return new ProcedureCoverage(procedure, cov.level);
+    }
+
+    mapPlan(planDoc) {
+        if (!planDoc) {
+            return null;
         }
-        return Promise.reject(new NotFoundException(`Patient with id ${id} not found`));
+        const coverages = (planDoc.procedureCoverages ?? []).map((c) => this.mapProcedureCoverage(c));
+        return new Plan(planDoc.id, planDoc.name, coverages);
+    }
+
+    mapHealthInsurance(hiDoc) {
+        if (!hiDoc) {
+            return null;
+        }
+        return new HealthInsurance(hiDoc.id, hiDoc.name);
+    }
+
+    mapPatient(patientDoc) {
+        return new Patient(
+            patientDoc._id.toString(),
+            patientDoc.userId,
+            patientDoc.document,
+            patientDoc.name,
+            this.mapHealthInsurance(patientDoc.healthInsurance),
+            this.mapPlan(patientDoc.plan)
+        );
+    }
+
+    async getPatientById(id) {
+        const patient = await this.model.findById(id).lean();
+        if (!patient) {
+            throw new NotFoundException(`Patient with id ${id} not found`);
+        }
+        return this.mapPatient(patient);
     }
 }
-module.exports = PatientRepository
+
+module.exports = PatientRepository;
