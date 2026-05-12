@@ -98,8 +98,13 @@ class AppointmentService {
             state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
         });
 
-        // TODO: Implementar notificación real
-        console.log(`[TODO: NOTIFICATION] Appointment ${appointment.id} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
+        const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
+        for ${updatedAppointment.procedure.name}. Please confirm or reject the change.`;
+        await this.notificationsService.createNotification(updatedAppointment.patient.userId,
+            message,
+            undefined,
+            updatedAppointment.id,
+            updatedAppointment.procedure.name);
 
         return updatedAppointment;
     }
