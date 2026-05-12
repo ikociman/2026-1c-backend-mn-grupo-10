@@ -1,5 +1,5 @@
 const NotificationsService = require("../service/NotificationsService");
-const { getNotificationsQuerySchema } = require("../utils/NotificationsSchema");
+const { getNotificationsQuerySchema, getNotificationsParamsSchema } = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
 const {BadRequestException, ValidationException} = require("../exception/HttpException");
 
@@ -15,19 +15,20 @@ class NotificationsController{
 
     async getNotifications(req, res, next) {
         try {
-            const validatedNotificationQuery = getNotificationsQuerySchema.safeParse(req.query);
-
-            if (validatedNotificationQuery.error) {
-                const formattedErrors = formatZodErrors(validatedNotificationQuery.error.issues);
+            const validatedParams = getNotificationsParamsSchema.safeParse(req.params);
+            if (validatedParams.error) {
+                const formattedErrors = formatZodErrors(validatedParams.error.issues);
                 return next(new ValidationException("Validation failed", formattedErrors));
             }
 
-            const state = validatedNotificationQuery.data.state;
-            const receiverId = req.params.receiverId;
-
-            if (!receiverId) {
-                return next(new ValidationException('Missing user id in path'));
+            const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
+            if (validatedQuery.error) {
+                const formattedErrors = formatZodErrors(validatedQuery.error.issues);
+                return next(new ValidationException("Validation failed", formattedErrors));
             }
+
+            const receiverId = validatedParams.data.userId;
+            const state = validatedQuery.data.state;
 
             const notifications = await this.notificationsService.getNotifications(receiverId, state);
             return res.status(200).json(notifications);

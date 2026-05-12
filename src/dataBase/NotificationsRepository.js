@@ -11,14 +11,12 @@ class NotificationsRepository {
     getNotifications(receiverId, state) {
         return Promise.resolve()
             .then(() => {
-                const query = {};
-                if (receiverId) query.receiverId = receiverId;
-                if (state) query.state = state;
+                const query = { receiverId };
+                if (state) query.state = state; // Valido que si no me llega un state, no se consulte como null.
 
                 return NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
                         doc._id.toString(),
-                        doc.senderId,
                         doc.receiverId,
                         doc.state
                     )));
@@ -30,7 +28,6 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    senderId: notification.getSenderId(),
                     recipientId: notification.getReceiverId(),
                     state: notification.getState()
                 });
@@ -39,7 +36,6 @@ class NotificationsRepository {
             })
             .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
-                notificationsDocs.senderId,
                 notificationsDocs.receiverId,
                 notificationsDocs.state
             ))
