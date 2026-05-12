@@ -5,6 +5,8 @@ const Notification = require("../domain/Notification");
 const { NOTIFICATIONS_UNREAD } = require("../domain/NotificationsState");
 const { BadRequestException } = require("../exception/HttpException");
 
+const REMINDER_MESSAGE = ""
+
 class NotificationsService {
     constructor({
         notificationsRepository = NotificationsRepository.instance(),
@@ -21,7 +23,25 @@ class NotificationsService {
         return this._instance;
     }
 
-    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, appointmentId = null, procedureName = null) {
+    async getNotifications(receiverId, state, message) {
+        return Promise.resolve().then(() => {
+            return this.notificationRepository.hasNotificationWithMessage(receiverId, REMINDER_MESSAGE).
+                then(exists => {
+                    if (!exists) {
+                        return this.createNotification(receiverId, REMINDER_MESSAGE)
+                            .then(() => this.notificationsRepository.getNotifications(receiverId, state))
+                    }
+                    return this.notificationsRepository.getNotifications(receiverId, state)
+            })
+        })
+        return this.notificationsRepository.getNotifications(receiverId, state);
+    }
+
+    createNotification(receiverId,
+                       message,
+                       state = NOTIFICATIONS_UNREAD,
+                       appointmentId = null,
+                       procedureName = null) {
         return Promise.resolve()
             .then(() => {
                 // Validar que el receiver existe (puede ser patient o doctor)
