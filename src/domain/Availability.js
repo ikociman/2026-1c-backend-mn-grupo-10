@@ -1,11 +1,11 @@
 
 class Availability {
-    constructor(weekDay, startTime, endTime, headquarter) {
-        this.weekDay = weekDay;
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.headquarter = headquarter;
-    }
+  constructor(weekDay, startTime, endTime, headquarterId) {
+    this.weekDay = weekDay;
+    this.startTime = startTime;
+    this.endTime = endTime;
+    this.headquarterId = headquarterId;
+  }
 
     getWeekDay() {
         return this.weekDay;
@@ -25,12 +25,12 @@ class Availability {
       this.endTime = newValue;
     }
 
-    getHeadquarter() {
-      return this.headquarter;
+    getHeadquarterId() {
+      return this.headquarterId;
     }
 
-    setHeadquarter(headquarter) {
-      this.headquarter = headquarter;
+    setHeadquarterId(headquarterId) {
+      this.headquarterId = headquarterId;
     }
 }
 

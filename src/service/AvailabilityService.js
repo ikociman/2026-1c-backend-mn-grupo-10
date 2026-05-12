@@ -24,7 +24,12 @@ class AvailabilityService {
                         if (!this.doctorService.doctorHasHeadquarter(doctor, headquarter)) {
                             throw new BadRequestException("Doctor does not work at this headquarter")
                         }
-                        const availability = new Availability(request.weekDay, request.startTime, request.endTime, headquarter)
+                        const availability = new Availability(
+                            request.weekDay,
+                            request.startTime,
+                            request.endTime,
+                            headquarter.getId()
+                        )
                         if (this.invalidAvailability(doctor, availability)) {
                             throw new ConflictException("Availability overlaps with existing doctor availability")
                         }
@@ -84,7 +89,7 @@ class AvailabilityService {
                         throw new BadRequestException("Doctor does not work at this headquarter")
                     }
 
-                    availability.setHeadquarter(h);
+                    availability.setHeadquarterId(h.getId());
                     return validateDoctorAndSave(d);
                 });
             }
@@ -144,7 +149,7 @@ class AvailabilityService {
 
     isAvailable(doctor, headquarter ,timeSlot){
         return doctor.getAvailabilities().some(availability =>
-            (!headquarter ||availability.getHeadquarter().getId() === headquarter.getId())
+            (!headquarter || availability.getHeadquarterId() === headquarter.getId())
             && this.containsTimeSlot(availability, timeSlot))
     }
 

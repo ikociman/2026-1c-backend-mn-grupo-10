@@ -281,7 +281,7 @@ class AppointmentService {
         const appointmentsCost = this.getAppointmentCost(patient, procedure);
         let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
         doctors = doctors.filter(d =>
-            !headquarter || d.getHeadquarter().getId() === headquarter.getId())
+            !headquarter || d.getHeadquartersIds().some(id => id === headquarter.getId()))
         const slots = this.buildTimeSlotsBetween(dateRangeFrom, dateRangeTo, procedure.getMinutesDuration());
         const perDoctor = await Promise.all(doctors.map((d) =>
             this.getAllAvailableAppointmentsForDoctor(
