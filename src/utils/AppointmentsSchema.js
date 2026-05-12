@@ -44,8 +44,7 @@ const getAvailableAppointmentsSchema = z.object({
     procedureId: z.string().min(1),
     doctorId: z.string().min(1).optional(),
     headquarterId: z.string().min(1).optional(),
-    dateRangeFrom: z.iso.datetime(),
-    dateRangeTo: z.iso.datetime(),
+    date: z.iso.date(),
 }).refine((data) => new Date(data.dateRangeFrom) >= new Date(), {
     message: 'dateRangeFrom must be in the future',
     path: ['dateRangeFrom']

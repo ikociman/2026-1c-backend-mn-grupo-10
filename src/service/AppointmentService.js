@@ -245,7 +245,7 @@ class AppointmentService {
     }
 
 
-    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, dateRangeFrom, dateRangeTo, pagination) {
+    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, date) {
         const patient = await this.patientService.getPatient(patientId);
         const procedure = await this.procedureService.getProcedure(procedureId);
         let doctor = null
@@ -256,36 +256,26 @@ class AppointmentService {
         if(headquarterId) {
             headquarter = await this.headquarterService.getHeadquarter(headquarterId);
         }
-        const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo);
+        const availableAppointments = await this.filterAvailableAppointments(patient, procedure, doctor, headquarter, date);
 
         availableAppointments.sort(
             (a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()
         );
 
-        const start = (pagination.page - 1) * pagination.limit
-        const end = start + pagination.limit
 
-        const totalAppointments = availableAppointments.length
-
-        const totalPages = totalAppointments === 0 ? 0 : Math.ceil(totalAppointments / limit)
-
-        return {
-            appointments: availableAppointments.slice(start, end),
-            totalAppointments: totalAppointments,
-            totalPages: totalPages
-        }
+        return availableAppointments;
 
     }
 
-    async filterAvailableAppointments(patient, procedure, doctor, headquarter, dateRangeFrom, dateRangeTo) {
+    async filterAvailableAppointments(patient, procedure, doctor, headquarter, date) {
         const appointmentsCost = this.getAppointmentCost(patient, procedure);
         let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
         doctors = doctors.filter(d =>
             !headquarter || d.getHeadquarter().getId() === headquarter.getId())
-        const slots = this.buildTimeSlotsBetween(dateRangeFrom, dateRangeTo, procedure.getMinutesDuration());
+        const slots = this.buildTimeSlotsBetween(date, procedure.getMinutesDuration());
         const perDoctor = await Promise.all(doctors.map((d) =>
             this.getAllAvailableAppointmentsForDoctor(
-                d, procedure, headquarter, patient, slots, appointmentsCost, dateRangeFrom, dateRangeTo)));
+                d, procedure, headquarter, patient, slots, appointmentsCost, date)));
         return perDoctor.flat();
     }
 
@@ -300,17 +290,17 @@ class AppointmentService {
         return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999));
     }
 
-    appointmentFetchBoundsForAvailabilitySearch(dateRangeFrom, dateRangeTo) {
-        const firstDayStart = this.startOfUtcDay(dateRangeFrom);
-        const queryFrom = new Date(firstDayStart.getTime() - MS_PER_DAY);
-        const queryTo = this.endOfUtcDay(dateRangeTo);
+    appointmentFetchBoundsForAvailabilitySearch(date) {
+        const dayStart = this.startOfUtcDay(date);
+        const queryFrom = new Date(dayStart.getTime() - MS_PER_DAY);
+        const queryTo = this.endOfUtcDay(date);
         return { queryFrom, queryTo };
     }
 
-    buildTimeSlotsBetween(dateRangeFrom, dateRangeTo, durationMinutes) {
+    buildTimeSlotsBetween(date, durationMinutes) {
         const durationMs = durationMinutes * 60000;
-        const startMs = new Date(dateRangeFrom).getTime();
-        const endMs = new Date(dateRangeTo).getTime();
+        const startMs = this.startOfUtcDay(date).getTime();
+        const endMs = this.endOfUtcDay(date).getTime();
         const slots = [];
         for (let t = startMs; t + durationMs <= endMs; t += durationMs) {
             slots.push({ start: new Date(t), end: new Date(t + durationMs) });
@@ -324,12 +314,9 @@ class AppointmentService {
     }
 
     async getAllAvailableAppointmentsForDoctor(
-        doctor, procedure, headquarter, patient, slots, cost, dateRangeFrom, dateRangeTo
+        doctor, procedure, headquarter, patient, slots, cost, date
     ) {
-        const { queryFrom, queryTo } = this.appointmentFetchBoundsForAvailabilitySearch(
-            dateRangeFrom,
-            dateRangeTo
-        );
+        const { queryFrom, queryTo } = this.appointmentFetchBoundsForAvailabilitySearch(date);
         const doctorAppointments = await this.getAppointments(
             doctor.getId(),
             null,
