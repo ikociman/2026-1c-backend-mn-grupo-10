@@ -24,15 +24,22 @@ function exceptionHandler(error, _req, res, next) {
             message: error.message
         });
     }
+
     if (error instanceof Error) {
-        return res.status(500).json({
+        const response = {
             status: 500,
             message: 'Internal server error',
-            error: error.message
-        });
+        };
+
+        if (process.env.ENVIRONMENT != "prod") {
+            response.error = error.message;
+        }
+
+        return res.status(500).json(response);
     }
 
-    return next(error);
+    return res.status(500).json(error);
+
 }
 
 module.exports = {

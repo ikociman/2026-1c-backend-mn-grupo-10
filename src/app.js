@@ -14,7 +14,8 @@ app.use(router);
 app.use(exceptionHandler);
 
 app.use((req, res) => {
-  res.status(404).json({message: "The requested route was not found"});
+  res.status(404).json({ message: "The requested route was not found" });
 })
 
 module.exports = app;
+

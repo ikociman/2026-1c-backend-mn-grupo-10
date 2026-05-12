@@ -11,11 +11,11 @@ class DoctorService {
         return this._instance;
     }
 
-    getDoctor(id) {
+    async getDoctor(id) {
         return this.doctorRepository.getDoctorById(id)
     }
 
-    updateDoctor(doctor) {
+    async updateDoctor(doctor) {
         return this.doctorRepository.updateDoctor(doctor)
     }
 
@@ -24,7 +24,12 @@ class DoctorService {
     }
 
     doctorHasProcedure(doctor, procedure) {
-        return doctor.getProcedures().some(proc => proc.getId() === procedure.getId())
+        return doctor.getProcedures().some(proc => proc.getCode() === procedure.getCode())
     }
+
+    async getDoctorsByProcedure(procedureId) {
+        return this.doctorRepository.getDoctorsByProcedure(procedureId)
+    }
+
 }
 module.exports = DoctorService
