@@ -331,7 +331,7 @@ describe("Availability test", () => {
         });
 
         test('should return 400 if invalid weekDay', () => {
-            const doctorId = doctor1Id.toString();
+            const doctorId = drJuanId.toString();
             const availabilityData = {
                 weekDay: 'INVALIDDAY',
                 startTime: '09:00',
