@@ -14,6 +14,8 @@ describe('Appointment integration test', () => {
     let missingAppointmentId;
     let juanUserId;
     let mariaUserId;
+    let patient1Id;
+    let patient2Id;
     let sanatorio123Id;
     let sanatorio456Id;
     let cardiologyProcedureCode;
@@ -35,6 +37,8 @@ describe('Appointment integration test', () => {
         missingAppointmentId = seeded.missingAppointmentId;
         juanUserId = seeded.juanUserId;
         mariaUserId = seeded.mariaUserId;
+        patient1Id = seeded.patient1Id;
+        patient2Id = seeded.patient2Id;
         sanatorio123Id = seeded.sanatorio123Id;
         sanatorio456Id = seeded.sanatorio456Id;
         cardiologyProcedureCode = seeded.cardiologyProcedureCode;
@@ -83,11 +87,11 @@ describe('Appointment integration test', () => {
         });
 
         test('Should filter appointments by patientId', () => {
-            return request.get('/appointments?patientId=1')
+            return request.get(`/appointments?patientId=${patient1Id}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBeGreaterThanOrEqual(1);
-                    expect(res.body[0].patient.id).toBe('1');
+                    expect(res.body[0].patient.id).toBe(patient1Id);
                 });
         });
 
@@ -124,7 +128,7 @@ describe('Appointment integration test', () => {
 
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -137,7 +141,7 @@ describe('Appointment integration test', () => {
                     expect(res.body).toBeDefined();
                     expect(res.body.id).toBeDefined();
                     expect(res.body.doctor.id).toBe(drJuanId.toString());
-                    expect(res.body.patient.id).toBe('1');
+                    expect(res.body.patient.id).toBe(patient1Id);
                     expect(res.body.state).toBe('RESERVED');
                     expect(res.body.procedure.code).toBe(cardiologyProcedureCode);
                 });
@@ -146,7 +150,7 @@ describe('Appointment integration test', () => {
         test('Should return 400 when appointment body is invalid (missing required field)', () => {
             const postData = {
                 doctorId: '1',
-                patientId: '1',
+                patientId: patient1Id,
                 // missing dateHour, headquarterId, procedureId
             };
 
@@ -162,7 +166,7 @@ describe('Appointment integration test', () => {
         test('Should return 400 when dateHour is invalid format', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-14 10:00:00', // Invalid ISO format
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -179,7 +183,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 when doctor does not exist', () => {
             const postData = {
                 doctorId: missingDoctorId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -211,7 +215,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 when procedure does not exist', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: sanatorio123Id,
                 procedureId: missingProcedureCode
@@ -227,7 +231,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 when headquarter does not exist', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-14T10:00:00.000Z',
                 headquarterId: '999',
                 procedureId: cardiologyProcedureCode
@@ -243,7 +247,7 @@ describe('Appointment integration test', () => {
         test('Should return 400 when doctor is not available at requested time and headquarter', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
-                patientId: '1',
+                patientId: patient1Id,
                 dateHour: '2099-12-15T10:00:00.000Z', // Tuesday - doctor 1 only has MONDAY availability
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -274,7 +278,7 @@ describe('Appointment integration test', () => {
             // First, create an appointment on Monday at 11:00
             const firstAppointment = {
                 doctorId: drJuanId.toString(),
-                patientId: '2',
+                patientId: patient2Id,
                 dateHour: '2099-07-07T11:00:00.000Z', // Monday (2099-07-07), procedure 1 takes 30 min
                 headquarterId: sanatorio123Id,
                 procedureId: cardiologyProcedureCode
@@ -286,7 +290,7 @@ describe('Appointment integration test', () => {
                     // Try to create another at overlapping time (11:10 still overlaps with 11:00-11:30)
                     const secondAppointment = {
                         doctorId: drJuanId.toString(),
-                        patientId: '1',
+                        patientId: patient1Id,
                         dateHour: '2099-07-07T11:10:00.000Z', // Same Monday, overlapping time
                         headquarterId: sanatorio123Id,
                         procedureId: cardiologyProcedureCode

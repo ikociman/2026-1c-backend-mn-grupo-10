@@ -1,15 +1,17 @@
 const mongoose = require('mongoose');
 
-const PatientRepository = require('../../src/dataBase/PatientRepository');
-const HeadquarterRepository = require('../../src/dataBase/HeadquarterRepository');
 const { AppointmentDao } = require('../../src/dataBase/model/AppointmentDao');
 const DoctorDao = require('../../src/dataBase/model/DoctorDao');
+const HeadquarterDao = require('../../src/dataBase/model/HeadquarterDao');
+const PatientDao = require('../../src/dataBase/model/PatientDao');
 const ProcedureDao = require('../../src/dataBase/model/ProcedureDAO');
 
 async function seedIntegrationData() {
     await Promise.all([
         AppointmentDao.deleteMany({}),
         DoctorDao.deleteMany({}),
+        HeadquarterDao.deleteMany({}),
+        PatientDao.deleteMany({}),
         ProcedureDao.deleteMany({})
     ]);
 
@@ -20,14 +22,22 @@ async function seedIntegrationData() {
     const doneAppointmentId = new mongoose.Types.ObjectId();
     const missingDoctorId = new mongoose.Types.ObjectId();
     const missingAppointmentId = new mongoose.Types.ObjectId();
-
-    const patientRepository = PatientRepository.instance();
-    const headquarterRepository = HeadquarterRepository.instance();
+    const missingHeadquarterId = new mongoose.Types.ObjectId();
 
     const juanUserId = '1';
     const mariaUserId = '2';
-    const headquarter1 = headquarterRepository.headquarters[0];
-    const headquarter2 = headquarterRepository.headquarters[1];
+    const headquarter1Id = new mongoose.Types.ObjectId();
+    const headquarter2Id = new mongoose.Types.ObjectId();
+    const headquarter1 = {
+        id: headquarter1Id.toString(),
+        name: 'Sanatorio 123',
+        address: 'Calle 123'
+    };
+    const headquarter2 = {
+        id: headquarter2Id.toString(),
+        name: 'Sanatorio 456',
+        address: 'Calle 456'
+    };
     const sanatorio123Id = headquarter1.id;
     const sanatorio456Id = headquarter2.id;
     const cardiologyProcedureCode = 'CARD001';
@@ -35,6 +45,8 @@ async function seedIntegrationData() {
     const orthopedicsProcedureCode = 'ORTHO001';
     const neurologyProcedureCode = 'NEURO001';
     const missingProcedureCode = 'NOPE001';
+    const patient1Id = new mongoose.Types.ObjectId();
+    const patient2Id = new mongoose.Types.ObjectId();
 
     const procedureSeed = [
         { code: cardiologyProcedureCode, name: 'Consulta Cardiologia', minutesDuration: 30, cost: 500 },
@@ -42,7 +54,58 @@ async function seedIntegrationData() {
         { code: orthopedicsProcedureCode, name: 'Consulta Ortopedia', minutesDuration: 45, cost: 600 },
         { code: neurologyProcedureCode, name: 'Consulta Neurologia', minutesDuration: 30, cost: 550 }
     ];
+    await HeadquarterDao.insertMany([
+        { _id: headquarter1Id, name: headquarter1.name, address: headquarter1.address },
+        { _id: headquarter2Id, name: headquarter2.name, address: headquarter2.address }
+    ]);
     await ProcedureDao.insertMany(procedureSeed);
+
+    const patient1 = {
+        id: patient1Id.toString(),
+        userId: juanUserId,
+        document: '12345678',
+        name: 'Martin Lopez',
+        healthInsurance: { id: '1', name: 'OSDE' },
+        plan: {
+            id: '1',
+            name: 'Plan 200',
+            procedureCoverages: [
+                { procedureId: cardiologyProcedureCode, level: 'TOTAL' }
+            ]
+        }
+    };
+    const patient2 = {
+        id: patient2Id.toString(),
+        userId: mariaUserId,
+        document: '87654321',
+        name: 'Carlos Garcia',
+        healthInsurance: { id: '2', name: 'IOMA' },
+        plan: {
+            id: '2',
+            name: 'Plan 300',
+            procedureCoverages: [
+                { procedureId: dermatologyProcedureCode, level: 'PARTIAL' }
+            ]
+        }
+    };
+    await PatientDao.insertMany([
+        {
+            _id: patient1Id,
+            userId: patient1.userId,
+            document: patient1.document,
+            name: patient1.name,
+            healthInsurance: patient1.healthInsurance,
+            plan: patient1.plan
+        },
+        {
+            _id: patient2Id,
+            userId: patient2.userId,
+            document: patient2.document,
+            name: patient2.name,
+            healthInsurance: patient2.healthInsurance,
+            plan: patient2.plan
+        }
+    ]);
 
     const doctorSeed = [
         {
@@ -72,8 +135,6 @@ async function seedIntegrationData() {
     ];
     await DoctorDao.insertMany(doctorSeed);
 
-    const patient1 = patientRepository.patients[0];
-    const patient2 = patientRepository.patients[1];
     const procedure1 = procedureSeed[0];
     const procedure2 = procedureSeed[1];
 
@@ -124,6 +185,7 @@ async function seedIntegrationData() {
         doneAppointmentId,
         missingDoctorId,
         missingAppointmentId,
+        missingHeadquarterId,
         juanUserId,
         mariaUserId,
         headquarter1,
@@ -134,7 +196,9 @@ async function seedIntegrationData() {
         dermatologyProcedureCode,
         orthopedicsProcedureCode,
         neurologyProcedureCode,
-        missingProcedureCode
+        missingProcedureCode,
+        patient1Id: patient1.id,
+        patient2Id: patient2.id
     };
 }
 

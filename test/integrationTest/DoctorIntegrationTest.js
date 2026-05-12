@@ -9,6 +9,7 @@ describe("Availability test", () => {
     let drJuanId;
     let draMariaId;
     let missingDoctorId;
+    let missingHeadquarterId;
     let headquarter1;
     let headquarter2;
     let sanatorio123Id;
@@ -22,6 +23,7 @@ describe("Availability test", () => {
         drJuanId = seeded.drJuanId;
         draMariaId = seeded.draMariaId;
         missingDoctorId = seeded.missingDoctorId;
+        missingHeadquarterId = seeded.missingHeadquarterId;
         headquarter1 = seeded.headquarter1;
         headquarter2 = seeded.headquarter2;
         sanatorio123Id = seeded.sanatorio123Id;
@@ -138,12 +140,12 @@ describe("Availability test", () => {
                 weekDay: 'THURSDAY',
                 startTime: '09:00',
                 endTime: '17:00',
-                headquarterId: '99999'
+                headquarterId: missingHeadquarterId.toString()
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
                 .send(availabilityData)
-                .then(res => {
+                .then(res => {                    
                     expect(res.status).toBe(404);
                 });
         });
