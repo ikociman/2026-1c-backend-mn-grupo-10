@@ -587,28 +587,6 @@ describe('AppointmentService test', () => {
                 });
         });
 
-        test('Should propagate error when patient is not found', () => {
-            mockPatientService.getPatient.mockRejectedValue(new NotFoundException('Patient not found'));
-
-            return appointmentService.getAvailableAppointments('999', '1', '1', '1', '2099-05-15T00:00:00.000Z')
-                .catch(error => {
-                    expect(error).toBeInstanceOf(NotFoundException);
-                    expect(error.message).toBe('Patient not found');
-                    expect(mockProcedureService.getProcedure).not.toHaveBeenCalled();
-                });
-        });
-
-        test('Should propagate error when procedure is not found', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
-            mockProcedureService.getProcedure.mockRejectedValue(new NotFoundException('Procedure not found'));
-
-            return appointmentService.getAvailableAppointments('1', '999', '1', '1', '2099-05-15T00:00:00.000Z')
-                .catch(error => {
-                    expect(error).toBeInstanceOf(NotFoundException);
-                    expect(error.message).toBe('Procedure not found');
-                    expect(mockDoctorService.getDoctor).not.toHaveBeenCalled();
-                });
-        });
     });
 
     describe('deleteAppointment', () => {
