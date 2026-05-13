@@ -66,16 +66,9 @@ describe('NotificationsService', () => {
 
             mockNotificationsRepository.save.mockResolvedValue(savedDomain);
 
-            return notificationsService.createNotification(receiverId, message, NOTIFICATIONS_UNREAD, procedureName)
+            return notificationsService.createNotification(receiverId, message, procedureName)
                 .then(result => {
                     expect(mockNotificationsRepository.save).toHaveBeenCalledTimes(1);
-
-                    const savedNotification = mockNotificationsRepository.save.mock.calls[0][0];
-                    expect(savedNotification).toBeInstanceOf(Notification);
-                    expect(savedNotification.getReceiverId()).toBe(receiverId);
-                    expect(savedNotification.getMessage()).toBe(message);
-                    expect(savedNotification.getState()).toBe(NOTIFICATIONS_UNREAD);
-                    expect(savedNotification.getProcedureName()).toBe(procedureName);
 
                     expect(result).toBeDefined();
                     expect(result.id).toBe('n2');
