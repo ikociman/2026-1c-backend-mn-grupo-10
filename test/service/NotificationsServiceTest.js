@@ -2,6 +2,7 @@ const { describe, test, expect, beforeEach, afterEach } = require('@jest/globals
 const NotificationsService = require('../../src/service/NotificationsService');
 const Notification = require('../../src/domain/Notification');
 const { NOTIFICATIONS_UNREAD, NOTIFICATIONS_READ } = require('../../src/domain/NotificationsState');
+const { NotFoundException } = require('../../src/exception/HttpException');
 
 describe('NotificationsService', () => {
     let notificationsService;
@@ -25,8 +26,8 @@ describe('NotificationsService', () => {
 
         notificationsService = new NotificationsService({
             notificationsRepository: mockNotificationsRepository,
-            appointmentService: mockAppointmentService,
-            patientService: mockPatientService
+            patientService: mockPatientService,
+            appointmentService: mockAppointmentService
         });
     });
 
@@ -183,7 +184,7 @@ describe('NotificationsService', () => {
             const receiverId = 'd1';
             const notifications = [new Notification('n5', receiverId, NOTIFICATIONS_UNREAD, 'm5', null)];
 
-            mockPatientService.getPatientByUserId.mockRejectedValue(new Error('Patient not found'));
+            mockPatientService.getPatientByUserId.mockRejectedValue(new NotFoundException('Patient not found'));
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
 
             await notificationsService.getNotifications(receiverId);

@@ -3,6 +3,7 @@ const PatientService = require("./PatientService");
 const Notification = require("../domain/Notification");
 const { NotificationResponse } = require("../dto/NotificationsDto");
 const { NOTIFICATIONS_UNREAD } = require("../domain/NotificationsState");
+const { NotFoundException } = require("../exception/HttpException");
 const AppointmentService = require("./AppointmentService");
 
 class NotificationsService {
@@ -18,11 +19,12 @@ class NotificationsService {
 
     static instance() {
         this._instance ||= new this();
+
         return this._instance;
     }
 
     async getNotifications(receiverId, state) {
-        await notifyTomorrowAppointmentsForUser(receiverId);
+        await this.notifyTomorrowAppointmentsForUser(receiverId);
 
         const notifications = await this.notificationsRepository.getNotifications(receiverId, state);
         return notifications.map(n => NotificationResponse.fromNotification(n));
@@ -70,19 +72,25 @@ class NotificationsService {
     }
 
     async hasAppointmentsTomorrow(receiverId) {
-        const patient = await this.patientService.getPatientByUserId(receiverId);
-        const appointmentsTomorrow = await this.appointmentService.getTomorrowAppointments(patient.id);
-        return appointmentsTomorrow.length > 0;
+        try {
+            const patient = await this.patientService.getPatientByUserId(receiverId);
+            const appointmentsTomorrow = await this.appointmentService.getTomorrowAppointments(patient.id);
+            return appointmentsTomorrow.length > 0;
+        } catch (error) {
+            if (error instanceof NotFoundException) {
+                return false;
+            }
+            throw error;
+        }
     }
 
     async notifyTomorrowAppointmentsForUser(userId) {
         const { tomorrowStart } = this.tomorrowDateBounds();
         const tomorrowDate = tomorrowStart.toISOString().split('T')[0];
         const reminderMessage = `You have appointments tomorrow ${tomorrowDate}`;
-        const shouldCreateReminder = await this.shouldCreateTomorrowReminder(userId);
 
-        if (await this.hasAppointmentsTomorrow(userId) && await this.notificationsRepository.hasNotificationWithMessage(userId, reminderMessage)) {
-                await this.createNotification(userId, reminderMessage);
+        if (await this.hasAppointmentsTomorrow(userId) && !(await this.notificationsRepository.hasNotificationWithMessage(userId, reminderMessage))) {
+            await this.createNotification(userId, reminderMessage);
         }
     }
 }

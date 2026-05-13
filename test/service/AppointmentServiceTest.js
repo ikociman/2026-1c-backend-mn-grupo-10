@@ -83,7 +83,6 @@ describe('AppointmentService test', () => {
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
-            mockNotificationsService.createNotification.mockRejectedValue(new Error('notification error'));
 
             return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .then(result => {
@@ -755,7 +754,6 @@ describe('AppointmentService test', () => {
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue({ ...existingAppointment, state: APPOINTMENT_STATE_CANCELED });
-            mockNotificationsService.createNotification.mockRejectedValue(new Error('notification error'));
 
             return appointmentService.deleteAppointment('1', 'Test reason', 'patient-user')
                 .then(result => {

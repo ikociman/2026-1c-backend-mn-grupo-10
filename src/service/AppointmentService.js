@@ -7,7 +7,6 @@ const ProcedureService = require('../service/ProcedureService')
 const PlanService = require('../service/PlanService')
 const {BadRequestException, ConflictException} = require("../exception/HttpException");
 const Appointment = require("../domain/Appointment");
-const NotificationsService = require("../service/NotificationsService");
 const {
     APPOINTMENT_STATE_RESERVED,
     APPOINTMENT_STATE_CONFIRMED,
@@ -28,7 +27,7 @@ class AppointmentService {
                     availabilityService = AvailabilityService.instance(),
                     headquarterService = HeadquarterService.instance(),
                     procedureService = ProcedureService.instance(),
-                    notificationsService = NotificationsService.instance(),
+                    notificationsService = null,
                     planService = PlanService.instance()} = {}) {
         this.appointmentRepository = appointmentRepository
         this.patientService = patientService
@@ -37,16 +36,28 @@ class AppointmentService {
         this.headquarterService = headquarterService
         this.procedureService = procedureService
         this.planService = planService
-        this.notificationsService = notificationsService
+        if(notificationsService) { // es porque se requieren entre si
+            this.notificationsService = notificationsService;
+        }
     }
 
     static instance() {
         this._instance ||= new this();
+
         return this._instance;
     }
 
+    getNotificationsService() {
+        if(this.notificationsService)
+            return this.notificationsService;
+        
+        const NotificationsService = require("./NotificationsService");
+        this.notificationsService = NotificationsService.instance();
+        return this.notificationsService;
+    }
+
     notifyAsync(receiverId, message, procedureName) {
-        Promise.resolve(this.notificationsService
+        Promise.resolve(this.getNotificationsService()
             .createNotification(receiverId, message, undefined, procedureName))
             .catch((error) => console.error(error));
     }
