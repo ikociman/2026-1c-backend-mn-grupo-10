@@ -19,9 +19,7 @@ class NotificationsRepository {
                         doc._id.toString(),
                         doc.receiverId,
                         doc.state,
-                        doc.message,
-                        doc.procedureName || null,
-                        doc.appointmentId || null
+                        doc.message
                     )));
             })
             .catch(error => Promise.reject(error));
@@ -33,9 +31,7 @@ class NotificationsRepository {
                 const newNotification = new NotificationsDAO({
                     receiverId: notification.getReceiverId(),
                     state: notification.getState(),
-                    message: notification.getMessage(),
-                    appointmentId: notification.getAppointmentId(),
-                    procedureName: notification.getProcedureName()
+                    message: notification.getMessage()
                 });
 
                 return newNotification.save();
@@ -44,9 +40,7 @@ class NotificationsRepository {
                 doc._id.toString(),
                 doc.receiverId,
                 doc.state,
-                doc.message,
-                doc.procedureName || null,
-                doc.appointmentId || null
+                doc.message
             ))
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }

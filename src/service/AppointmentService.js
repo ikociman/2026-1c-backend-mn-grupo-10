@@ -101,10 +101,7 @@ class AppointmentService {
         const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
         for ${updatedAppointment.procedure.name}. Please confirm or reject the change.`;
         await this.notificationsService.createNotification(updatedAppointment.patient.userId,
-            message,
-            undefined,
-            updatedAppointment.id,
-            updatedAppointment.procedure.name);
+            message);
 
         return updatedAppointment;
     }
@@ -124,8 +121,9 @@ class AppointmentService {
 
         const updated = await this.defaultUpdate(appointment, changes);
         if (changes?.state === APPOINTMENT_STATE_CONFIRMED) {
-            const message = `The medic confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
-            await this.notificationsService.createNotification(updated.patient.userId, message, undefined, updated.id, updated.procedure.name);
+            const message = `The doctor confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
+            await this.notificationsService.createNotification(updated.patient.userId,
+                message);
         }
 
         return updated;
@@ -181,7 +179,8 @@ class AppointmentService {
 
         // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
         const message = `Patient ${patient.name} reserved an appointment in ${procedure.name}`;
-        await this.notificationsService.createNotification(saved.doctor.userId, message, undefined, saved.id, procedure.name);
+        this.notificationsService.createNotification(saved.doctor.userId,
+            message);
 
         return saved;
 
@@ -281,10 +280,7 @@ class AppointmentService {
 
             if (receiverId) {
                 await this.notificationsService.createNotification(receiverId,
-                    message,
-                    undefined,
-                    updated.id,
-                    updated.procedure.name);
+                    message);
             }
         }
 

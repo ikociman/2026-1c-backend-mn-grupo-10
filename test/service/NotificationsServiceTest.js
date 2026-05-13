@@ -31,14 +31,12 @@ describe('NotificationsService createNotification', () => {
     test('should create notification when patient exists', () => {
         const receiverId = 'p1';
         const message = 'Hello';
-        const appointmentId = 'a1';
-        const procedureName = 'Proc';
         const savedResult = { id: 'n1' };
 
         mockPatientService.getPatient.mockResolvedValue({ id: receiverId });
         mockNotificationsRepository.save.mockResolvedValue(savedResult);
 
-        return notificationsService.createNotification(receiverId, message, undefined, appointmentId, procedureName)
+        return notificationsService.createNotification(receiverId, message)
             .then(result => {
                 expect(result).toBe(savedResult);
                 expect(mockPatientService.getPatient).toHaveBeenCalledWith(receiverId);
@@ -50,8 +48,6 @@ describe('NotificationsService createNotification', () => {
                 expect(savedNotification.getReceiverId()).toBe(receiverId);
                 expect(savedNotification.getMessage()).toBe(message);
                 expect(savedNotification.getState()).toBe(NOTIFICATIONS_UNREAD);
-                expect(savedNotification.getAppointmentId()).toBe(appointmentId);
-                expect(savedNotification.getProcedureName()).toBe(procedureName);
             });
     });
 
