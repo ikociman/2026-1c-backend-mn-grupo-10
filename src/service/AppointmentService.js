@@ -48,7 +48,7 @@ class AppointmentService {
     notifyAsync(receiverId, message, procedureName) {
         Promise.resolve(this.notificationsService
             .createNotification(receiverId, message, undefined, procedureName))
-            .catch(() => {});
+            .catch((error) => console.error(error));
     }
 
     getAppointment(appointmentId) {
