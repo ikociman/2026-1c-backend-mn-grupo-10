@@ -6,7 +6,7 @@ const getNotificationsQuerySchema = z.object({
 });
 
 const getNotificationsParamsSchema = z.object({
-    userId: z.string().min(1).required()
+    userId: z.string().min(1)
 })
 
 module.exports = {
