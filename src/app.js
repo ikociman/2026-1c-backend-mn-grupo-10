@@ -5,12 +5,6 @@ const swaggerUi = require('swagger-ui-express');
 const SwaggerController = require("./controller/SwaggerController.js");
 
 const swaggerController = SwaggerController.instance();
-const dotenv = require('dotenv');
-const connectDB = require('./config/db.js');
-
-dotenv.config();
-
-connectDB();
 
 const app = express();
 app.use(express.json());
