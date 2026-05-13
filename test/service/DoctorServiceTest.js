@@ -18,6 +18,7 @@ describe('DoctorService test', () => {
         // Mock DoctorRepository
         mockDoctorRepository = {
             getDoctorById: jest.fn(),
+            getDoctorByUserId: jest.fn(),
             updateDoctor: jest.fn(),
             instance: jest.fn()
         };
@@ -68,6 +69,19 @@ describe('DoctorService test', () => {
             return doctorService.getDoctor(doctorId)
                 .then(() => {
                     expect(mockDoctorRepository.getDoctorById).toHaveBeenCalledWith('5');
+                });
+        });
+    });
+
+    describe('getDoctorByUserId', () => {
+        test('should return doctor when userId exists', () => {
+            const userId = 'doctor-user-1';
+            mockDoctorRepository.getDoctorByUserId.mockResolvedValue(mockDoctor);
+
+            return doctorService.getDoctorByUserId(userId)
+                .then(result => {
+                    expect(result.id).toBe(1);
+                    expect(mockDoctorRepository.getDoctorByUserId).toHaveBeenCalledWith(userId);
                 });
         });
     });
@@ -135,4 +149,3 @@ describe('DoctorService test', () => {
     });
 
 });
-

@@ -19,10 +19,14 @@ function exceptionHandler(error, _req, res, next) {
         return res.status(error.status).json(response);
     }
     if (error instanceof HttpException) {
-        return res.status(error.status).json({
+        const response = {
             status: error.status,
             message: error.message
-        });
+        };
+        if (error.errors && Array.isArray(error.errors)) {
+            response.errors = error.errors;
+        }
+        return res.status(error.status).json(response);
     }
 
     if (error instanceof Error) {

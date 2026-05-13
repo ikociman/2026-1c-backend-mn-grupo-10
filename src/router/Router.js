@@ -3,11 +3,14 @@ const router = express.Router();
 
 const SystemController = require("../controller/SystemController.js");
 const DoctorController = require("../controller/DoctorController.js");
+const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
+const NotificationController = require ("../controller/NotificationsController");
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
+const notificationsController = NotificationsController.instance();
 const appointmentController = AppointmentController.instance();
 const procedureController = ProcedureController.instance();
 
@@ -29,6 +32,9 @@ router.route("/procedures/:code").get((req, res, next) => procedureController.ge
 router.route("/procedures").post((req, res, next) => procedureController.postProcedure(req, res, next));
 router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
 router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
+
+router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
+router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
 
 module.exports = router

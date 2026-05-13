@@ -52,6 +52,14 @@ class DoctorRepository {
         return this.mapDoctor(doctor);
     }
 
+    async getDoctorByUserId(userId) {
+        const doctor = await this.model.findOne({ userId }).lean();
+        if (!doctor) {
+            throw new NotFoundException(`Doctor with userId ${userId} not found`);
+        }
+        return this.mapDoctor(doctor);
+    }
+
 
     async updateDoctor(doctor) {
         const updateData = {

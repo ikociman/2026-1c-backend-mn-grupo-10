@@ -11,6 +11,7 @@ const {
 describe('AppointmentService test', () => {
     let appointmentService;
     let mockAppointmentRepository;
+    let mockNotificationsService;
 
     beforeEach(() => {
         mockAppointmentRepository = {
@@ -21,8 +22,14 @@ describe('AppointmentService test', () => {
             instance: jest.fn()
         };
 
+        mockNotificationsService = {
+            createNotification: jest.fn(),
+            instance: jest.fn()
+        };
+
         appointmentService = new AppointmentService({
-            appointmentRepository: mockAppointmentRepository
+            appointmentRepository: mockAppointmentRepository,
+            notificationsService: mockNotificationsService
         });
     });
 
@@ -54,6 +61,34 @@ describe('AppointmentService test', () => {
                     expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith('1', changes);
                     expect(result.id).toBe('1');
                     expect(result.state).toBe('CONFIRMED');
+                });
+        });
+
+        test('Should patch appointment to CONFIRMED even if notification fails', () => {
+            const appointmentId = '1';
+            const userId = '999';
+            const changes = { state: APPOINTMENT_STATE_CONFIRMED, reason: 'Appointment Confirmed' };
+            const existingAppointment = {
+                id: '1',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                duration: 30,
+                state: APPOINTMENT_STATE_RESERVED,
+                doctor: { id: '1', userId: '1', name: 'Dr Test', registration: 'MP-1' },
+                patient: { id: '1', userId: '1', name: 'Patient' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                historicalState: []
+            };
+            const updatedAppointment = { ...existingAppointment, ...changes };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+            mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
+
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
+                .then(result => {
+                    expect(result.id).toBe('1');
+                    expect(result.state).toBe(APPOINTMENT_STATE_CONFIRMED);
+                    expect(mockNotificationsService.createNotification).toHaveBeenCalledTimes(1);
                 });
         });
 
@@ -212,7 +247,8 @@ describe('AppointmentService test', () => {
                 headquarterService: mockHeadquarterService,
                 procedureService: mockProcedureService,
                 availabilityService: mockAvailabilityService,
-                planService: mockPlanService
+                planService: mockPlanService,
+                notificationsService: mockNotificationsService
             });
 
             mockDoctor = {
@@ -289,6 +325,46 @@ describe('AppointmentService test', () => {
                     expect(result.state).toBe('RESERVED');
                     expect(result.patient.id).toBe('1');
                     expect(result.doctor.id).toBe('1');
+                });
+        });
+
+        test('Should create appointment even if notification fails', () => {
+            const createRequest = {
+                doctorId: 1,
+                patientId: 1,
+                headquarterId: 1,
+                procedureCode: 1,
+                dateHour: '2099-05-15T10:00:00.000Z'
+            };
+
+            const createdAppointment = {
+                id: '1',
+                patient: { ...mockPatient, id: '1' },
+                doctor: mockDoctor,
+                dateHour: '2099-05-15T10:00:00.000Z',
+                duration: 30,
+                headquarter: mockHeadquarter,
+                procedure: mockProcedure,
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 100
+            };
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+            mockAppointmentRepository.save.mockResolvedValue(createdAppointment);
+            mockNotificationsService.createNotification.mockRejectedValue(new Error('notification error'));
+
+            return appointmentService.createAppointment(createRequest)
+                .then(result => {
+                    expect(result.id).toBe('1');
+                    expect(result.state).toBe(APPOINTMENT_STATE_RESERVED);
                 });
         });
 
@@ -489,7 +565,8 @@ describe('AppointmentService test', () => {
                 headquarterService: mockHeadquarterService,
                 procedureService: mockProcedureService,
                 availabilityService: mockAvailabilityService,
-                planService: mockPlanService
+                planService: mockPlanService,
+                notificationsService: mockNotificationsService
             });
 
             mockDoctor = {
@@ -659,6 +736,29 @@ describe('AppointmentService test', () => {
             return appointmentService.deleteAppointment('1', 'Test reason')
                 .then(result => {
                     expect(result.state).toBe(APPOINTMENT_STATE_CANCELED);
+                });
+        });
+
+        test('Should delete appointment even if notification fails', () => {
+            const existingAppointment = {
+                id: '1',
+                state: APPOINTMENT_STATE_RESERVED,
+                patient: { id: '1', userId: 'patient-user', name: 'Martin' },
+                doctor: { id: '1', userId: 'doctor-user', name: 'Dr Test', registration: 'MP-1' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                duration: 30,
+                dateHour: '2099-01-01T10:00:00.000Z',
+                historicalState: []
+            };
+
+            mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
+            mockAppointmentRepository.updateAppointment.mockResolvedValue({ ...existingAppointment, state: APPOINTMENT_STATE_CANCELED });
+
+            return appointmentService.deleteAppointment('1', 'Test reason', 'patient-user')
+                .then(result => {
+                    expect(result.state).toBe(APPOINTMENT_STATE_CANCELED);
+                    expect(mockNotificationsService.createNotification).toHaveBeenCalledTimes(1);
                 });
         });
 

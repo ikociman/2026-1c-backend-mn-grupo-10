@@ -28,7 +28,6 @@
     "url": "https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1/issues"
   },
   "homepage": "https://github.com/ddsw-mn/2026-1c-backend-grupo-10-1-1#readme",
-  
   "devDependencies": {
     "mongodb-memory-server": "^11.1.0"
   }
