@@ -272,7 +272,7 @@ class AppointmentService {
         let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
         doctors = doctors.filter((d) =>
             !headquarter ||
-            d.getHeadquarters().some((hq) => hq === headquarter.getId()))
+            d.getHeadquartersIds().some((hqId) => hqId === headquarter.getId()))
         const slots = this.buildTimeSlotsBetween(date, procedure.getMinutesDuration());
         const perDoctor = await Promise.all(doctors.map((d) =>
             this.getAllAvailableAppointmentsForDoctor(

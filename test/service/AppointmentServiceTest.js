@@ -211,7 +211,7 @@ describe('AppointmentService test', () => {
             mockDoctor = {
                 getId: jest.fn().mockReturnValue(1),
                 getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }]),
-                getHeadquarters: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }])
+                getHeadquartersIds: jest.fn().mockReturnValue([1])
             };
 
             mockPatient = {
@@ -454,7 +454,7 @@ describe('AppointmentService test', () => {
             mockDoctor = {
                 getId: jest.fn().mockReturnValue('1'),
                 getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue('1') }]),
-                getHeadquarters: jest.fn().mockReturnValue(['1'])
+                getHeadquartersIds: jest.fn().mockReturnValue(['1'])
             };
 
             mockPatient = {
@@ -569,7 +569,7 @@ describe('AppointmentService test', () => {
             const mockDoctorAtOther = {
                 getId: jest.fn().mockReturnValue('2'),
                 getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue('1') }]),
-                getHeadquarters: jest.fn().mockReturnValue(['other-hq'])
+                getHeadquartersIds: jest.fn().mockReturnValue(['other-hq'])
             };
 
             mockPatientService.getPatient.mockResolvedValue(mockPatient);
