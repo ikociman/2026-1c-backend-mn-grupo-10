@@ -23,18 +23,15 @@ class NotificationsService {
         return this._instance;
     }
 
-    async getNotifications(receiverId, state, message) {
-        return Promise.resolve().then(() => {
-            const REMINDER_MESSAGE = `You have one appointment tomorrow ${new Date().toISOString().split('T')[0]}`;
-            return this.notificationsRepository.hasNotificationWithMessage(receiverId, REMINDER_MESSAGE).
-                then(exists => {
-                    if (!exists) {
-                        return this.createNotification(receiverId, REMINDER_MESSAGE)
-                            .then(() => this.notificationsRepository.getNotifications(receiverId, state))
-                    }
-                    return this.notificationsRepository.getNotifications(receiverId, state)
-            })
-        })
+    async getNotifications(receiverId, state) {
+        const reminderMessage = `You have one appointment tomorrow ${new Date().toISOString().split('T')[0]}`;
+
+        const exists = await this.notificationsRepository.hasNotificationWithMessage(receiverId, reminderMessage);
+
+        if (!exists) {
+            await this.createNotification(receiverId, reminderMessage);
+        }
+
         return this.notificationsRepository.getNotifications(receiverId, state);
     }
 
@@ -65,8 +62,6 @@ class NotificationsService {
                 return this.notificationsRepository.save(notification);
             });
         }
-        catch (error) {}
-    }
 }
 
 module.exports = NotificationsService;

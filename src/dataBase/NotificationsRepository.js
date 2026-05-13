@@ -12,7 +12,7 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const query = { receiverId };
-                if (state) query.state = state; // Valido que si no me llega un state, no se consulte como null.
+                if (state) query.state = state;
 
                 return NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
