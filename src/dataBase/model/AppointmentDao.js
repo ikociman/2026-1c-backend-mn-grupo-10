@@ -20,7 +20,7 @@ const appointmentHeadquarterSchema = new mongoose.Schema({
 })
 
 const appointmentProcedureSchema = new mongoose.Schema({
-    code: { type: String, required: false, default: "" },
+    code: { type: String, required: true },
     name: { type: String, required: true }
 })
 

@@ -275,7 +275,7 @@ describe('AvailabilityService test', () => {
         });
 
         test("should change availability headquarter successfully", async () => {
-            const availability = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1);
+            const availability = new Availability('MONDAY', '14:00', '16:00', '1');
             mockDoctor.addAvailability(availability);
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -291,11 +291,11 @@ describe('AvailabilityService test', () => {
 
             expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('2');
             expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(mockDoctor);
-            expect(availability.getHeadquarter()).toEqual(newHeadquarter);
+            expect(availability.getHeadquarterId()).toBe(2);
         });
 
         test("should not change availability headquarter if doctor does not work at the requested headquarter", async () => {
-            const availability = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1);
+            const availability = new Availability('MONDAY', '14:00', '16:00', '1');
             mockDoctor.addAvailability(availability);
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -313,7 +313,7 @@ describe('AvailabilityService test', () => {
 
             expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('2');
             expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
-            expect(availability.getHeadquarter()).toBe(mockHeadquarter1);
+            expect(availability.getHeadquarterId()).toBe('1');
         });
     });
 
