@@ -21,7 +21,7 @@
 
 /**
  * @typedef {Object} Procedure
- * @property {string} [code]
+ * @property {string} code
  * @property {string} name
  */
 
