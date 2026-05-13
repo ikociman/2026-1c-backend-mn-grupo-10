@@ -35,9 +35,12 @@ describe('AppointmentService test', () => {
             const existingAppointment = {
                 id: '1',
                 dateHour: '2099-01-01T10:00:00.000Z',
+                duration: 30,
                 state: 'RESERVED',
-                doctor: { id: '2' },
-                patient: { id: '3' },
+                doctor: { id: '1', userId: '1', name: 'Dr Test', registration: 'MP-1' },
+                patient: { id: '1', userId: '1', name: 'Patient' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
                 historicalState: []
             };
             const updatedAppointment = { ...existingAppointment, ...changes };
@@ -223,7 +226,9 @@ describe('AppointmentService test', () => {
             };
 
             mockPatient = {
-                id: 1,
+                id: '1',
+                userId: '1',
+                name: 'Patient',
                 plan: mockPlan
             };
 
@@ -252,8 +257,8 @@ describe('AppointmentService test', () => {
             };
 
             const createdAppointment = {
-                id: 1,
-                patient: mockPatient,
+                id: '1',
+                patient: { ...mockPatient, id: '1' },
                 doctor: mockDoctor,
                 dateHour: '2099-05-15T10:00:00.000Z',
                 duration: 30,
@@ -337,17 +342,24 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when doctor has conflicting appointment', () => {
             const createRequest = {
-                doctorId: 1,
-                patientId: 1,
-                headquarterId: 1,
-                procedureId: 1,
+                doctorId: '1',
+                patientId: '1',
+                headquarterId: '1',
+                procedureCode: '1',
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             const conflictingAppointment = {
+                id: '99',
+                doctor: { id: '1', userId: '2', name: 'Dr Test', registration: 'MP-1' },
+                patient: { id: '2', userId: '3', name: 'Other Patient' },
                 dateHour: '2099-05-15T10:15:00.000Z',
                 duration: 30,
-                state: APPOINTMENT_STATE_RESERVED
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 100
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -394,8 +406,8 @@ describe('AppointmentService test', () => {
             };
 
             const createdAppointment = {
-                id: 1,
-                patient: mockPatient,
+                id: '1',
+                patient: { ...mockPatient, id: '1' },
                 doctor: mockDoctor,
                 dateHour: '2099-05-15T10:00:00.000Z',
                 duration: 30,
@@ -632,7 +644,11 @@ describe('AppointmentService test', () => {
             const existingAppointment = {
                 id: '1',
                 state: APPOINTMENT_STATE_RESERVED,
-                patient: 'Martin',
+                patient: { id: '1', userId: '1', name: 'Martin' },
+                doctor: { id: '1', userId: '1', name: 'Dr Test', registration: 'MP-1' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                duration: 30,
                 dateHour: '2099-01-01T10:00:00.000Z',
                 historicalState: []
             };
