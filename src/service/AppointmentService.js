@@ -68,16 +68,14 @@ class AppointmentService {
             });
     }
 
-    async patientConfirmChange(appointment) {
+    async patientConfirmChange(appointment, changes) {
         if (appointment.state !== APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
             throw new BadRequestException("No pending change to confirm");
         }
-        const lastHistory = appointment.historicalState[appointment.historicalState.length - 1];
-        const reason = lastHistory ? lastHistory.reason : "Patient confirmed reschedule";
 
         return this.appointmentRepository.updateAppointment(appointment.id, {
             state: APPOINTMENT_STATE_CONFIRMED,
-            reason: reason
+            reason: changes.reason
         }).then((updatedAppointment) => AppointmentResponse.fromAppointment(updatedAppointment));
     }
 
@@ -97,23 +95,20 @@ class AppointmentService {
             state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
         });
 
-        // TODO: Implementar notificación real
-        console.log(`[TODO: NOTIFICATION] Appointment ${appointment.id} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
-
         return AppointmentResponse.fromAppointment(updatedAppointment);
     }
 
     async updateAppointment(appointmentId, changes, userId) {
         const appointment = await this.appointmentRepository.getById(appointmentId);
 
-        const isDoctor = userId === appointment.doctor.id;
-        const isPatient = userId === appointment.patient.id;
+        const isDoctor = userId === appointment.doctor.userId;
+        const isPatient = userId === appointment.patient.userId;
 
         if (isDoctor && changes.dateHour) {
             return this.doctorProposeReschedule(appointment, changes);
         }
-        if (isPatient && changes.confirmChange) {
-            return this.patientConfirmChange(appointment);
+        if (isPatient && changes.state === APPOINTMENT_STATE_CONFIRMED) {
+            return this.patientConfirmChange(appointment, changes);
         }
 
         return this.defaultUpdate(appointment, changes);

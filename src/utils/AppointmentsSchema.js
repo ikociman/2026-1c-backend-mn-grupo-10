@@ -9,8 +9,7 @@ const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
     reason: z.string(),
     dateHour: z.iso.datetime().optional(),
-    confirmChange: z.boolean().optional(),
-    rejectChange: z.boolean().optional()
+    confirmChange: z.boolean().optional()
 }).refine((data) => !data.dateHour || data.reason, {
     message: "reason is required when changing dateHour",
     path: ["reason"]

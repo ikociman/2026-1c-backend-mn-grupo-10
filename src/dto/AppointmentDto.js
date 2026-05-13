@@ -26,6 +26,8 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *           format: date-time
  *     UpdateAppointmentRequest:
  *       type: object
+ *       required:
+ *         - reason
  *       properties:
  *         state:
  *           type: string
@@ -35,8 +37,6 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *           format: date-time
  *         reason:
  *           type: string
- *         confirmChange:
- *           type: boolean
  *     DeleteAppointmentRequest:
  *       type: object
  *       properties:
