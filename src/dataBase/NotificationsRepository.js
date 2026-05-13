@@ -10,17 +10,20 @@ class NotificationsRepository {
 
     getNotifications(receiverId, state) {
         return Promise.resolve()
-            .then(() => {
+            .then(docs => {
                 const query = { receiverId };
                 if (state) query.state = state; // Valido que si no me llega un state, no se consulte como null.
+                console.log("docs : ", docs);
 
-                return NotificationsDAO.find(query).lean()
+                const mapeo = NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
                         doc._id.toString(),
                         doc.receiverId,
                         doc.state,
                         doc.message
                     )));
+                console.log("mapped: ", mapeo)
+                return mapeo;
             })
             .catch(error => Promise.reject(error));
     }
@@ -29,7 +32,7 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    recipientId: notification.getReceiverId(),
+                    receiverId: notification.getReceiverId(),
                     state: notification.getState(),
                     message: notification.getMessage()
                 });
