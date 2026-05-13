@@ -7,8 +7,7 @@ const deleteAppointmentSchema = z.object({
 
 const patchAppointmentSchema = z.object({
     state: appointmentStateEnum.optional(),
-    patient: z.string().min(1).optional(),
-    reason: z.string().optional(),
+    reason: z.string(),
     dateHour: z.iso.datetime().optional(),
     confirmChange: z.boolean().optional(),
     rejectChange: z.boolean().optional()
@@ -45,12 +44,9 @@ const getAvailableAppointmentsSchema = z.object({
     doctorId: z.string().min(1).optional(),
     headquarterId: z.string().min(1).optional(),
     date: z.iso.date(),
-}).refine((data) => new Date(data.dateRangeFrom) >= new Date(), {
-    message: 'dateRangeFrom must be in the future',
-    path: ['dateRangeFrom']
-}).refine((data) => new Date(data.dateRangeFrom) <= new Date(data.dateRangeTo), {
-    message: 'dateRangeFrom must be before dateRangeTo',
-    path: ['dateRangeFrom']
+}).refine((data) => new Date(data.date) >= new Date(), {
+    message: 'date must be in the future',
+    path: ['date']
 })
 
 module.exports = {

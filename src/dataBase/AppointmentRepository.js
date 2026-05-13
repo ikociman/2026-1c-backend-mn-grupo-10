@@ -69,7 +69,7 @@ class AppointmentRepository {
             query['patient.id'] = patientId;
         }
         if (procedureId) {
-            query['procedure.id'] = procedureId;
+            query['procedure.code'] = procedureId;
         }
         if (state) {
             query.state = state;
@@ -129,10 +129,12 @@ class AppointmentRepository {
         const dao = new AppointmentDao({
             patient: {
                 id: appointment.patient.id,
+                userId: appointment.patient.userId,
                 name: appointment.patient.name
             },
             doctor: {
                 id: appointment.doctor.id,
+                userId: appointment.doctor.userId,
                 name: appointment.doctor.name,
                 registration: appointment.doctor.registration
             },
