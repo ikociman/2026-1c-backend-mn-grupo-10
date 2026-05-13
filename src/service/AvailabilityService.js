@@ -1,12 +1,13 @@
-const DoctorService = require('../service/DoctorService');
+const DoctorRepository = require('../dataBase/DoctorRepository');
 const HeadquarterService = require('./HeadquarterService');
 const Availability = require('../domain/Availability');
 const { AvailabilityResponse } = require("../dto/AvailabilityDto");
+const { DoctorResponse } = require('../dto/DoctorDto');
 const { ConflictException, BadRequestException, NotFoundException } = require("../exception/HttpException");
 
 class AvailabilityService {
-    constructor({ doctorService = DoctorService.instance(), headquarterService = HeadquarterService.instance() } = {}) {
-        this.doctorService = doctorService;
+    constructor({ doctorRepository = DoctorRepository.instance(), headquarterService = HeadquarterService.instance() } = {}) {
+        this.doctorRepository = doctorRepository;
         this.headquarterService = headquarterService;
     }
 
@@ -18,11 +19,11 @@ class AvailabilityService {
 
 
     createAvailability(id, request) {
-        return this.doctorService.getDoctor(id)
+        return this.doctorRepository.getDoctorById(id)
             .then(doctor => {
                 return this.headquarterService.getHeadquarter(request.headquarterId)
                     .then(headquarter => {
-                        if (!this.doctorService.doctorHasHeadquarter(doctor, headquarter)) {
+                        if (!this.doctorHasHeadquarter(doctor, headquarter)) {
                             throw new BadRequestException("Doctor does not work at this headquarter")
                         }
                         const availability = new Availability(request.weekDay, request.startTime, request.endTime, headquarter.id);
@@ -31,7 +32,7 @@ class AvailabilityService {
                             throw new ConflictException("Availability overlaps with existing doctor availability")
                         }
                         doctor.availabilities.push(availability)
-                        return this.doctorService.updateDoctor(doctor)
+                        return this.doctorRepository.updateDoctor(doctor)
                             .then(() => AvailabilityResponse.fromAvailability(availability))
                     })
             })
@@ -43,7 +44,7 @@ class AvailabilityService {
         availabilityStartTime,
         request,
     ) {
-        return this.doctorService.getDoctor(doctorId).then((d) => {
+        return this.doctorRepository.getDoctorById(doctorId).then((d) => {
             const availability = d.availabilities.find(
                 (a) => a.weekDay === availabilityWeekDay && a.startTime === availabilityStartTime
             );
@@ -74,13 +75,13 @@ class AvailabilityService {
                     );
                 }
 
-                return this.doctorService.updateDoctor(d)
+                return this.doctorRepository.updateDoctor(d)
                     .then(() => AvailabilityResponse.fromAvailability(availability));
             };
 
             if (request.headquarterId) {
                 return this.headquarterService.getHeadquarter(request.headquarterId).then(h => {
-                    if (!this.doctorService.doctorHasHeadquarter(d, h)) {
+                    if (!this.doctorHasHeadquarter(d, h)) {
                         throw new BadRequestException("Doctor does not work at this headquarter")
                     }
 
@@ -96,7 +97,7 @@ class AvailabilityService {
     deleteAvailability(doctorId,
         availabilityWeekDay,
         availabilityStartTime) {
-        return this.doctorService.getDoctor(doctorId).then((d) => {
+        return this.doctorRepository.getDoctorById(doctorId).then((d) => {
             const availability = d.availabilities.find(
                 (a) => a.weekDay === availabilityWeekDay && a.startTime === availabilityStartTime
             );
@@ -113,7 +114,8 @@ class AvailabilityService {
 
             //No verifico sede porque ya se realizan validaciones en el post y patch para que no se creen disponibilidades simultaneas en sedes distintas
 
-            return this.doctorService.updateDoctor(d);
+            return this.doctorRepository.updateDoctor(d)
+                .then(doctor => DoctorResponse.fromDoctor(doctor));
         });
     }
 
@@ -134,12 +136,16 @@ class AvailabilityService {
 
 
     overlap(a1, a2) {
-        return a1.startTime < a2.endTime && a1.endTime >= a2.startTime;
+        return a1.startTime < a2.endTime && a1.endTime > a2.startTime;
+    }
+
+    doctorHasHeadquarter(doctor, headquarter) {
+        return doctor.headquartersIds.some(id => id == headquarter.id)
     }
 
     isAvailable(doctor, headquarter ,timeSlot){
         return  doctor.availabilities.some(availability => {
-            const availabilityHqId = availability.getHeadquarterId();
+            const availabilityHqId = availability.headquarterId;
             const matchesHeadquarter = !headquarter || availabilityHqId === headquarter.id;
             return matchesHeadquarter && this.containsTimeSlot(availability, timeSlot);
         });

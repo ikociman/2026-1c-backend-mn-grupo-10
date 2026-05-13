@@ -37,7 +37,7 @@ describe('ProcedureService test', () => {
                 .then(result => {
                     expect(result.id).toBe(1);
                     expect(result.code).toBe('ORTH001');
-                    expect(result.description).toBe('General consultation');
+                    expect(result.name).toBe('General consultation');
                     expect(mockProcedureRepository.getProcedureByCode).toHaveBeenCalledWith(procedureCode);
                 });
         });
@@ -73,7 +73,7 @@ describe('ProcedureService test', () => {
                 .then(result => {
                     expect(result.id).toBe(2);
                     expect(result.code).toBe('SRG');
-                    expect(result.description).toBe('Surgery');
+                    expect(result.name).toBe('Surgery');
                     expect(result.durationMinutes).toBe(120);
                     expect(result.cost).toBe(5000);
                 });

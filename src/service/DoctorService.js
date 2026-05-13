@@ -32,6 +32,7 @@ class DoctorService {
 
     async getDoctorsByProcedure(procedureId) {
         return this.doctorRepository.getDoctorsByProcedure(procedureId)
+            .then(doctors => doctors.map(doctor => DoctorResponse.fromDoctor(doctor)));
     }
 
 }

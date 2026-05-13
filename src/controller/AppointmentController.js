@@ -219,14 +219,14 @@ class AppointmentController {
      *         schema:
      *           type: string
      *       - in: query
-     *         name: procedureId
+     *         name: procedureCode
      *         schema:
      *           type: string
      *       - in: query
      *         name: state
      *         schema:
      *           type: string
-     *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
+     *           enum: [RESERVED, CONFIRMED, DONE, CANCELED, AWAITING]
      *       - in: query
      *         name: startDate
      *         schema:
@@ -263,10 +263,10 @@ class AppointmentController {
             return next(new BadRequestException("Validation failed", formattedErrors));
         }
 
-        const {doctorId, patientId, startDate, endDate, state, procedureId} = validatedQuery.data;
+        const {doctorId, patientId, startDate, endDate, state, procedureCode} = validatedQuery.data;
 
         return this.appointmentService
-            .getAppointments(doctorId, patientId, startDate, endDate, state, procedureId)
+            .getAppointments(doctorId, patientId, startDate, endDate, state, procedureCode)
             .then(appointments => res.status(200).json(appointments))
             .catch(next);
     } catch(error){
@@ -344,7 +344,7 @@ class AppointmentController {
      *           type: string
      *         description: User ID for authorization
      *       - in: query
-     *         name: procedureId
+     *         name: procedureCode
      *         required: true
      *         schema:
      *           type: string
@@ -399,9 +399,9 @@ class AppointmentController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const {procedureId, doctorId, headquarterId, date} = validatedQuery.data;
+            const {procedureCode, doctorId, headquarterId, date} = validatedQuery.data;
 
-            this.appointmentService.getAvailableAppointments(userId, procedureId, doctorId,
+            this.appointmentService.getAvailableAppointments(userId, procedureCode, doctorId,
                 headquarterId, date)
                 .then(appointments =>
                     res.status(200)

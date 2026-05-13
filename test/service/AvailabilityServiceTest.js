@@ -7,7 +7,7 @@ const { ConflictException, BadRequestException } = require('../../src/exception/
 
 describe('AvailabilityService test', () => {
     let availabilityService;
-    let mockDoctorService;
+    let mockDoctorRepository;
     let mockHeadquarterService;
     let mockDoctor;
     let mockDoctorWithAvailability;
@@ -16,12 +16,10 @@ describe('AvailabilityService test', () => {
     let mockHeadquarter2;
 
     beforeEach(() => {
-        // Mock DoctorService
-        mockDoctorService = {
-            getDoctor: jest.fn(),
+        // Mock DoctorRepository
+        mockDoctorRepository = {
+            getDoctorById: jest.fn(),
             updateDoctor: jest.fn(),
-            doctorHasHeadquarter: jest.fn(),
-            deleteAvailability: jest.fn(),
             instance: jest.fn()
         };
 
@@ -33,7 +31,7 @@ describe('AvailabilityService test', () => {
 
         // Create service with mocked dependencies
         availabilityService = new AvailabilityService({
-            doctorService: mockDoctorService,
+            doctorRepository: mockDoctorRepository,
             headquarterService: mockHeadquarterService
         });
 
@@ -42,15 +40,28 @@ describe('AvailabilityService test', () => {
         mockHeadquarter2 = new Headquarter(2, 'HQ 2', 'Address 2');
 
         // Setup mock doctor with headquarters
-         mockDoctor = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1, mockHeadquarter2], []);
+        mockDoctor = new Doctor(
+            1,
+            null,
+            '12345',
+            'Dr. Test',
+            [],
+            [mockHeadquarter1.getId(), mockHeadquarter2.getId()],
+            []
+        );
 
         // Setup mock doctor with availability for deleteAvailability test
-        const availability1 = new Availability('MONDAY', '09:00', '13:00', mockHeadquarter1);
-        const availability2 = new Availability('TUESDAY', '22:00', '23:00', mockHeadquarter1);
-        mockDoctorWithAvailability = new Doctor(1, null, '12345', 'Dr. Test with Availability', [], [mockHeadquarter1, mockHeadquarter2], [availability1, availability2]);
-
-        // Setup default mock return values
-        mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
+        const availability1 = new Availability('MONDAY', '09:00', '13:00', mockHeadquarter1.getId());
+        const availability2 = new Availability('TUESDAY', '22:00', '23:00', mockHeadquarter1.getId());
+        mockDoctorWithAvailability = new Doctor(
+            1,
+            null,
+            '12345',
+            'Dr. Test with Availability',
+            [],
+            [mockHeadquarter1.getId(), mockHeadquarter2.getId()],
+            [availability1, availability2]
+        );
     });
 
     describe('createAvailability', () => {
@@ -63,24 +74,23 @@ describe('AvailabilityService test', () => {
                 headquarterId: '1'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter1);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             return availabilityService.createAvailability(doctorId, availabilityRequest)
                 .then(result => {
-                    expect(mockDoctorService.getDoctor).toHaveBeenCalledWith(doctorId);
+                    expect(mockDoctorRepository.getDoctorById).toHaveBeenCalledWith(doctorId);
                     expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('1');
                     expect(mockDoctor.getAvailabilities().length).toBe(1);
                     expect(mockDoctor.getAvailabilities()[0].getWeekDay()).toBe('MONDAY');
-                    expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(mockDoctor);
+                    expect(mockDoctorRepository.updateDoctor).toHaveBeenCalledWith(mockDoctor);
                 });
         });
 
         test('should throw ConflictException when availability overlaps on same weekday', () => {
             const doctorId = 1;
-            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(existingAvailability);
 
             const overlappingRequest = {
@@ -90,21 +100,20 @@ describe('AvailabilityService test', () => {
                 headquarterId: '1'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter1);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
 
             return availabilityService.createAvailability(doctorId, overlappingRequest)
                 .catch(error => {
                     expect(error).toBeInstanceOf(ConflictException);
                     expect(error.message).toBe('Availability overlaps with existing doctor availability');
-                    expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
+                    expect(mockDoctorRepository.updateDoctor).not.toHaveBeenCalled();
                 });
         });
 
         test('should allow same time on different weekdays', () => {
             const doctorId = 1;
-            const mondayAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const mondayAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(mondayAvailability);
 
             const tuesdayRequest = {
@@ -114,21 +123,20 @@ describe('AvailabilityService test', () => {
                 headquarterId: '1'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter1);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             return availabilityService.createAvailability(doctorId, tuesdayRequest)
                 .then(result => {
                     expect(mockDoctor.getAvailabilities().length).toBe(2);
-                    expect(mockDoctorService.updateDoctor).toHaveBeenCalled();
+                    expect(mockDoctorRepository.updateDoctor).toHaveBeenCalled();
                 });
         });
 
         test('should reject when doctor does not work at headquarter', () => {
             const doctorId = 1;
-            const doctorWithoutHQ = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1], []);
+            const doctorWithoutHQ = new Doctor(1, null, '12345', 'Dr. Test', [], [mockHeadquarter1.getId()], []);
             const invalidHeadquarter = new Headquarter(99, 'Invalid HQ', 'Invalid Address');
 
             const availabilityRequest = {
@@ -138,21 +146,20 @@ describe('AvailabilityService test', () => {
                 headquarterId: '99'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(doctorWithoutHQ);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(doctorWithoutHQ);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(invalidHeadquarter);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(false);
 
             return availabilityService.createAvailability(doctorId, availabilityRequest)
                 .catch(error => {
                     expect(error).toBeInstanceOf(BadRequestException);
                     expect(error.message).toBe('Doctor does not work at this headquarter');
-                    expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
+                    expect(mockDoctorRepository.updateDoctor).not.toHaveBeenCalled();
                 });
         });
 
-        test('should reject with ConflictException when startTime equals existing endTime on same day', () => {
+        test('should not reject with ConflictException when startTime equals existing endTime on same day', () => {
             const doctorId = 1;
-            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(existingAvailability);
 
             const adjacentRequest = {
@@ -162,13 +169,13 @@ describe('AvailabilityService test', () => {
                 headquarterId: '1'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter1);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             return availabilityService.createAvailability(doctorId, adjacentRequest)
-                .catch(error => {
-                    expect(error).toBeInstanceOf(ConflictException);
+                .then(result => {
+                    expect(mockDoctor.getAvailabilities().length).toBe(2);
                 });
         });
 
@@ -182,18 +189,18 @@ describe('AvailabilityService test', () => {
             };
 
             const error = new Error('Doctor not found');
-            mockDoctorService.getDoctor.mockRejectedValue(error);
+            mockDoctorRepository.getDoctorById.mockRejectedValue(error);
 
             return availabilityService.createAvailability(doctorId, availabilityRequest)
                 .catch(err => {
                     expect(err.message).toBe('Doctor not found');
-                    expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
+                    expect(mockDoctorRepository.updateDoctor).not.toHaveBeenCalled();
                 });
         });
 
         test('should add multiple non-overlapping availabilities', () => {
             const doctorId = 1;
-            const availability1 = new Availability('MONDAY', '09:00', '12:00', mockHeadquarter1);
+            const availability1 = new Availability('MONDAY', '09:00', '12:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(availability1);
 
             const request2 = {
@@ -203,10 +210,9 @@ describe('AvailabilityService test', () => {
                 headquarterId: '1'
             };
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter1);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             return availabilityService.createAvailability(doctorId, request2)
                 .then(result => {
@@ -217,23 +223,23 @@ describe('AvailabilityService test', () => {
 
     describe('invalidAvailability', () => {
         test('should return false when no availabilities exist', () => {
-            const availability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const availability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             expect(availabilityService.invalidAvailability(mockDoctor, availability)).toBe(false);
         });
 
         test('should return true when availability overlaps', () => {
-            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(existingAvailability);
 
-            const newAvailability = new Availability('MONDAY', '14:00', '18:00', mockHeadquarter1);
+            const newAvailability = new Availability('MONDAY', '14:00', '18:00', mockHeadquarter1.getId());
             expect(availabilityService.invalidAvailability(mockDoctor, newAvailability)).toBe(true);
         });
 
         test('should return false when availability is on different weekday', () => {
-            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1);
+            const existingAvailability = new Availability('MONDAY', '09:00', '17:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(existingAvailability);
 
-            const newAvailability = new Availability('TUESDAY', '09:00', '17:00', mockHeadquarter1);
+            const newAvailability = new Availability('TUESDAY', '09:00', '17:00', mockHeadquarter1.getId());
             expect(availabilityService.invalidAvailability(mockDoctor, newAvailability)).toBe(false);
         });
     });
@@ -241,12 +247,12 @@ describe('AvailabilityService test', () => {
     describe('modifyAvailability', () => {
 
         test("should throw ConflictException when modified availability overlaps with another availability on the same day", async () => {
-            const availability1 = new Availability('MONDAY', '09:00', '11:00', mockHeadquarter1);
-            const availability2 = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1);
+            const availability1 = new Availability('MONDAY', '09:00', '11:00', mockHeadquarter1.getId());
+            const availability2 = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(availability1);
             mockDoctor.addAvailability(availability2);
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
 
             const request = { startTime: '10:00' };
 
@@ -254,23 +260,23 @@ describe('AvailabilityService test', () => {
                 availabilityService.modifyAvailability(1, 'MONDAY', '14:00', request)
             ).rejects.toThrow(ConflictException);
 
-            expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
+            expect(mockDoctorRepository.updateDoctor).not.toHaveBeenCalled();
         });
 
         test("should modify availability when it does not overlap with another availability on the same day", async () => {
-            const availability1 = new Availability('MONDAY', '09:00', '11:00', mockHeadquarter1);
-            const availability2 = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1);
+            const availability1 = new Availability('MONDAY', '09:00', '11:00', mockHeadquarter1.getId());
+            const availability2 = new Availability('MONDAY', '14:00', '16:00', mockHeadquarter1.getId());
             mockDoctor.addAvailability(availability1);
             mockDoctor.addAvailability(availability2);
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             const request = { startTime: '12:00' };
 
             await availabilityService.modifyAvailability(1, 'MONDAY', '14:00', request);
 
-            expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(mockDoctor);
+            expect(mockDoctorRepository.updateDoctor).toHaveBeenCalledWith(mockDoctor);
             expect(availability2.getStartTime()).toBe('12:00');
         });
 
@@ -278,9 +284,8 @@ describe('AvailabilityService test', () => {
             const availability = new Availability('MONDAY', '14:00', '16:00', '1');
             mockDoctor.addAvailability(availability);
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(true);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctor);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctor);
 
             const newHeadquarter = mockHeadquarter2;
             mockHeadquarterService.getHeadquarter.mockResolvedValue(newHeadquarter);
@@ -290,17 +295,25 @@ describe('AvailabilityService test', () => {
             await availabilityService.modifyAvailability(1, 'MONDAY', '14:00', request);
 
             expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('2');
-            expect(mockDoctorService.updateDoctor).toHaveBeenCalledWith(mockDoctor);
+            expect(mockDoctorRepository.updateDoctor).toHaveBeenCalledWith(mockDoctor);
             expect(availability.getHeadquarterId()).toBe(2);
         });
 
         test("should not change availability headquarter if doctor does not work at the requested headquarter", async () => {
+            const doctorWithoutHQ2 = new Doctor(
+                1,
+                null,
+                '12345',
+                'Dr. Test',
+                [],
+                [mockHeadquarter1.getId()],
+                []
+            );
             const availability = new Availability('MONDAY', '14:00', '16:00', '1');
-            mockDoctor.addAvailability(availability);
+            doctorWithoutHQ2.addAvailability(availability);
 
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctor);
-            mockDoctorService.doctorHasHeadquarter.mockReturnValue(false);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(doctorWithoutHQ2);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(doctorWithoutHQ2);
 
             const newHeadquarter = mockHeadquarter2;
             mockHeadquarterService.getHeadquarter.mockResolvedValue(newHeadquarter);
@@ -312,19 +325,19 @@ describe('AvailabilityService test', () => {
             ).rejects.toThrow(BadRequestException);
 
             expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('2');
-            expect(mockDoctorService.updateDoctor).not.toHaveBeenCalled();
+            expect(mockDoctorRepository.updateDoctor).not.toHaveBeenCalled();
             expect(availability.getHeadquarterId()).toBe('1');
         });
     });
 
     describe('deleteAvailability', () => {
         test("delete with correct params", async () => {
-            mockDoctorService.getDoctor.mockResolvedValue(mockDoctorWithAvailability);
-            mockDoctorService.updateDoctor.mockResolvedValue(mockDoctorWithAvailability);
+            mockDoctorRepository.getDoctorById.mockResolvedValue(mockDoctorWithAvailability);
+            mockDoctorRepository.updateDoctor.mockResolvedValue(mockDoctorWithAvailability);
 
             await availabilityService.deleteAvailability(mockDoctorWithAvailability.getId(), "MONDAY", "09:00");
 
-            expect(mockDoctorService.updateDoctor).toHaveBeenCalled();
+            expect(mockDoctorRepository.updateDoctor).toHaveBeenCalled();
             expect(mockDoctorWithAvailability.getAvailabilities().length).toBe(1);
             expect(mockDoctorWithAvailability.getAvailabilities()[0].getStartTime()).toBe("22:00");
         });

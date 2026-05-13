@@ -85,7 +85,7 @@ describe('DoctorService test', () => {
         });
 
         test('should reject with NotFoundException when doctor does not exist', () => {
-             const nonExistentDoctor = new Doctor(999, null, '99999', 'Dr. Non-existent', [], [], []);
+            const nonExistentDoctor = new Doctor(999, null, '99999', 'Dr. Non-existent', [], [], []);
             const error = new NotFoundException(`Doctor with id ${nonExistentDoctor.id} not found`);
             mockDoctorRepository.updateDoctor.mockRejectedValue(error);
 
@@ -126,7 +126,7 @@ describe('DoctorService test', () => {
         });
 
         test('should return false when doctor has no headquarters', () => {
-             const doctorWithoutHQ = new Doctor(2, null, '54321', 'Dr. No HQ', [], [], []);
+            const doctorWithoutHQ = new Doctor(2, null, '54321', 'Dr. No HQ', [], [], []);
             const result = doctorService.doctorHasHeadquarter(doctorWithoutHQ, mockHeadquarter1);
             expect(result).toBe(false);
         });
