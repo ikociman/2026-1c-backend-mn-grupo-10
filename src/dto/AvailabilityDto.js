@@ -58,10 +58,10 @@ class AvailabilityResponse {
 
     static fromAvailability(availability) {
         return new AvailabilityResponse(
-            availability.getWeekDay(),
-            availability.getStartTime(),
-            availability.getEndTime(),
-            availability.getHeadquarter().getId()
+            availability.weekDay,
+            availability.startTime,
+            availability.endTime,
+            availability.headquarterId
         );
     }
 }

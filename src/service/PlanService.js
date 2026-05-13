@@ -16,7 +16,7 @@ class PlanService {
         }
 
         const procedureCode = procedure.code;
-        const procedureCoverages = plan.procedureCoverages ?? [];
+        const procedureCoverages = plan.procedureCoverages;
         const coverage = procedureCoverages.find((p) => p.procedureCode === procedureCode);
 
         if(!coverage){

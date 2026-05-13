@@ -49,7 +49,8 @@ describe('AppointmentService test', () => {
                 .then(result => {
                     expect(mockAppointmentRepository.getById).toHaveBeenCalledWith('1');
                     expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith('1', changes);
-                    expect(result).toBe(updatedAppointment);
+                    expect(result.id).toBe('1');
+                    expect(result.state).toBe('CONFIRMED');
                 });
         });
 
@@ -128,7 +129,9 @@ describe('AppointmentService test', () => {
                 .then(data => {
                     expect(mockAppointmentRepository.getAppointments)
                         .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
-                    expect(data).toBe(results);
+                    expect(data).toHaveLength(2);
+                    expect(data[0].id).toBe('1');
+                    expect(data[0].state).toBe('RESERVED');
                 });
         });
 
@@ -209,9 +212,13 @@ describe('AppointmentService test', () => {
             });
 
             mockDoctor = {
-                getId: jest.fn().mockReturnValue(1),
-                getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }]),
-                getHeadquarters: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }])
+                id: '1',
+                userId: '2',
+                name: 'Dr. Test',
+                registration: 'MP-1',
+                proceduresIds: ['1'],
+                headquartersIds: ['1'],
+                availabilities: []
             };
 
             mockPatient = {
@@ -220,13 +227,17 @@ describe('AppointmentService test', () => {
             };
 
             mockHeadquarter = {
-                getId: jest.fn().mockReturnValue(1)
+                id: '1',
+                name: 'HQ',
+                address: 'Street 1'
             };
 
             mockProcedure = {
-                getId: jest.fn().mockReturnValue(1),
-                getMinutesDuration: jest.fn().mockReturnValue(30),
-                getCost: jest.fn().mockReturnValue(100)
+                id: '1',
+                code: '1',
+                description: 'Consultation',
+                durationMinutes: 30,
+                cost: 100
             };
         });
 
@@ -262,7 +273,9 @@ describe('AppointmentService test', () => {
                     expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith(1);
                     expect(mockProcedureService.getProcedure).toHaveBeenCalledWith(1);
                     expect(mockAppointmentRepository.save).toHaveBeenCalled();
-                    expect(result).toBe(createdAppointment);
+                    expect(result.state).toBe('RESERVED');
+                    expect(result.patient.id).toBe('1');
+                    expect(result.doctor.id).toBe('1');
                 });
         });
 
@@ -391,7 +404,7 @@ describe('AppointmentService test', () => {
             return appointmentService.createAppointment(createRequest)
                 .then(result => {
                     expect(mockPlanService.getCoverageLevel).toHaveBeenCalledWith(mockPlan, mockProcedure);
-                    expect(result).toBe(createdAppointment);
+                    expect(result.patient.id).toBe('1');
                 });
         });
     });
@@ -452,9 +465,13 @@ describe('AppointmentService test', () => {
             });
 
             mockDoctor = {
-                getId: jest.fn().mockReturnValue('1'),
-                getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue('1') }]),
-                getHeadquarters: jest.fn().mockReturnValue(['1'])
+                id: '1',
+                userId: '2',
+                name: 'Dr. Test',
+                registration: 'MP-1',
+                proceduresIds: ['1'],
+                headquartersIds: ['1'],
+                availabilities: []
             };
 
             mockPatient = {
@@ -463,15 +480,16 @@ describe('AppointmentService test', () => {
             };
 
             mockHeadquarter = {
-                getId: jest.fn().mockReturnValue('1')
+                id: '1'
             };
 
             // Duración de 480 minutos (8h) => 2 slots por día UTC para tests predecibles
             mockProcedure = {
                 id: '1',
-                getId: jest.fn().mockReturnValue('1'),
-                getMinutesDuration: jest.fn().mockReturnValue(480),
-                getCost: jest.fn().mockReturnValue(100)
+                code: '1',
+                description: 'Consultation',
+                durationMinutes: 480,
+                cost: 100
             };
         });
 
@@ -507,9 +525,9 @@ describe('AppointmentService test', () => {
                 .then(result => {
                     expect(result.length).toBeGreaterThan(0);
                     result.forEach(slot => {
-                        expect(slot.doctor).toBe(mockDoctor);
-                        expect(slot.headquarter).toBe(mockHeadquarter);
-                        expect(slot.procedure).toBe(mockProcedure);
+                        expect(slot.doctor.id).toBe('1');
+                        expect(slot.headquarter.id).toBe('1');
+                        expect(slot.procedure.code).toBe('1');
                         expect(slot.duration).toBe(480);
                     });
                 });

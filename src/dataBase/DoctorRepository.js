@@ -37,10 +37,10 @@ class DoctorRepository {
 
     serializeAvailability(availability) {
         return {
-            weekDay: availability.getWeekDay(),
-            startTime: availability.getStartTime(),
-            endTime: availability.getEndTime(),
-            headquarterId: availability.getHeadquarterId()
+            weekDay: availability.weekDay,
+            startTime: availability.startTime,
+            endTime: availability.endTime,
+            headquarterId: availability.headquarterId
         };
     }
 
@@ -55,20 +55,20 @@ class DoctorRepository {
 
     async updateDoctor(doctor) {
         const updateData = {
-            userId: doctor.getUserId(),
-            registration: doctor.getRegistration(),
-            name: doctor.getName(),
-            ProceduresCodes: doctor.getProceduresIds(),
-            headquartersIds: doctor.getHeadquartersIds(),
-            availabilities: doctor.getAvailabilities().map((availability) => this.serializeAvailability(availability))
+            userId: doctor.userId,
+            registration: doctor.registration,
+            name: doctor.name,
+            proceduresCodes: doctor.proceduresCodes,
+            headquartersIds: doctor.headquartersIds,
+            availabilities: doctor.availabilities.map((availability) => this.serializeAvailability(availability))
         };
         const doctorUpdated = await this.model.findByIdAndUpdate(
-            doctor.getId(),
+            doctor.id,
             updateData,
             { new: true }
         ).lean();
         if (!doctorUpdated) {
-            throw new NotFoundException(`Doctor with id ${doctor.getId()} not found`);
+            throw new NotFoundException(`Doctor with id ${doctor.id} not found`);
         }
         return this.mapDoctor(doctorUpdated);
     }

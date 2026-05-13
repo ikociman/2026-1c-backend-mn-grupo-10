@@ -16,7 +16,7 @@ const {
 } = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
-const AppointmentAvailableDto = require("../controller/model/AppointmentAvailableDto");
+const { AppointmentResponse, AppointmentAvailableResponse } = require("../dto/AppointmentDto");
 
 const MS_PER_DAY = 86400000;
 
@@ -43,7 +43,8 @@ class AppointmentService {
     }
 
     getAppointment(appointmentId) {
-        return this.appointmentRepository.getById(appointmentId);
+        return this.appointmentRepository.getById(appointmentId)
+            .then((appointment) => AppointmentResponse.fromAppointment(appointment));
     }
 
     validateChangeAppointment(appointment, newDateHour) {
@@ -77,13 +78,14 @@ class AppointmentService {
         return this.appointmentRepository.updateAppointment(appointment.id, {
             state: APPOINTMENT_STATE_CONFIRMED,
             reason: reason
-        });
+        }).then((updatedAppointment) => AppointmentResponse.fromAppointment(updatedAppointment));
     }
 
     async defaultUpdate(appointment, changes) {
         await this.validateModificationsInUpdate(appointment, changes);
         await this.validateChangeAppointment(appointment, changes.dateHour);
-        return this.appointmentRepository.updateAppointment(appointment.id, changes);
+        return this.appointmentRepository.updateAppointment(appointment.id, changes)
+            .then((updatedAppointment) => AppointmentResponse.fromAppointment(updatedAppointment));
     }
 
     async doctorProposeReschedule(appointment, changes) {
@@ -98,7 +100,7 @@ class AppointmentService {
         // TODO: Implementar notificación real
         console.log(`[TODO: NOTIFICATION] Appointment ${appointment.id} rescheduled by doctor. Patient ${updatedAppointment.patient.name} should be notified.`);
 
-        return updatedAppointment;
+        return AppointmentResponse.fromAppointment(updatedAppointment);
     }
 
     async updateAppointment(appointmentId, changes, userId) {
@@ -118,7 +120,8 @@ class AppointmentService {
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode) {
-        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode);
+        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode)
+            .then((appointments) => appointments.map((appointment) => AppointmentResponse.fromAppointment(appointment)));
     }
 
     validateModificationsInUpdate(appointment, changes) {
@@ -159,10 +162,13 @@ class AppointmentService {
         const procedure = await this.procedureService.getProcedure(request.procedureCode)
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
-        const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
+        
+        const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.durationMinutes,
             headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
-        return this.appointmentRepository.save(appointment)
+        
+            const savedAppointment = await this.appointmentRepository.save(appointment);
 
+        return AppointmentResponse.fromAppointment(savedAppointment);
     }
 
     async validateAppointment(doctor, headquarter, procedure, request) {
@@ -170,7 +176,7 @@ class AppointmentService {
             throw new BadRequestException("Doctor does not perform the requested procedure")
         }
         const start = new Date(request.dateHour);
-        const end = this.getEndHour(request.dateHour, procedure.getMinutesDuration());
+        const end = this.getEndHour(request.dateHour, procedure.durationMinutes);
         const timeSlot = { start, end };
         if (!(await this.isAvailable(doctor, headquarter, timeSlot))) {
             throw new BadRequestException("Doctor is not available at the requested time and headquarter")
@@ -181,7 +187,7 @@ class AppointmentService {
         const blockingStates = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
         const appointments = existingAppointments != null
             ? existingAppointments
-            : await this.getAppointments(doctor.getId());
+            : await this.getAppointments(doctor.id);
         const requestStart = new Date(dateHour);
         const requestEnd = this.getEndHour(dateHour, minuteDuration);
 
@@ -205,7 +211,7 @@ class AppointmentService {
 
     getAppointmentCost(patient, procedure){
         const coverageLevel = this.planService.getCoverageLevel(patient.plan, procedure)
-        return procedure.getCost() * coverageMultiplicator(coverageLevel)
+        return procedure.cost * coverageMultiplicator(coverageLevel)
     }
 
     validateAtLeastOneHourBefore(appointment) {
@@ -240,7 +246,8 @@ class AppointmentService {
                     reason: reason,
                     dateHour: new Date()
                 });
-                return this.appointmentRepository.updateAppointment(appointmentId, appointment);
+                return this.appointmentRepository.updateAppointment(appointmentId, appointment)
+                    .then((updatedAppointment) => AppointmentResponse.fromAppointment(updatedAppointment));
             });
     }
 
@@ -269,11 +276,11 @@ class AppointmentService {
 
     async filterAvailableAppointments(patient, procedure, doctor, headquarter, date) {
         const appointmentsCost = this.getAppointmentCost(patient, procedure);
-        let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.id)
-        doctors = doctors.filter((d) =>
-            !headquarter ||
-            d.getHeadquarters().some((hq) => hq === headquarter.getId()))
-        const slots = this.buildTimeSlotsBetween(date, procedure.getMinutesDuration());
+        let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.code)
+
+        doctors = doctors.filter((d) => !headquarter || d.headquartersIds.some((hq) => hq === headquarter.id));
+        
+        const slots = this.buildTimeSlotsBetween(date, procedure.durationMinutes);
         const perDoctor = await Promise.all(doctors.map((d) =>
             this.getAllAvailableAppointmentsForDoctor(
                 d, procedure, headquarter, patient, slots, appointmentsCost, date)));
@@ -310,8 +317,14 @@ class AppointmentService {
     }
 
     createAppointmentAvailable(patient, doctor, cost, procedure, dateHour, headquarter){
-        return new AppointmentAvailableDto(doctor, dateHour, procedure.getMinutesDuration(),
-            headquarter, procedure, cost)
+        return AppointmentAvailableResponse.fromAvailableAppointment(
+            doctor,
+            dateHour,
+            procedure.durationMinutes,
+            headquarter,
+            procedure,
+            cost
+        )
     }
 
     async getAllAvailableAppointmentsForDoctor(
@@ -319,7 +332,7 @@ class AppointmentService {
     ) {
         const { queryFrom, queryTo } = this.appointmentFetchBoundsForAvailabilitySearch(date);
         const doctorAppointments = await this.getAppointments(
-            doctor.getId(),
+            doctor.id,
             null,
             queryFrom,
             queryTo
