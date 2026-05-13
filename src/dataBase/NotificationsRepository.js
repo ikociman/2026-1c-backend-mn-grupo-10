@@ -12,15 +12,17 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => NotificationsDAO.findByIdAndUpdate(notificationId,
                 {$set: { state: changes.state }},
-                {new: true, runValidators: true}).lean())
+                {returnDocument: 'after', runValidators: true}).lean())
             .then(updateNotificationsDoc => {
                 if (!updateNotificationsDoc) {
                     return Promise.reject(new NotFoundException(`Notification doesn't exist with id ${notificationId}`));
                 }
                 return new Notification(
                     updateNotificationsDoc._id.toString(),
-                    updateNotificationsDoc.recipientId,
-                    updateNotificationsDoc.state
+                    updateNotificationsDoc.receiverId,
+                    updateNotificationsDoc.state,
+                    updateNotificationsDoc.message,
+                    updateNotificationsDoc.procedureName || null
                 );
             })
             .catch(error => Promise.reject(new BadRequestException(`Update error: ${error.message}`)));
@@ -30,16 +32,20 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const newNotification = new NotificationsDAO({
-                    recipientId: notification.getRecipientId(),
-                    state: notification.getState()
+                    receiverId: notification.getReceiverId(),
+                    state: notification.getState(),
+                    message: notification.getMessage(),
+                    procedureName: notification.getProcedureName()
                 });
 
                 return newNotification.save();
             })
             .then(notificationsDocs => new Notification(
                 notificationsDocs._id.toString(),
-                notificationsDocs.recipientId,
-                notificationsDocs.state
+                notificationsDocs.receiverId,
+                notificationsDocs.state,
+                notificationsDocs.message,
+                notificationsDocs.procedureName || null
             ))
             .catch(error => Promise.reject(error));
     }

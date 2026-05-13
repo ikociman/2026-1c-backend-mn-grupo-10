@@ -1,8 +1,10 @@
 class Notification {
-    constructor(id, recipientId, state) {
+    constructor(id, receiverId, state, message, procedureName) {
         this.id = id;
-        this.recipientId = recipientId;
+        this.receiverId = receiverId;
         this.state = state;
+        this.message = message;
+        this.procedureName = procedureName;
     }
 
     getId() {
@@ -13,12 +15,12 @@ class Notification {
         this.id = id;
     }
 
-    getRecipientId() {
-        return this.recipientId;
+    getReceiverId() {
+        return this.receiverId;
     }
 
-    setRecipientId(recipientId) {
-        this.recipientId = recipientId;
+    setReceiverId(receiverId) {
+        this.receiverId = receiverId;
     }
 
     getState() {
@@ -27,6 +29,22 @@ class Notification {
 
     setState(state) {
         this.state = state;
+    }
+
+    getMessage() {
+        return this.message;
+    }
+
+    setMessage(message) {
+        this.message = message;
+    }
+
+    getProcedureName() {
+        return this.procedureName;
+    }
+
+    setProcedureName(procedureName) {
+        this.procedureName = procedureName;
     }
 }
 
