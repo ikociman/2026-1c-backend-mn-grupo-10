@@ -20,15 +20,11 @@ class DoctorService {
     }
 
     doctorHasHeadquarter(doctor, headquarter) {
-        const hid = headquarter.getId();
-        return doctor.getHeadquarters().some((hq) => {
-            const hqId = typeof hq === 'string' ? hq : hq.getId?.();
-            return hqId === hid;
-        });
+        return doctor.getHeadquartersIds().some(id => id === headquarter.getId())
     }
 
     doctorHasProcedure(doctor, procedure) {
-        return doctor.getProcedures().some(proc => proc.getCode() === procedure.getCode())
+        return doctor.getProceduresIds().some(code => code === procedure.getCode())
     }
 
     async getDoctorsByProcedure(procedureId) {

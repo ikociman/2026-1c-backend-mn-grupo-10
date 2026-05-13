@@ -64,8 +64,10 @@ class AppointmentController {
             const { reason } = validatedData.data;
 
             return this.appointmentService
-                .deleteAppointment(appointmentId, reason)  // <-- Pasar el reason
-                .then(data => res.status(200).json(data))
+                .deleteAppointment(appointmentId, reason)
+                .then(data => res.status(204).json({
+                    message: 'Appointment canceled'
+                }))
                 .catch(next);
         } catch(error) {
             next(error);

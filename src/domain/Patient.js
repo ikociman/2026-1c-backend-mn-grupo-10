@@ -1,7 +1,7 @@
 class Patient {
-    constructor(id, user, document, name, healthInsurance, plan) {
+    constructor(id, userId, document, name, healthInsurance, plan) {
         this.id = id
-        this.user = user
+        this.userId = userId
         this.document = document
         this.name = name
         this.healthInsurance = healthInsurance
@@ -12,8 +12,8 @@ class Patient {
         return this.id
     }
 
-    getUser(){
-        return this.user
+    getUserId(){
+        return this.userId
     }
 
     getDocument(){
