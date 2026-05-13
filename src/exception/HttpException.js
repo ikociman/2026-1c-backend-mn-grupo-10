@@ -24,11 +24,4 @@ class BadRequestException extends HttpException {
     }
 }
 
-class ValidationException extends HttpException {
-    constructor(message, errors = null) {
-        super(message, 422);
-        this.errors = errors;
-    }
-}
-
-module.exports = {HttpException, NotFoundException, ConflictException, BadRequestException, ValidationException}
+module.exports = {HttpException, NotFoundException, ConflictException, BadRequestException}

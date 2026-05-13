@@ -5,7 +5,7 @@ const {
     getNotificationsQuerySchema
 } = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
-const {ValidationException, BadRequestException} = require("../exception/HttpException");
+const { BadRequestException } = require("../exception/HttpException");
 const { NotificationResponse } = require("../dto/NotificationsDto");
 
 class NotificationsController{
@@ -59,7 +59,7 @@ class NotificationsController{
             const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
             if (validatedQuery.error) {
                 const formattedErrors = formatZodErrors(validatedQuery.error.issues);
-                return next(new ValidationException("Validation failed", formattedErrors));
+                return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
             const state = validatedQuery.data.state;
@@ -120,13 +120,13 @@ class NotificationsController{
             const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.params);
             if (validatedParams.error) {
                 const formattedErrors = formatZodErrors(validatedParams.error.issues);
-                return next(new ValidationException("Validation failed", formattedErrors));
+                return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
             const validatedBody = validateNotificationBodySchemaUpdate.safeParse(req.body);
             if (validatedBody.error) {
                 const formattedErrors = formatZodErrors(validatedBody.error.issues);
-                return next(new ValidationException("Validation failed", formattedErrors));
+                return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
             const notificationId = validatedParams.data.notificationId;

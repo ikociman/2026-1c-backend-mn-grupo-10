@@ -45,6 +45,12 @@ class AppointmentService {
         return this._instance;
     }
 
+    notifyAsync(receiverId, message, procedureName) {
+        Promise.resolve(this.notificationsService
+            .createNotification(receiverId, message, undefined, procedureName))
+            .catch(() => {});
+    }
+
     getAppointment(appointmentId) {
         return this.appointmentRepository.getById(appointmentId)
             .then((appointment) => AppointmentResponse.fromAppointment(appointment));
@@ -100,12 +106,7 @@ class AppointmentService {
 
         const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
         for ${updatedAppointment.procedure.name}. Please confirm or reject the change.`;
-        await this.notificationsService.createNotification(
-            updatedAppointment.patient.userId,
-            message,
-            undefined,
-            updatedAppointment.procedure.name
-        );
+        this.notifyAsync(updatedAppointment.patient.userId, message, updatedAppointment.procedure.name);
 
         return AppointmentResponse.fromAppointment(updatedAppointment);
     }
@@ -126,12 +127,7 @@ class AppointmentService {
         const updated = await this.defaultUpdate(appointment, changes);
         if (changes?.state === APPOINTMENT_STATE_CONFIRMED) {
             const message = `The doctor confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
-            await this.notificationsService.createNotification(
-                updated.patient.userId,
-                message,
-                undefined,
-                updated.procedure.name
-            );
+            this.notifyAsync(updated.patient.userId, message, updated.procedure.name);
         }
 
         return updated;
@@ -188,11 +184,7 @@ class AppointmentService {
 
         // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
         const message = `Patient ${patient.name} reserved an appointment in ${procedure.name}`;
-        this.notificationsService.createNotification(
-            savedAppointment.doctor.userId,
-            message,
-            undefined,
-            procedure.name);
+        this.notifyAsync(savedAppointment.doctor.userId, message, procedure.name);
 
         return AppointmentResponse.fromAppointment(savedAppointment);
     }
@@ -293,7 +285,7 @@ class AppointmentService {
             if (userId === appointment.patient?.userId) {
                 // El paciente canceló -> notificar al médico
                 receiverId = appointment.doctor?.userId;
-                message = 'The patient cancelled the appointment with id ${updated.id}'
+                message = `The patient cancelled the appointment with id ${updated.id}`
             } else if (userId === appointment.doctor?.userId) {
                 // El médico canceló -> notificar al paciente
                 receiverId = appointment.patient?.userId;
@@ -301,12 +293,7 @@ class AppointmentService {
             }
 
             if (receiverId) {
-                await this.notificationsService.createNotification(
-                    receiverId,
-                    message,
-                    undefined,
-                    updated.procedure.name
-                );
+                this.notifyAsync(receiverId, message, updated.procedure.name);
             }
         }
 
