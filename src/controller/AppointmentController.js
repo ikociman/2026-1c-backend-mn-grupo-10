@@ -226,7 +226,7 @@ class AppointmentController {
      *         name: state
      *         schema:
      *           type: string
-     *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
+     *           enum: [RESERVED, CONFIRMED, DONE, CANCELED, AWAITING]
      *       - in: query
      *         name: startDate
      *         schema:
