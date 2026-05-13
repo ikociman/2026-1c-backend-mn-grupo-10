@@ -19,7 +19,7 @@ class AppointmentController {
         try {
             const userId = req.headers['x-user-id'];
             if (!userId) {
-                return next(new BadRequestException("x-user-id header is required / Session Simulator"));
+                return next(new BadRequestException("x-user-id header is required"));
             }
 
             const validatedData = patchAppointmentSchema.safeParse(req.body);
