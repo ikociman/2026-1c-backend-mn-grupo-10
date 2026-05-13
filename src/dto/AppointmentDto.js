@@ -192,14 +192,10 @@ class AppointmentPatientResponse {
     }
 
     static fromPatient(patient) {
-        if (!patient) {
-            return new AppointmentPatientResponse(undefined, undefined, undefined);
-        }
-
         return new AppointmentPatientResponse(
-            toStringOrUndefined(patient.id ?? patient.getId?.()),
-            toStringOrUndefined(patient.userId ?? patient.getUserId?.()),
-            patient.name ?? patient.getName?.()
+            patient.id,
+            patient.userId,
+            patient.name
         );
     }
 }
@@ -213,15 +209,12 @@ class AppointmentDoctorResponse {
     }
 
     static fromDoctor(doctor) {
-        if (!doctor) {
-            return new AppointmentDoctorResponse(undefined, undefined, undefined, undefined);
-        }
 
         return new AppointmentDoctorResponse(
-            toStringOrUndefined(doctor.id ?? doctor.getId?.()),
-            toStringOrUndefined(doctor.userId ?? doctor.getUserId?.()),
-            doctor.name ?? doctor.getName?.(),
-            doctor.registration ?? doctor.getRegistration?.()
+            doctor.id,
+            doctor.userId,
+            doctor.name,
+            doctor.registration
         );
     }
 }
@@ -234,14 +227,10 @@ class AppointmentHeadquarterResponse {
     }
 
     static fromHeadquarter(headquarter) {
-        if (!headquarter) {
-            return new AppointmentHeadquarterResponse(undefined, undefined, undefined);
-        }
-
         return new AppointmentHeadquarterResponse(
-            toStringOrUndefined(headquarter.id ?? headquarter.getId?.()),
-            headquarter.name ?? headquarter.getName?.(),
-            headquarter.address ?? headquarter.getAddress?.()
+            headquarter.id,
+            headquarter.name,
+            headquarter.address
         );
     }
 }
@@ -256,16 +245,12 @@ class AppointmentProcedureResponse {
     }
 
     static fromProcedure(procedure, durationMinutes, cost) {
-        if (!procedure) {
-            return new AppointmentProcedureResponse(undefined, undefined, undefined, durationMinutes, cost);
-        }
-
         return new AppointmentProcedureResponse(
-            toStringOrUndefined(procedure.id ?? procedure.getId?.() ?? procedure.code ?? procedure.getCode?.()),
-            toStringOrUndefined(procedure.code ?? procedure.getCode?.() ?? procedure.id ?? procedure.getId?.()),
-            procedure.description ?? procedure.name ?? procedure.getName?.(),
-            durationMinutes ?? procedure.durationMinutes ?? procedure.getMinutesDuration?.(),
-            cost ?? procedure.cost ?? procedure.getCost?.()
+            procedure.id,
+            procedure.code,
+            procedure.description,
+            procedure.durationMinutes,
+            procedure.cost
         );
     }
 }
@@ -285,10 +270,6 @@ class AppointmentResponse {
     }
 
     static fromAppointment(appointment) {
-        const historicalState = (appointment.historicalState ?? []).map((item) =>
-            AppointmentHistoricalStateResponse.fromHistoricalState(item)
-        );
-
         return new AppointmentResponse(
             appointment.id,
             AppointmentPatientResponse.fromPatient(appointment.patient),
@@ -298,7 +279,7 @@ class AppointmentResponse {
             AppointmentHeadquarterResponse.fromHeadquarter(appointment.headquarter),
             AppointmentProcedureResponse.fromProcedure(appointment.procedure, appointment.duration, appointment.cost),
             appointment.state,
-            historicalState,
+            appointment.historicalState.map((item) => AppointmentHistoricalStateResponse.fromHistoricalState(item)),
             appointment.cost
         );
     }
