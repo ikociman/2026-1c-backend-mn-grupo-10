@@ -30,11 +30,11 @@ class NotificationsService {
         return notifications.map(n => NotificationResponse.fromNotification(n));
     }
 
-    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, procedureName) {
+    createNotification(receiverId, message, procedureName) {
         const notification = new Notification(
             null,
             receiverId,
-            state,
+            NOTIFICATIONS_UNREAD,
             message,
             procedureName
         );
