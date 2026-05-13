@@ -23,7 +23,7 @@ class DoctorService {
     }
 
     doctorHasHeadquarter(doctor, headquarter) {
-        return doctor.headquartersIds.some(id => id === headquarter.id)
+        return doctor.headquartersIds.some(id => id == headquarter.id)
     }
 
     doctorHasProcedure(doctor, procedure) {

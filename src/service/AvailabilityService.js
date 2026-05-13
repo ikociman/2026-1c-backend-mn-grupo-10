@@ -1,5 +1,6 @@
 const DoctorService = require('../service/DoctorService');
 const HeadquarterService = require('./HeadquarterService');
+const Availability = require('../domain/Availability');
 const { AvailabilityResponse } = require("../dto/AvailabilityDto");
 const { ConflictException, BadRequestException, NotFoundException } = require("../exception/HttpException");
 
@@ -133,12 +134,12 @@ class AvailabilityService {
 
 
     overlap(a1, a2) {
-        return a1.startTime < a2.endTime && a1.endTime > a2.startTime;
+        return a1.startTime < a2.endTime && a1.endTime >= a2.startTime;
     }
 
     isAvailable(doctor, headquarter ,timeSlot){
         return  doctor.availabilities.some(availability => {
-            const availabilityHqId = availability.headquarter.id;
+            const availabilityHqId = availability.getHeadquarterId();
             const matchesHeadquarter = !headquarter || availabilityHqId === headquarter.id;
             return matchesHeadquarter && this.containsTimeSlot(availability, timeSlot);
         });

@@ -35,7 +35,9 @@ describe('ProcedureService test', () => {
 
             return procedureService.getProcedure(procedureCode)
                 .then(result => {
-                    expect(result).toBe(mockProcedure);
+                    expect(result.id).toBe(1);
+                    expect(result.code).toBe('ORTH001');
+                    expect(result.description).toBe('General consultation');
                     expect(mockProcedureRepository.getProcedureByCode).toHaveBeenCalledWith(procedureCode);
                 });
         });
@@ -69,11 +71,11 @@ describe('ProcedureService test', () => {
 
             return procedureService.getProcedure(2)
                 .then(result => {
-                    expect(result.getId()).toBe(2);
-                    expect(result.getCode()).toBe('SRG');
-                    expect(result.getName()).toBe('Surgery');
-                    expect(result.getMinutesDuration()).toBe(120);
-                    expect(result.getCost()).toBe(5000);
+                    expect(result.id).toBe(2);
+                    expect(result.code).toBe('SRG');
+                    expect(result.description).toBe('Surgery');
+                    expect(result.durationMinutes).toBe(120);
+                    expect(result.cost).toBe(5000);
                 });
         });
 
@@ -105,7 +107,9 @@ describe('ProcedureService test', () => {
 
             return procedureService.getProcedures(filters)
                 .then(result => {
-                    expect(result).toBe(mockProceduresList);
+                    expect(result.length).toBe(1);
+                    expect(result[0].id).toBe(1);
+                    expect(result[0].code).toBe('ORTH001');
                     expect(mockProcedureRepository.getProcedures).toHaveBeenCalledWith(filters);
                 });
         });
@@ -136,13 +140,13 @@ describe('ProcedureService test', () => {
         test('should return updated procedure when modification is successful', () => {
             const procedureCode = "ORTH001";
             const updateData = { cost: 6000 };
-            const updatedProcedure = { ...mockProcedure, ...updateData };
+            const updatedProcedure = new Procedure(1, 'ORTH001', 'General consultation', 30, 6000);
 
             mockProcedureRepository.updateProcedure.mockResolvedValue(updatedProcedure);
 
             return procedureService.modifyProcedure(procedureCode, updateData)
                 .then(result => {
-                    expect(result).toBe(updatedProcedure);
+                    expect(result.cost).toBe(6000);
                     expect(mockProcedureRepository.updateProcedure).toHaveBeenCalledWith(procedureCode, updateData);
                 });
         });
@@ -211,12 +215,14 @@ describe('ProcedureService test', () => {
 
     describe('saveProcedure', () => {
         test('should return saved procedure when it is successfully created', () => {
-            const procedureData = { code: 'NEW001', name: 'New Procedure', cost: 1000 };
-            mockProcedureRepository.saveProcedure.mockResolvedValue(procedureData);
+            const procedureData = { code: 'NEW001', name: 'New Procedure', minutesDuration: 30, cost: 1000 };
+            const savedProcedure = new Procedure(3, 'NEW001', 'New Procedure', 30, 1000);
+            mockProcedureRepository.saveProcedure.mockResolvedValue(savedProcedure);
 
             return procedureService.saveProcedure(procedureData)
                 .then(result => {
-                    expect(result).toBe(procedureData);
+                    expect(result.code).toBe('NEW001');
+                    expect(result.cost).toBe(1000);
                     expect(mockProcedureRepository.saveProcedure).toHaveBeenCalledWith(procedureData);
                 });
         });
