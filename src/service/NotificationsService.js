@@ -1,9 +1,11 @@
 const NotificationsRepository = require("../dataBase/NotificationsRepository");
 const PatientService = require("./PatientService");
 const DoctorService = require("./DoctorService");
+const AppointmentRepository = require("../dataBase/AppointmentRepository");
 const Notification = require("../domain/Notification");
 const { NOTIFICATIONS_UNREAD } = require("../domain/NotificationsState");
 const { BadRequestException } = require("../exception/HttpException");
+const { APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED } = require("../domain/AppointmentState");
 
 class NotificationsService {
     constructor({
@@ -62,6 +64,8 @@ class NotificationsService {
 
                 return this.notificationsRepository.save(notification);
             });
+        }
+        catch (error) {}
     }
 }
 
