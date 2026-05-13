@@ -30,7 +30,7 @@ class NotificationsService {
         return notifications.map(n => NotificationResponse.fromNotification(n));
     }
 
-    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, procedureName) {
+    async createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, procedureName) {
         const notification = new Notification(
             null,
             receiverId,
@@ -39,8 +39,7 @@ class NotificationsService {
             procedureName
         );
 
-        return this.notificationsRepository.save(notification)
-            .then(saved => NotificationResponse.fromNotification(saved));
+        await this.notificationsRepository.save(notification)
     }
 
     async updateNotification(notificationId, changes) {
