@@ -4,6 +4,77 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  * @swagger
  * components:
  *   schemas:
+ *     CreateAppointmentRequest:
+ *       type: object
+ *       required:
+ *         - doctorId
+ *         - patientId
+ *         - headquarterId
+ *         - procedureCode
+ *         - dateHour
+ *       properties:
+ *         doctorId:
+ *           type: string
+ *         patientId:
+ *           type: string
+ *         headquarterId:
+ *           type: string
+ *         procedureCode:
+ *           type: string
+ *         dateHour:
+ *           type: string
+ *           format: date-time
+ *     UpdateAppointmentRequest:
+ *       type: object
+ *       properties:
+ *         state:
+ *           type: string
+ *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
+ *         dateHour:
+ *           type: string
+ *           format: date-time
+ *         reason:
+ *           type: string
+ *         confirmChange:
+ *           type: boolean
+ *     DeleteAppointmentRequest:
+ *       type: object
+ *       properties:
+ *         reason:
+ *           type: string
+ *     GetAvailableAppointmentsQuery:
+ *       type: object
+ *       required:
+ *         - procedureId
+ *         - date
+ *       properties:
+ *         procedureId:
+ *           type: string
+ *         doctorId:
+ *           type: string
+ *         headquarterId:
+ *           type: string
+ *         date:
+ *           type: string
+ *           format: date
+ *     GetAppointmentsQuery:
+ *       type: object
+ *       properties:
+ *         doctorId:
+ *           type: string
+ *         patientId:
+ *           type: string
+ *         procedureId:
+ *           type: string
+ *         state:
+ *           type: string
+ *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
+ *         startDate:
+ *           type: string
+ *           format: date-time
+ *         endDate:
+ *           type: string
+ *           format: date-time
  *     AppointmentHistoricalStateResponse:
  *       type: object
  *       properties:

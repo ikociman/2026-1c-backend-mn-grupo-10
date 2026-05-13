@@ -29,20 +29,20 @@ const getAppointmentsQuerySchema = z.object({
 });
 
 const postAppointmentSchema = z.object({
-    doctorId: z.string().min(1),
-    patientId: z.string().min(1),
+    doctorId: z.string(),
+    patientId: z.string(),
     dateHour: z.iso.datetime(),
-    headquarterId: z.string().min(1),
-    procedureId: z.string().min(1)
+    headquarterId: z.string(),
+    procedureId: z.string()
 }).refine((data) => new Date(data.dateHour) >= new Date(), {
     message: 'Start date must be in the future',
     path: ['dateHour']
 });
 
 const getAvailableAppointmentsSchema = z.object({
-    procedureId: z.string().min(1),
-    doctorId: z.string().min(1).optional(),
-    headquarterId: z.string().min(1).optional(),
+    procedureId: z.string(),
+    doctorId: z.string().optional(),
+    headquarterId: z.string().optional(),
     date: z.iso.date(),
 }).refine((data) => new Date(data.date) >= new Date(), {
     message: 'date must be in the future',

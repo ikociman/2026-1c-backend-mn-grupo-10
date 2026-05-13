@@ -19,7 +19,7 @@ const { AvailabilityResponse } = require('./AvailabilityDto');
  *         registration:
  *           type: string
  *           description: Doctor registration number
- *         proceduresIds:
+ *         proceduresCodes:
  *           type: array
  *           items:
  *             type: string
@@ -34,12 +34,12 @@ const { AvailabilityResponse } = require('./AvailabilityDto');
  */
 
 class DoctorResponse {
-    constructor(id, name, userId, registration, proceduresIds, headquartersIds, availabilities) {
+    constructor(id, name, userId, registration, proceduresCodes, headquartersIds, availabilities) {
         this.id = id;
         this.name = name;
         this.userId = userId;
         this.registration = registration;
-        this.proceduresIds = proceduresIds;
+        this.proceduresCodes = proceduresCodes;
         this.headquartersIds = headquartersIds;
         this.availabilities = availabilities;
     }
