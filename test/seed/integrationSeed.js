@@ -25,8 +25,8 @@ async function seedIntegrationData() {
     const missingHeadquarterId = new mongoose.Types.ObjectId();
     const missingPatientId = new mongoose.Types.ObjectId();
 
-    const juanUserId = '1';
-    const mariaUserId = '2';
+    const juanUserId = 'doctor-user-1';
+    const mariaUserId = 'patient-user-2';
     const headquarter1Id = new mongoose.Types.ObjectId();
     const headquarter2Id = new mongoose.Types.ObjectId();
     const headquarter1 = {
@@ -61,9 +61,12 @@ async function seedIntegrationData() {
     ]);
     await ProcedureDao.insertMany(procedureSeed);
 
+    const patient1UserId = 'patient-user-1';
+    const patient2UserId = 'patient-user-2';
+
     const patient1 = {
         id: patient1Id.toString(),
-        userId: juanUserId,
+        userId: patient1UserId,
         document: '12345678',
         name: 'Martin Lopez',
         healthInsurance: { id: '1', name: 'OSDE' },
@@ -77,7 +80,7 @@ async function seedIntegrationData() {
     };
     const patient2 = {
         id: patient2Id.toString(),
-        userId: mariaUserId,
+        userId: patient2UserId,
         document: '87654321',
         name: 'Carlos Garcia',
         healthInsurance: { id: '2', name: 'IOMA' },
@@ -114,7 +117,7 @@ async function seedIntegrationData() {
             userId: juanUserId,
             registration: 'MP-123456',
             name: 'Dr. Juan Perez',
-            proceduresIds: [cardiologyProcedureCode],
+            proceduresCodes: [cardiologyProcedureCode],
             headquartersIds: [sanatorio123Id, sanatorio456Id],
             availabilities: [
                 { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: sanatorio123Id },
@@ -126,7 +129,7 @@ async function seedIntegrationData() {
             userId: mariaUserId,
             registration: 'MP-654321',
             name: 'Dra. Maria Gomez',
-            proceduresIds: [cardiologyProcedureCode],
+            proceduresCodes: [cardiologyProcedureCode],
             headquartersIds: [sanatorio123Id],
             availabilities: [
                 { weekDay: 'MONDAY', startTime: '09:00', endTime: '17:00', headquarterId: sanatorio123Id },
@@ -142,7 +145,7 @@ async function seedIntegrationData() {
     await AppointmentDao.insertMany([
         {
             _id: reservedAppointmentId,
-            patient: { id: patient1.id, userId: patient1.userId, name: patient1.name },
+            patient: { id: patient1.id, userId: patient1UserId, name: patient1.name },
             doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2099-06-14T10:00:00.000Z'),
             duration: procedure1.minutesDuration,
@@ -154,7 +157,7 @@ async function seedIntegrationData() {
         },
         {
             _id: confirmedAppointmentId,
-            patient: { id: patient2.id, userId: patient2.userId, name: patient2.name },
+            patient: { id: patient2.id, userId: patient2UserId, name: patient2.name },
             doctor: { id: draMariaId.toString(), userId: mariaUserId, name: 'Dra. Maria Gomez', registration: 'MP-654321' },
             dateHour: new Date('2099-06-21T12:00:00.000Z'),
             duration: procedure2.minutesDuration,
@@ -166,7 +169,7 @@ async function seedIntegrationData() {
         },
         {
             _id: doneAppointmentId,
-            patient: { id: patient1.id, userId: patient1.userId, name: patient1.name },
+            patient: { id: patient1.id, userId: patient1UserId, name: patient1.name },
             doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2000-01-01T10:00:00.000Z'),
             duration: procedure1.minutesDuration,
@@ -200,7 +203,9 @@ async function seedIntegrationData() {
         neurologyProcedureCode,
         missingProcedureCode,
         patient1Id: patient1.id,
-        patient2Id: patient2.id
+        patient2Id: patient2.id,
+        patient1UserId,
+        patient2UserId
     };
 }
 

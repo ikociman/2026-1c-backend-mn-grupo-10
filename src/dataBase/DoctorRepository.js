@@ -73,8 +73,8 @@ class DoctorRepository {
         return this.mapDoctor(doctorUpdated);
     }
 
-    async getDoctorsByProcedure(procedureId) {
-        const doctors = await this.model.find({ proceduresCodes: { $in: [procedureId] } }).lean();
+    async getDoctorsByProcedure(procedureCode) {
+        const doctors = await this.model.find({ proceduresCodes: { $in: [procedureCode] } }).lean();
         return doctors.map((doctor) => this.mapDoctor(doctor));
     }
 
