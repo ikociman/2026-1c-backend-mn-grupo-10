@@ -1,7 +1,9 @@
 const { describe, expect, test, beforeAll, beforeEach } = require('@jest/globals');
+const mongoose = require('mongoose');
 const supertest = require('supertest');
 const app = require('../../src/app');
 const { seedIntegrationData } = require('../seed/integrationSeed');
+const NotificationsDAO = require('../../src/dataBase/model/NotificationsDAO');
 
 describe('Appointment integration test', () => {
     let request;
@@ -304,6 +306,31 @@ describe('Appointment integration test', () => {
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Doctor is not available at the requested time and headquarter');
+                });
+        });
+
+        test('Should send notification to doctor when appointment is created', () => {
+            const postData = {
+                doctorId: drJuanId.toString(),
+                patientId: patient1Id,
+                dateHour: '2099-12-14T10:00:00.000Z',
+                headquarterId: sanatorio123Id,
+                procedureCode: cardiologyProcedureCode
+            };
+
+            return request.post('/appointments')
+                .send(postData)
+                .then(res => {
+                    expect(res.status).toBe(201);
+                    return NotificationsDAO.find({ receiverId: juanUserId }).lean();
+                })
+                .then(notifications => {
+                    expect(notifications.length).toBeGreaterThan(0);
+                    const appointmentNotification = notifications.find(n =>
+                        n.message.includes('reserved an appointment') ||
+                        n.message.includes('Consulta Cardiologia')
+                    );
+                    expect(appointmentNotification).toBeDefined();
                 });
         });
     });
