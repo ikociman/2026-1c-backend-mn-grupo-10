@@ -2,38 +2,31 @@ const { describe, test, expect, beforeEach, afterEach } = require('@jest/globals
 const NotificationsService = require('../../src/service/NotificationsService');
 const Notification = require('../../src/domain/Notification');
 const { NOTIFICATIONS_UNREAD, NOTIFICATIONS_READ } = require('../../src/domain/NotificationsState');
-const {
-    APPOINTMENT_STATE_RESERVED,
-    APPOINTMENT_STATE_CONFIRMED,
-    APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION,
-    APPOINTMENT_STATE_CANCELED
-} = require('../../src/domain/AppointmentState');
 
 describe('NotificationsService', () => {
     let notificationsService;
     let mockNotificationsRepository;
-    let mockAppointmentRepository;
+    let mockAppointmentService;
     let mockPatientService;
-    let mockDoctorService;
 
     beforeEach(() => {
         mockNotificationsRepository = {
             save: jest.fn(),
             hasNotificationWithMessage: jest.fn(),
-                getNotifications: jest.fn(),
-                updateNotification: jest.fn()
+            getNotifications: jest.fn(),
+            updateNotification: jest.fn()
         };
-        mockAppointmentRepository = {
-            getAppointments: jest.fn()
+        mockAppointmentService = {
+            getTomorrowAppointments: jest.fn()
         };
-        mockPatientService = { getPatient: jest.fn() };
-        mockDoctorService = { getDoctor: jest.fn(), getDoctorByUserId: jest.fn() };
+        mockPatientService = {
+            getPatientByUserId: jest.fn()
+        };
 
         notificationsService = new NotificationsService({
             notificationsRepository: mockNotificationsRepository,
-            appointmentRepository: mockAppointmentRepository,
-            patientService: mockPatientService,
-            doctorService: mockDoctorService
+            appointmentService: mockAppointmentService,
+            patientService: mockPatientService
         });
     });
 
@@ -105,105 +98,99 @@ describe('NotificationsService', () => {
             jest.useRealTimers();
         });
 
-        test('should create reminder when it does not exist and return notifications', () => {
+        test('should create reminder when it does not exist and return notifications', async () => {
             const receiverId = 'p1';
             const state = 'UNREAD';
             const notifications = [new Notification('n1', receiverId, state, 'm1', null)];
 
-            mockPatientService.getPatientByUserId = jest.fn().mockResolvedValue({ id: 'patient-1' });
-            mockDoctorService.getDoctorByUserId.mockRejectedValue(new Error('doctor not found'));
-            mockAppointmentRepository.getAppointments.mockResolvedValue([
-                { state: APPOINTMENT_STATE_RESERVED }
-            ]);
+            mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
+            mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
-            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
+            mockNotificationsRepository.save.mockResolvedValue(new Notification('n0', receiverId, NOTIFICATIONS_UNREAD, expectedReminder));
 
-            return notificationsService.getNotifications(receiverId, state)
-                .then(result => {
-                    expect(result).toBeDefined();
-                    expect(result.length).toBe(1);
-                    expect(result[0].id).toBe('n1');
-                    expect(mockNotificationsRepository.hasNotificationWithMessage)
-                        .toHaveBeenCalledWith(receiverId, expectedReminder);
-                    expect(notificationsService.createNotification)
-                        .toHaveBeenCalledWith(receiverId, expectedReminder);
-                    expect(mockNotificationsRepository.getNotifications)
-                        .toHaveBeenCalledWith(receiverId, state);
-                });
+            const result = await notificationsService.getNotifications(receiverId, state);
+
+            expect(result).toBeDefined();
+            expect(result.length).toBe(1);
+            expect(result[0].id).toBe('n1');
+            expect(mockNotificationsRepository.hasNotificationWithMessage)
+                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.save).toHaveBeenCalled();
+            expect(mockNotificationsRepository.getNotifications)
+                .toHaveBeenCalledWith(receiverId, state);
         });
 
-        test('should not create reminder when it already exists', () => {
+        test('should not create reminder when it already exists', async () => {
             const receiverId = 'p2';
             const state = 'READ';
             const notifications = [new Notification('n2', receiverId, state, 'm2', null)];
 
-            mockPatientService.getPatientByUserId = jest.fn().mockResolvedValue({ id: 'patient-1' });
-            mockDoctorService.getDoctorByUserId.mockRejectedValue(new Error('doctor not found'));
-            mockAppointmentRepository.getAppointments.mockResolvedValue([
-                { state: APPOINTMENT_STATE_CONFIRMED }
-            ]);
+            mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
+            mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(true);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
-            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
 
-            return notificationsService.getNotifications(receiverId, state)
-                .then(result => {
-                    expect(result).toBeDefined();
-                    expect(result.length).toBe(1);
-                    expect(result[0].id).toBe('n2');
-                    expect(mockNotificationsRepository.hasNotificationWithMessage)
-                        .toHaveBeenCalledWith(receiverId, expectedReminder);
-                    expect(notificationsService.createNotification).not.toHaveBeenCalled();
-                    expect(mockNotificationsRepository.getNotifications)
-                        .toHaveBeenCalledWith(receiverId, state);
-                });
+            const result = await notificationsService.getNotifications(receiverId, state);
+
+            expect(result).toBeDefined();
+            expect(result.length).toBe(1);
+            expect(result[0].id).toBe('n2');
+            expect(mockNotificationsRepository.hasNotificationWithMessage)
+                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.getNotifications)
+                .toHaveBeenCalledWith(receiverId, state);
         });
 
-        test('should forward undefined state when it is not provided', () => {
+        test('should forward undefined state when it is not provided', async () => {
             const receiverId = 'p3';
             const notifications = [new Notification('n3', receiverId, NOTIFICATIONS_UNREAD, 'm3', null)];
 
-            mockPatientService.getPatientByUserId = jest.fn().mockResolvedValue({ id: 'patient-1' });
-            mockDoctorService.getDoctorByUserId.mockRejectedValue(new Error('doctor not found'));
-            mockAppointmentRepository.getAppointments.mockResolvedValue([
-                { state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION }
-            ]);
+            mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
+            mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
-            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
+            mockNotificationsRepository.save.mockResolvedValue(new Notification('n0', receiverId, NOTIFICATIONS_UNREAD, expectedReminder));
 
-            return notificationsService.getNotifications(receiverId)
-                .then(result => {
-                    expect(result).toBeDefined();
-                    expect(result.length).toBe(1);
-                    expect(result[0].id).toBe('n3');
-                    expect(mockNotificationsRepository.hasNotificationWithMessage)
-                        .toHaveBeenCalledWith(receiverId, expectedReminder);
-                    expect(notificationsService.createNotification)
-                        .toHaveBeenCalledWith(receiverId, expectedReminder);
-                    expect(mockNotificationsRepository.getNotifications)
-                        .toHaveBeenCalledWith(receiverId, undefined);
-                });
+            const result = await notificationsService.getNotifications(receiverId);
+
+            expect(result).toBeDefined();
+            expect(result.length).toBe(1);
+            expect(result[0].id).toBe('n3');
+            expect(mockNotificationsRepository.hasNotificationWithMessage)
+                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.save).toHaveBeenCalled();
+            expect(mockNotificationsRepository.getNotifications)
+                .toHaveBeenCalledWith(receiverId, undefined);
         });
 
-        test('should not create reminder when user has no appointments tomorrow', () => {
+        test('should not create reminder when user has no appointments tomorrow', async () => {
             const receiverId = 'p4';
             const notifications = [new Notification('n4', receiverId, NOTIFICATIONS_UNREAD, 'm4', null)];
 
-            mockPatientService.getPatientByUserId = jest.fn().mockResolvedValue({ id: 'patient-1' });
-            mockDoctorService.getDoctorByUserId.mockRejectedValue(new Error('doctor not found'));
-            mockAppointmentRepository.getAppointments.mockResolvedValue([
-                { state: APPOINTMENT_STATE_CANCELED }
-            ]);
+            mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
+            mockAppointmentService.getTomorrowAppointments.mockResolvedValue([]);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
-            jest.spyOn(notificationsService, 'createNotification').mockResolvedValue({ id: 'n0' });
 
-            return notificationsService.getNotifications(receiverId)
-                .then(() => {
-                    expect(mockNotificationsRepository.hasNotificationWithMessage).not.toHaveBeenCalled();
-                    expect(notificationsService.createNotification).not.toHaveBeenCalled();
-                });
+            await notificationsService.getNotifications(receiverId);
+
+            expect(mockNotificationsRepository.hasNotificationWithMessage).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
+        });
+
+        test('should not create reminder when receiver is not a patient', async () => {
+            const receiverId = 'd1';
+            const notifications = [new Notification('n5', receiverId, NOTIFICATIONS_UNREAD, 'm5', null)];
+
+            mockPatientService.getPatientByUserId.mockRejectedValue(new Error('Patient not found'));
+            mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
+
+            await notificationsService.getNotifications(receiverId);
+
+            expect(mockAppointmentService.getTomorrowAppointments).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.hasNotificationWithMessage).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
         });
     });
 

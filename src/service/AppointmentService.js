@@ -138,6 +138,16 @@ class AppointmentService {
             .then((appointments) => appointments.map((appointment) => AppointmentResponse.fromAppointment(appointment)));
     }
 
+    async getTomorrowAppointments(patientId) {
+        const now = new Date();
+        const tomorrow = new Date(now.getTime() + MS_PER_DAY);
+        const startDate = this.startOfUtcDay(tomorrow);
+        const endDate = this.endOfUtcDay(tomorrow);
+
+        const appointments = await this.getAppointments(null, patientId, startDate, endDate, APPOINTMENT_STATE_CONFIRMED);
+        return appointments;
+    }
+
     validateModificationsInUpdate(appointment, changes) {
         const appointmentDate = new Date(appointment.dateHour);
 
