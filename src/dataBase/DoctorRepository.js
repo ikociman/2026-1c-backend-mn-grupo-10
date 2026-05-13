@@ -1,10 +1,12 @@
-const {NotFoundException} = require("../exception/HttpException");
+const { NotFoundException } = require("../exception/HttpException");
 const DoctorModel = require("./model/DoctorDao");
+const Doctor = require("../domain/Doctor");
+const Availability = require("../domain/Availability");
 
 class DoctorRepository {
-        constructor() {
-            this.model = DoctorModel;
-        }
+    constructor() {
+        this.model = DoctorModel;
+    }
 
     static instance() {
         this._instance ||= new this();

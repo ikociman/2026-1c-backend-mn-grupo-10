@@ -31,7 +31,7 @@ function exceptionHandler(error, _req, res, next) {
             message: 'Internal server error',
         };
 
-        if (process.env.ENVIRONMENT != "prod") {
+        if (process.env.ENVIRONMENT !== "prod") {
             response.error = error.message;
         }
 

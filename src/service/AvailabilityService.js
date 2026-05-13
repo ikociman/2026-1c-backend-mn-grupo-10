@@ -143,9 +143,12 @@ class AvailabilityService {
     }
 
     isAvailable(doctor, headquarter ,timeSlot){
-        return doctor.getAvailabilities().some(availability =>
-            (!headquarter ||availability.getHeadquarter().getId() === headquarter.getId())
-            && this.containsTimeSlot(availability, timeSlot))
+        return doctor.getAvailabilities().some(availability => {
+            const h = availability.getHeadquarter();
+            const availabilityHqId = typeof h === 'string' ? h : h.getId?.();
+            const matchesHeadquarter = !headquarter || availabilityHqId === headquarter.getId();
+            return matchesHeadquarter && this.containsTimeSlot(availability, timeSlot);
+        });
     }
 
     containsTimeSlot(availability, timeSlot) {

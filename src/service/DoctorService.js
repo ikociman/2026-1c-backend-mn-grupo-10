@@ -20,11 +20,11 @@ class DoctorService {
     }
 
     doctorHasHeadquarter(doctor, headquarter) {
-        return doctor.getHeadquarters().some(hq => hq.getId() === headquarter.getId())
+        return doctor.getHeadquartersIds().some(id => id === headquarter.getId())
     }
 
     doctorHasProcedure(doctor, procedure) {
-        return doctor.getProcedures().some(proc => proc.getCode() === procedure.getCode())
+        return doctor.getProceduresIds().some(code => code === procedure.getCode())
     }
 
     async getDoctorsByProcedure(procedureId) {
