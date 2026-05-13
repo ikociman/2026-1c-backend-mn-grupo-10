@@ -1,4 +1,5 @@
 const DoctorRepository = require('../dataBase/DoctorRepository');
+const { DoctorResponse } = require('../dto/DoctorDto');
 
 class DoctorService {
     constructor({ doctorRepository = DoctorRepository.instance() } = {}) {
@@ -11,20 +12,28 @@ class DoctorService {
         return this._instance;
     }
 
-    getDoctor(id) {
+    async getDoctor(id) {
         return this.doctorRepository.getDoctorById(id)
+            .then(doctor => DoctorResponse.fromDoctor(doctor));
     }
 
-    updateDoctor(doctor) {
+    async updateDoctor(doctor) {
         return this.doctorRepository.updateDoctor(doctor)
+            .then(doctor => DoctorResponse.fromDoctor(doctor));
     }
 
     doctorHasHeadquarter(doctor, headquarter) {
-        return doctor.getHeadquarters().some(hq => hq.getId() === headquarter.getId())
+        return doctor.headquartersIds.some(id => id == headquarter.id)
     }
 
     doctorHasProcedure(doctor, procedure) {
-        return doctor.getProcedures().some(proc => proc.getId() === procedure.getId())
+        return doctor.proceduresCodes.some(code => code === procedure.code)
     }
+
+    async getDoctorsByProcedure(procedureId) {
+        return this.doctorRepository.getDoctorsByProcedure(procedureId)
+            .then(doctors => doctors.map(doctor => DoctorResponse.fromDoctor(doctor)));
+    }
+
 }
 module.exports = DoctorService

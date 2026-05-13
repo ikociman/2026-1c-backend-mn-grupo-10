@@ -29,23 +29,31 @@ describe('AppointmentService test', () => {
     describe('patchAppointment', () => {
         test('Should patch appointment successfully when Appointment exists', () => {
             const appointmentId = '1';
+            const userId = '999'; // Diferente a doctor/patient para ir al defaultUpdate
             const changes = { state: 'CONFIRMED', patient: 'Martin', reason: 'Appointment Confirmed' };
+
             const existingAppointment = {
-                id: 1,
-                startHour: '2099-01-01T10:00:00.000Z',
-                endHour: '2099-01-01T10:30:00.000Z',
-                state: 'RESERVED'
+                id: '1',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                duration: 30,
+                state: 'RESERVED',
+                doctor: { id: '1', userId: '1', name: 'Dr Test', registration: 'MP-1' },
+                patient: { id: '1', userId: '1', name: 'Patient' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                historicalState: []
             };
             const updatedAppointment = { ...existingAppointment, ...changes };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue(updatedAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .then(result => {
                     expect(mockAppointmentRepository.getById).toHaveBeenCalledWith('1');
                     expect(mockAppointmentRepository.updateAppointment).toHaveBeenCalledWith('1', changes);
-                    expect(result).toBe(updatedAppointment);
+                    expect(result.id).toBe('1');
+                    expect(result.state).toBe('CONFIRMED');
                 });
         });
 
@@ -65,17 +73,20 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when appointment already occurred', () => {
             const appointmentId = '2';
+            const userId = '999';
             const changes = { state: 'DONE', reason: 'Appointment occurred' };
             const existingAppointment = {
-                id: 2,
-                startHour: '2000-01-01T10:00:00.000Z',
-                endHour: '2000-01-01T10:30:00.000Z',
-                state: 'CONFIRMED'
+                id: '2',
+                dateHour: '2000-01-01T10:00:00.000Z',
+                state: 'CONFIRMED',
+                doctor: { id: '2' },
+                patient: { id: '3' },
+                historicalState: []
             };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .catch(error => {
                     expect(error).toBeInstanceOf(BadRequestException);
                     expect(error.message).toBe('Cannot update an appointment that has already occurred');
@@ -85,17 +96,20 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when trying to update state to CANCELED', () => {
             const appointmentId = '3';
+            const userId = '999';
             const changes = { state: 'CANCELED', reason: 'Patient requested cancellation' };
             const existingAppointment = {
-                id: 3,
-                startHour: '2099-01-01T10:00:00.000Z',
-                endHour: '2099-01-01T10:30:00.000Z',
-                state: 'CONFIRMED'
+                id: '3',
+                dateHour: '2099-01-01T10:00:00.000Z',
+                state: 'CONFIRMED',
+                doctor: { id: '2' },
+                patient: { id: '3' },
+                historicalState: []
             };
 
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
 
-            return appointmentService.updateAppointment(appointmentId, changes)
+            return appointmentService.updateAppointment(appointmentId, changes, userId)
                 .catch(error => {
                     expect(error).toBeInstanceOf(BadRequestException);
                     expect(error.message).toBe('You cannot update an appointment to CANCELED state, use the DELETE endpoint instead');
@@ -108,8 +122,8 @@ describe('AppointmentService test', () => {
     describe('getAppointments', () => {
         test('Should return appointments when repository resolves correctly', () => {
             const results = [
-                { id: 1, doctorId: '1', state: 'RESERVED' },
-                { id: 2, doctorId: '1', state: 'CONFIRMED' }
+                { id: 1, state: 'RESERVED', patient: { id: 1, userId: 1, name: 'Patient 1' }, doctor: { id: 1, userId: 1, name: 'Doctor 1', registration: 'MP-1' }, dateHour: '2099-01-01T10:00:00.000Z', duration: 30, headquarter: { id: '1', name: 'HQ', address: 'Address' }, procedure: { id: '1', code: '1', description: 'Proc', durationMinutes: 30, cost: 100 }, historicalState: [], cost: 100 },
+                { id: 2, state: 'CONFIRMED', patient: { id: 1, userId: 1, name: 'Patient 1' }, doctor: { id: 1, userId: 1, name: 'Doctor 1', registration: 'MP-1' }, dateHour: '2099-01-01T11:00:00.000Z', duration: 30, headquarter: { id: '1', name: 'HQ', address: 'Address' }, procedure: { id: '1', code: '1', description: 'Proc', durationMinutes: 30, cost: 100 }, historicalState: [], cost: 100 }
             ];
 
             mockAppointmentRepository.getAppointments.mockResolvedValue(results);
@@ -118,7 +132,9 @@ describe('AppointmentService test', () => {
                 .then(data => {
                     expect(mockAppointmentRepository.getAppointments)
                         .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
-                    expect(data).toBe(results);
+                    expect(data).toHaveLength(2);
+                    expect(data[0].id).toBe(1);
+                    expect(data[0].state).toBe('RESERVED');
                 });
         });
 
@@ -159,7 +175,7 @@ describe('AppointmentService test', () => {
 
         beforeEach(() => {
             mockPlan = {
-                getProcedureCoverages: jest.fn().mockReturnValue([])
+                procedureCoverages: []
             };
 
             mockDoctorService = {
@@ -169,6 +185,7 @@ describe('AppointmentService test', () => {
             };
             mockPatientService = {
                 getPatient: jest.fn(),
+                getPatientByUserId: jest.fn(),
                 instance: jest.fn()
             };
             mockHeadquarterService = {
@@ -199,24 +216,34 @@ describe('AppointmentService test', () => {
             });
 
             mockDoctor = {
-                getId: jest.fn().mockReturnValue(1),
-                getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }]),
-                getHeadquarters: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue(1) }])
+                id: '1',
+                userId: '2',
+                name: 'Dr. Test',
+                registration: 'MP-1',
+                proceduresIds: ['1'],
+                headquartersIds: ['1'],
+                availabilities: []
             };
 
             mockPatient = {
-                getId: jest.fn().mockReturnValue(1),
-                getPlan: jest.fn().mockReturnValue(mockPlan)
+                id: '1',
+                userId: '1',
+                name: 'Patient',
+                plan: mockPlan
             };
 
             mockHeadquarter = {
-                getId: jest.fn().mockReturnValue(1)
+                id: '1',
+                name: 'HQ',
+                address: 'Street 1'
             };
 
             mockProcedure = {
-                getId: jest.fn().mockReturnValue(1),
-                getMinutesDuration: jest.fn().mockReturnValue(30),
-                getCost: jest.fn().mockReturnValue(100)
+                id: '1',
+                code: '1',
+                description: 'Consultation',
+                durationMinutes: 30,
+                cost: 100
             };
         });
 
@@ -225,14 +252,21 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             const createdAppointment = {
-                getId: jest.fn().mockReturnValue(1),
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
-                getState: jest.fn().mockReturnValue('RESERVED')
+                id: '1',
+                patient: { ...mockPatient, id: '1' },
+                doctor: mockDoctor,
+                dateHour: '2099-05-15T10:00:00.000Z',
+                duration: 30,
+                headquarter: mockHeadquarter,
+                procedure: mockProcedure,
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 100
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -252,7 +286,9 @@ describe('AppointmentService test', () => {
                     expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith(1);
                     expect(mockProcedureService.getProcedure).toHaveBeenCalledWith(1);
                     expect(mockAppointmentRepository.save).toHaveBeenCalled();
-                    expect(result).toBe(createdAppointment);
+                    expect(result.state).toBe('RESERVED');
+                    expect(result.patient.id).toBe('1');
+                    expect(result.doctor.id).toBe('1');
                 });
         });
 
@@ -261,12 +297,12 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.doctorHasProcedure.mockReturnValue(false);
@@ -306,16 +342,24 @@ describe('AppointmentService test', () => {
 
         test('Should reject with BadRequestException when doctor has conflicting appointment', () => {
             const createRequest = {
-                doctorId: 1,
-                patientId: 1,
-                headquarterId: 1,
-                procedureId: 1,
+                doctorId: '1',
+                patientId: '1',
+                headquarterId: '1',
+                procedureCode: '1',
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             const conflictingAppointment = {
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:15:00.000Z'),
-                getProcedure: jest.fn().mockReturnValue(mockProcedure)
+                id: '99',
+                doctor: { id: '1', userId: '2', name: 'Dr Test', registration: 'MP-1' },
+                patient: { id: '2', userId: '3', name: 'Other Patient' },
+                dateHour: '2099-05-15T10:15:00.000Z',
+                duration: 30,
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 100
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -357,14 +401,21 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             const createdAppointment = {
-                getId: jest.fn().mockReturnValue(1),
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
-                getState: jest.fn().mockReturnValue('RESERVED')
+                id: '1',
+                patient: { ...mockPatient, id: '1' },
+                doctor: mockDoctor,
+                dateHour: '2099-05-15T10:00:00.000Z',
+                duration: 30,
+                headquarter: mockHeadquarter,
+                procedure: mockProcedure,
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 50
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -380,22 +431,232 @@ describe('AppointmentService test', () => {
             return appointmentService.createAppointment(createRequest)
                 .then(result => {
                     expect(mockPlanService.getCoverageLevel).toHaveBeenCalledWith(mockPlan, mockProcedure);
-                    expect(result).toBe(createdAppointment);
+                    expect(result.patient.id).toBe('1');
                 });
         });
     });
 
+    describe('getAvailableAppointments', () => {
+        let mockDoctorService;
+        let mockPatientService;
+        let mockHeadquarterService;
+        let mockProcedureService;
+        let mockAvailabilityService;
+        let mockPlanService;
+        let mockDoctor;
+        let mockPatient;
+        let mockHeadquarter;
+        let mockProcedure;
+        let mockPlan;
+
+        beforeEach(() => {
+            mockPlan = {
+                procedureCoverages: []
+            };
+
+            mockDoctorService = {
+                getDoctor: jest.fn(),
+                getDoctorsByProcedure: jest.fn(),
+                doctorHasProcedure: jest.fn(),
+                instance: jest.fn()
+            };
+            mockPatientService = {
+                getPatient: jest.fn(),
+                getPatientByUserId: jest.fn(),
+                instance: jest.fn()
+            };
+            mockHeadquarterService = {
+                getHeadquarter: jest.fn(),
+                instance: jest.fn()
+            };
+            mockProcedureService = {
+                getProcedure: jest.fn(),
+                instance: jest.fn()
+            };
+            mockAvailabilityService = {
+                isAvailable: jest.fn(),
+                instance: jest.fn()
+            };
+            mockPlanService = {
+                getCoverageLevel: jest.fn(),
+                instance: jest.fn()
+            };
+
+            appointmentService = new AppointmentService({
+                appointmentRepository: mockAppointmentRepository,
+                doctorService: mockDoctorService,
+                patientService: mockPatientService,
+                headquarterService: mockHeadquarterService,
+                procedureService: mockProcedureService,
+                availabilityService: mockAvailabilityService,
+                planService: mockPlanService
+            });
+
+            mockDoctor = {
+                id: '1',
+                userId: '2',
+                name: 'Dr. Test',
+                registration: 'MP-1',
+                proceduresIds: ['1'],
+                headquartersIds: ['1'],
+                availabilities: []
+            };
+
+            mockPatient = {
+                id: '1',
+                plan: mockPlan
+            };
+
+            mockHeadquarter = {
+                id: '1'
+            };
+
+            // Duración de 480 minutos (8h) => 2 slots por día UTC para tests predecibles
+            mockProcedure = {
+                id: '1',
+                code: '1',
+                description: 'Consultation',
+                durationMinutes: 480,
+                cost: 100
+            };
+        });
+
+        test('Should return empty list when no slots are available', () => {
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(false);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', '1', '1', '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    expect(mockPatientService.getPatientByUserId).toHaveBeenCalledWith('1');
+                    expect(mockProcedureService.getProcedure).toHaveBeenCalledWith('1');
+                    expect(mockDoctorService.getDoctor).toHaveBeenCalledWith('1');
+                    expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('1');
+                    expect(result).toEqual([]);
+                });
+        });
+
+        test('Should return available appointments when slots are available', () => {
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', '1', '1', '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    expect(result.length).toBeGreaterThan(0);
+                    result.forEach(slot => {
+                        expect(slot.doctor.id).toBe('1');
+                        expect(slot.headquarter.id).toBe('1');
+                        expect(slot.procedure.code).toBe('1');
+                        expect(slot.duration).toBe(480);
+                    });
+                });
+        });
+
+        test('Should return appointments sorted by dateHour ascending', () => {
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', '1', '1', '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    for (let i = 1; i < result.length; i++) {
+                        expect(new Date(result[i].dateHour).getTime())
+                            .toBeGreaterThanOrEqual(new Date(result[i - 1].dateHour).getTime());
+                    }
+                });
+        });
+
+        test('Should query doctors by procedure when doctorId is not provided', () => {
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctorsByProcedure.mockResolvedValue([mockDoctor]);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(false);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', undefined, '1', '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    expect(mockDoctorService.getDoctor).not.toHaveBeenCalled();
+                    expect(mockDoctorService.getDoctorsByProcedure).toHaveBeenCalledWith(mockProcedure.id);
+                    expect(result).toEqual([]);
+                });
+        });
+
+        test('Should skip headquarter lookup when headquarterId is not provided', () => {
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(false);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', '1', undefined, '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    expect(mockHeadquarterService.getHeadquarter).not.toHaveBeenCalled();
+                    expect(result).toEqual([]);
+                });
+        });
+
+        test('Should filter out doctors that do not work at the requested headquarter', () => {
+            const mockDoctorAtOther = {
+                id: '2',
+                userId: '2',
+                name: 'Dr. Other',
+                registration: 'MP-2',
+                proceduresCodes: ['1'],
+                headquartersIds: ['other-hq'],
+                availabilities: []
+            };
+
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.getDoctorsByProcedure.mockResolvedValue([mockDoctorAtOther]);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+
+            return appointmentService.getAvailableAppointments('1', '1', undefined, '1', '2099-05-15T00:00:00.000Z')
+                .then(result => {
+                    expect(result).toEqual([]);
+                    expect(mockAvailabilityService.isAvailable).not.toHaveBeenCalled();
+                });
+        });
+
+    });
+
     describe('deleteAppointment', () => {
         test('Should delete appointment successfully when appointment is RESERVED', () => {
-            // Cita en estado RESERVED
-            const existingAppointment = { id: 1, state: APPOINTMENT_STATE_RESERVED, patient: 'Martin' };
+            const existingAppointment = {
+                id: '1',
+                state: APPOINTMENT_STATE_RESERVED,
+                patient: { id: '1', userId: '1', name: 'Martin' },
+                doctor: { id: '1', userId: '1', name: 'Dr Test', registration: 'MP-1' },
+                headquarter: { id: '1', name: 'HQ', address: 'Address' },
+                procedure: { code: '1', name: 'Proc' },
+                duration: 30,
+                dateHour: '2099-01-01T10:00:00.000Z',
+                historicalState: []
+            };
 
-            // Mock que devuelve la cita
             mockAppointmentRepository.getById.mockResolvedValue(existingAppointment);
             mockAppointmentRepository.updateAppointment.mockResolvedValue({ ...existingAppointment, state: APPOINTMENT_STATE_CANCELED });
 
-            // Verifica que se cambió a CANCELED
-            return appointmentService.deleteAppointment('1')
+            return appointmentService.deleteAppointment('1', 'Test reason')
                 .then(result => {
                     expect(result.state).toBe(APPOINTMENT_STATE_CANCELED);
                 });

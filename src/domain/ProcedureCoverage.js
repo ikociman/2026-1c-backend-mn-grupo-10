@@ -1,11 +1,11 @@
 class ProcedureCoverage {
-    constructor(procedure, level) {
-        this.procedure = procedure
+    constructor(procedureCode, level) {
+        this.procedureCode = procedureCode
         this.level = level
     }
 
-    getProcedure(){
-        return this.procedure
+    getProcedureCode(){
+        return this.procedureCode
     }
 
     getLevel(){
