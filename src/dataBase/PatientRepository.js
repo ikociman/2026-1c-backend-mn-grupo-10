@@ -3,7 +3,6 @@ const PatientModel = require("./model/PatientDao");
 const Patient = require("../domain/Patient");
 const HealthInsurance = require("../domain/HealthInsurance");
 const Plan = require("../domain/Plan");
-const Procedure = require("../domain/Procedure");
 const ProcedureCoverage = require("../domain/ProcedureCoverage");
 
 class PatientRepository {
@@ -18,8 +17,7 @@ class PatientRepository {
     }
 
     mapProcedureCoverage(cov) {
-        const procedure = new Procedure(cov.procedureId, "", "", 0, 0);
-        return new ProcedureCoverage(procedure, cov.level);
+        return new ProcedureCoverage(cov.procedureCode, cov.level);
     }
 
     mapPlan(planDoc) {

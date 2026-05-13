@@ -11,11 +11,19 @@ class PlanService {
     }
 
     getCoverageLevel(plan, procedure){
-        const procedureCoverages = plan.getProcedureCoverages().find(p => p.getProcedure().getId() === procedure.getId());
-        if(!procedureCoverages){
+        if (!plan) {
+            return NOT_COVERAGE;
+        }
+
+        const procedureCode = procedure.code;
+        const procedureCoverages = plan.procedureCoverages ?? [];
+        const coverage = procedureCoverages.find((p) => p.procedureCode === procedureCode);
+
+        if(!coverage){
             return NOT_COVERAGE
         }
-        return procedureCoverages.getLevel()
+
+        return coverage.level;
     }
 
 }

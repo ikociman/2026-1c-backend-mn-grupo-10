@@ -169,7 +169,7 @@ describe('AppointmentService test', () => {
 
         beforeEach(() => {
             mockPlan = {
-                getProcedureCoverages: jest.fn().mockReturnValue([])
+                procedureCoverages: []
             };
 
             mockDoctorService = {
@@ -215,8 +215,8 @@ describe('AppointmentService test', () => {
             };
 
             mockPatient = {
-                getId: jest.fn().mockReturnValue(1),
-                getPlan: jest.fn().mockReturnValue(mockPlan)
+                id: 1,
+                plan: mockPlan
             };
 
             mockHeadquarter = {
@@ -235,7 +235,7 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
@@ -271,7 +271,7 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
@@ -411,7 +411,7 @@ describe('AppointmentService test', () => {
 
         beforeEach(() => {
             mockPlan = {
-                getProcedureCoverages: jest.fn().mockReturnValue([])
+                procedureCoverages: []
             };
 
             mockDoctorService = {
@@ -458,8 +458,8 @@ describe('AppointmentService test', () => {
             };
 
             mockPatient = {
-                getId: jest.fn().mockReturnValue('1'),
-                getPlan: jest.fn().mockReturnValue(mockPlan)
+                id: '1',
+                plan: mockPlan
             };
 
             mockHeadquarter = {

@@ -156,7 +156,7 @@ class AppointmentService {
         const doctor = await this.doctorService.getDoctor(request.doctorId)
         const patient = await this.patientService.getPatient(request.patientId)
         const headquarter = await this.headquarterService.getHeadquarter(request.headquarterId)
-        const procedure = await this.procedureService.getProcedure(request.proceduresCode)
+        const procedure = await this.procedureService.getProcedure(request.procedureCode)
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
@@ -204,7 +204,7 @@ class AppointmentService {
     }
 
     getAppointmentCost(patient, procedure){
-        const coverageLevel = this.planService.getCoverageLevel(patient.getPlan(), procedure)
+        const coverageLevel = this.planService.getCoverageLevel(patient.plan, procedure)
         return procedure.getCost() * coverageMultiplicator(coverageLevel)
     }
 

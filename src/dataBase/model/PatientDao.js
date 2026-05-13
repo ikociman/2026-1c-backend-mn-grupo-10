@@ -7,7 +7,7 @@ const {
 
 
 const patientProcedureCoverageSchema = new mongoose.Schema({
-    procedureId:{
+        procedureCode:{
       type: String,
       required: true
     },
