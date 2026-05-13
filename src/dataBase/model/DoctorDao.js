@@ -34,7 +34,7 @@ const doctorSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    proceduresIds: {
+    proceduresCodes: {
         type: [String],
         required: true,
         default: []

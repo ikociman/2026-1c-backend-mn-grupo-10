@@ -1,12 +1,14 @@
 /**
  * @typedef {Object} Patient
  * @property {string} id
+ * @property {string} userId
  * @property {string} name
  */
 
 /**
  * @typedef {Object} Doctor
  * @property {string} id
+ * @property {string} userId
  * @property {string} name
  * @property {string} registration
  */
@@ -19,7 +21,7 @@
 
 /**
  * @typedef {Object} Procedure
- * @property {string} [code]
+ * @property {string} code
  * @property {string} name
  */
 

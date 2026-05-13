@@ -3,11 +3,13 @@ const { APPOINTMENT_STATES, APPOINTMENT_STATE_RESERVED } = require('../../domain
 
 const appointmentPatientSchema = new mongoose.Schema({
     id: {type: String, required: true},
+    userId: {type: String, required: true},
     name: { type: String, required: true },
 })
 
 const appointmentDoctorSchema = new mongoose.Schema({
     id: {type: String, required: true},
+    userId: {type: String, required: true},
     name: { type: String, required: true },
     registration: { type: String, required: true },
 })
@@ -18,7 +20,7 @@ const appointmentHeadquarterSchema = new mongoose.Schema({
 })
 
 const appointmentProcedureSchema = new mongoose.Schema({
-    code: { type: String, required: false, default: "" },
+    code: { type: String, required: true },
     name: { type: String, required: true }
 })
 

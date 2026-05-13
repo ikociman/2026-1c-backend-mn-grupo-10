@@ -1,6 +1,7 @@
 const DoctorService = require('../service/DoctorService');
 const HeadquarterService = require('./HeadquarterService');
-const Availability = require("../domain/Availability");
+const Availability = require('../domain/Availability');
+const { AvailabilityResponse } = require("../dto/AvailabilityDto");
 const { ConflictException, BadRequestException, NotFoundException } = require("../exception/HttpException");
 
 class AvailabilityService {
@@ -24,17 +25,14 @@ class AvailabilityService {
                         if (!this.doctorService.doctorHasHeadquarter(doctor, headquarter)) {
                             throw new BadRequestException("Doctor does not work at this headquarter")
                         }
-                        const availability = new Availability(
-                            request.weekDay,
-                            request.startTime,
-                            request.endTime,
-                            headquarter.getId()
-                        )
+                        const availability = new Availability(request.weekDay, request.startTime, request.endTime, headquarter.id);
+
                         if (this.invalidAvailability(doctor, availability)) {
                             throw new ConflictException("Availability overlaps with existing doctor availability")
                         }
-                        doctor.addAvailability(availability)
+                        doctor.availabilities.push(availability)
                         return this.doctorService.updateDoctor(doctor)
+                            .then(() => AvailabilityResponse.fromAvailability(availability))
                     })
             })
     }
@@ -46,13 +44,9 @@ class AvailabilityService {
         request,
     ) {
         return this.doctorService.getDoctor(doctorId).then((d) => {
-            const availability = d
-                .getAvailabilities()
-                .find(
-                    (a) =>
-                        a.weekDay === availabilityWeekDay &&
-                        a.startTime === availabilityStartTime
-                );
+            const availability = d.availabilities.find(
+                (a) => a.weekDay === availabilityWeekDay && a.startTime === availabilityStartTime
+            );
 
 
             if (!availability) {
@@ -61,11 +55,11 @@ class AvailabilityService {
             // Actualizo y luego reviso si el doctor presenta conflictos con otras availabilities que ya tenga
             // Asi me ahorro el tener que crear una lista sin el availaibity que quiero modificar y luego llamar invalidAvailability
             if (request.startTime) {
-                availability.setStartTime(request.startTime);
+                availability.startTime = request.startTime;
             }
 
             if (request.endTime) {
-                availability.setEndTime(request.endTime);
+                availability.endTime = request.endTime;
             }
 
             // aca preferiria usar async para no hacer esta cosa horrible la verdad
@@ -80,7 +74,8 @@ class AvailabilityService {
                     );
                 }
 
-                return this.doctorService.updateDoctor(d);
+                return this.doctorService.updateDoctor(d)
+                    .then(() => AvailabilityResponse.fromAvailability(availability));
             };
 
             if (request.headquarterId) {
@@ -89,7 +84,7 @@ class AvailabilityService {
                         throw new BadRequestException("Doctor does not work at this headquarter")
                     }
 
-                    availability.setHeadquarterId(h.getId());
+                    availability.headquarterId = h.id;
                     return validateDoctorAndSave(d);
                 });
             }
@@ -102,23 +97,19 @@ class AvailabilityService {
         availabilityWeekDay,
         availabilityStartTime) {
         return this.doctorService.getDoctor(doctorId).then((d) => {
-            const availability = d
-                .getAvailabilities()
-                .find(
-                    (a) =>
-                        a.weekDay == availabilityWeekDay &&
-                        a.startTime == availabilityStartTime
-                );
+            const availability = d.availabilities.find(
+                (a) => a.weekDay === availabilityWeekDay && a.startTime === availabilityStartTime
+            );
 
             if (!availability) {
                 throw new NotFoundException("Requested availability was not found");
             }
 
-            d.availabilities = d.availabilities.filter(a => {
-                return !(a.weekDay === availability.weekDay &&
+            d.availabilities = d.availabilities.filter(a =>
+                !(a.weekDay === availability.weekDay &&
                     a.startTime === availability.startTime &&
-                    a.headquarterId === availability.headquarterId);
-            });
+                    a.headquarterId === availability.headquarterId)
+            );
 
             //No verifico sede porque ya se realizan validaciones en el post y patch para que no se creen disponibilidades simultaneas en sedes distintas
 
@@ -129,34 +120,35 @@ class AvailabilityService {
 
 
     invalidAvailability(doctor, availability) {
-        return doctor.getAvailabilities().some(ava => ava.getWeekDay() === availability.getWeekDay() &&
-            this.overlap(ava, availability))
+        return doctor.availabilities.some(ava => ava.weekDay === availability.weekDay &&
+            this.overlap(ava, availability));
     }
 
     doctorHasOverlappingAvailabilities(doctor) {
-        return doctor.getAvailabilities().some((a1) => {
-            return doctor
-                .getAvailabilities()
-                .filter((a2) => a1.getWeekDay() === a2.getWeekDay() && a1 !== a2)
+        return doctor.availabilities.some((a1) => {
+            return doctor.availabilities
+                .filter((a2) => a1.weekDay === a2.weekDay && a1 !== a2)
                 .some((a2) => this.overlap(a1, a2));
         });
     }
 
 
     overlap(a1, a2) {
-        return a1.getStartTime() < a2.getEndTime() && a1.getEndTime() > a2.getStartTime();
+        return a1.startTime < a2.endTime && a1.endTime >= a2.startTime;
     }
 
     isAvailable(doctor, headquarter ,timeSlot){
-        return doctor.getAvailabilities().some(availability =>
-            (!headquarter || availability.getHeadquarterId() === headquarter.getId())
-            && this.containsTimeSlot(availability, timeSlot))
+        return  doctor.availabilities.some(availability => {
+            const availabilityHqId = availability.getHeadquarterId();
+            const matchesHeadquarter = !headquarter || availabilityHqId === headquarter.id;
+            return matchesHeadquarter && this.containsTimeSlot(availability, timeSlot);
+        });
     }
 
     containsTimeSlot(availability, timeSlot) {
-        return availability.getWeekDay() === timeSlot.weekDay &&
-            availability.getStartTime() <= timeSlot.startTime &&
-            availability.getEndTime() >= timeSlot.endTime;
+        return availability.weekDay === timeSlot.weekDay &&
+            availability.startTime <= timeSlot.startTime &&
+            availability.endTime >= timeSlot.endTime;
     }
 }
 module.exports = AvailabilityService

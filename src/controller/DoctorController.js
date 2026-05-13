@@ -12,6 +12,33 @@ class DoctorController {
         this.doctorService = doctorService;
     }
 
+    /**
+     * @swagger
+     * /doctors/{id}:
+     *   get:
+     *     summary: Get a doctor by ID
+     *     tags: [Doctors]
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: Doctor unique identifier
+*     responses:
+ *       200:
+ *         description: Doctor found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DoctorResponse'
+ *       404:
+ *         description: Doctor not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     getDoctor(req, res, next) {
         const id = req.params.id;
         this.doctorService.getDoctor(id)
@@ -19,6 +46,54 @@ class DoctorController {
             .catch(next);
     }
 
+    /**
+     * @swagger
+     * /doctors/{doctorId}/availabilities:
+     *   post:
+     *     summary: Create a new availability for a doctor
+     *     tags: [Doctors]
+     *     parameters:
+     *       - in: path
+     *         name: doctorId
+     *         required: true
+     *         schema:
+     *           type: string
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/CreateAvailabilityRequest'
+*     responses:
+ *       201:
+ *         description: Availability created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: availability successfully created
+ *       400:
+ *         description: Validation error or doctor does not work at this headquarter
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Doctor not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Availability overlap
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     postAvailability(req, res, next) {
         try {
             const body = req.body
@@ -36,6 +111,61 @@ class DoctorController {
         }
     }
 
+    /**
+     * @swagger
+     * /doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
+     *   patch:
+     *     summary: Update an existing availability for a doctor
+     *     tags: [Doctors]
+     *     parameters:
+     *       - in: path
+     *         name: doctorId
+     *         required: true
+     *         schema:
+     *           type: string
+     *       - in: path
+     *         name: availabilityWeekDay
+     *         required: true
+     *         schema:
+     *           type: string
+     *           enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+     *       - in: path
+     *         name: availabilityStartTime
+     *         required: true
+     *         schema:
+     *           type: string
+     *           format: time
+     *     requestBody:
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/UpdateAvailabilityRequest'
+*     responses:
+ *       200:
+ *         description: Availability updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AvailabilityResponse'
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Availability not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Availability overlap
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     patchAvailability(req, res, next) {
         try {
             const body = req.body;
@@ -66,6 +196,46 @@ class DoctorController {
         }
     }
 
+    /**
+     * @swagger
+     * /doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
+     *   delete:
+     *     summary: Delete an availability for a doctor
+     *     tags: [Doctors]
+     *     parameters:
+     *       - in: path
+     *         name: doctorId
+     *         required: true
+     *         schema:
+     *           type: string
+     *       - in: path
+     *         name: availabilityWeekDay
+     *         required: true
+     *         schema:
+     *           type: string
+     *           enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+     *       - in: path
+     *         name: availabilityStartTime
+     *         required: true
+     *         schema:
+     *           type: string
+     *           format: time
+*     responses:
+ *       204:
+ *         description: Availability deleted
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
+ *       404:
+ *         description: Availability not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
     deleteAvailability(req, res, next) {
         try {
 

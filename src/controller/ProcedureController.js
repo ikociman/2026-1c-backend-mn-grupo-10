@@ -1,5 +1,4 @@
 const ProcedureService = require("../service/ProcedureService");
-const { z } = require("zod");
 const formatZodErrors = require("../utils/zodFormatError.js");
 const { BadRequestException } = require("../exception/HttpException.js")
 const { createProcedureSchema, patchProcedureSchema } = require('../utils/ProcedureSchema.js');
@@ -9,6 +8,33 @@ class ProcedureController {
         this.procedureService = procedureService;
     }
 
+    /**
+     * @swagger
+     * /procedures/{code}:
+     *   get:
+     *     summary: Get a procedure by code
+     *     tags: [Procedures]
+     *     parameters:
+     *       - in: path
+     *         name: code
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: Procedure code
+     *     responses:
+     *       200:
+     *         description: Procedure found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ProcedureResponse'
+     *       404:
+     *         description: Procedure not found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     */
     getProcedure(req, res, next) {
         const code = req.params.code;
         this.procedureService.getProcedure(code)
@@ -16,6 +42,43 @@ class ProcedureController {
             .catch(next);
     }
 
+    /**
+     * @swagger
+     * /procedures:
+     *   get:
+     *     summary: Get procedures by filters
+     *     tags: [Procedures]
+     *     parameters:
+     *       - in: query
+     *         name: code
+     *         required: false
+     *         schema:
+     *           type: string
+     *       - in: query
+     *         name: name
+     *         required: false
+     *         schema:
+     *           type: string
+     *       - in: query
+     *         name: minutesDuration
+     *         required: false
+     *         schema:
+     *           type: integer
+     *       - in: query
+     *         name: cost
+     *         required: false
+     *         schema:
+     *           type: number
+     *     responses:
+     *       200:
+     *         description: Procedures found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: array
+     *               items:
+     *                 $ref: '#/components/schemas/ProcedureResponse'
+     */
     getProcedures(req, res, next) {
         const filters = req.query;
         this.procedureService.getProcedures(filters)
@@ -23,6 +86,38 @@ class ProcedureController {
             .catch(next)
     }
 
+    /**
+     * @swagger
+     * /procedures:
+     *   post:
+     *     summary: Create a new procedure
+     *     tags: [Procedures]
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/CreateProcedureRequest'
+     *     responses:
+     *       201:
+     *         description: Procedure created
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ProcedureResponse'
+     *       400:
+     *         description: Validation error
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ValidationErrorResponse'
+     *       409:
+     *         description: Procedure code already in use
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     */
     postProcedure(req, res, next) {
         try {
             const body = req.body
@@ -40,6 +135,45 @@ class ProcedureController {
         }
     }
 
+    /**
+     * @swagger
+     * /procedures/{code}:
+     *   patch:
+     *     summary: Update a procedure
+     *     tags: [Procedures]
+     *     parameters:
+     *       - in: path
+     *         name: code
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: Procedure code
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/UpdateProcedureRequest'
+     *     responses:
+     *       200:
+     *         description: Procedure updated
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ProcedureResponse'
+     *       400:
+     *         description: Validation error
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ValidationErrorResponse'
+     *       404:
+     *         description: Procedure not found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     */
     patchProcedure(req, res, next) {
         try {
             const code = req.params.code
@@ -61,6 +195,29 @@ class ProcedureController {
         }
     }
 
+    /**
+     * @swagger
+     * /procedures/{code}:
+     *   delete:
+     *     summary: Delete a procedure
+     *     tags: [Procedures]
+     *     parameters:
+     *       - in: path
+     *         name: code
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: Procedure code
+     *     responses:
+     *       204:
+     *         description: Procedure deleted
+     *       404:
+     *         description: Procedure not found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     */
     deleteProcedure(req, res, next) {
         try {
             const code = req.params.code

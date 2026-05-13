@@ -20,14 +20,30 @@ class AppointmentRepository {
         if (!dao) return null;
         return new Appointment(
             dao._id.toString(),
-            dao.doctor,
-            dao.patient,
+            {
+                id: dao.doctor.id,
+                userId: dao.doctor.userId,
+                name: dao.doctor.name,
+                registration: dao.doctor.registration
+            },
+            {
+                id: dao.patient.id,
+                userId: dao.patient.userId,
+                name: dao.patient.name
+            },
             dao.dateHour,
             dao.duration,
-            dao.headquarter,
-            dao.procedure,
+            {
+                id:dao.headquarter.id,
+                name: dao.headquarter.name,
+                address: dao.headquarter.address
+            },
+            {
+                code: dao.procedure.code,
+                name: dao.procedure.name
+            },
             dao.state,
-            dao.historicalState,
+            dao.historicalState || [],
             dao.cost
         );
     }
@@ -129,10 +145,12 @@ class AppointmentRepository {
         const dao = new AppointmentDao({
             patient: {
                 id: appointment.patient.id,
+                userId: appointment.patient.userId,
                 name: appointment.patient.name
             },
             doctor: {
                 id: appointment.doctor.id,
+                userId: appointment.doctor.userId,
                 name: appointment.doctor.name,
                 registration: appointment.doctor.registration
             },

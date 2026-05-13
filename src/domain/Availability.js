@@ -1,11 +1,11 @@
 
 class Availability {
-  constructor(weekDay, startTime, endTime, headquarterId) {
-    this.weekDay = weekDay;
-    this.startTime = startTime;
-    this.endTime = endTime;
-    this.headquarterId = headquarterId;
-  }
+    constructor(weekDay, startTime, endTime, headquarterId) {
+        this.weekDay = weekDay;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.headquarterId = headquarterId;
+    }
 
     getWeekDay() {
         return this.weekDay;

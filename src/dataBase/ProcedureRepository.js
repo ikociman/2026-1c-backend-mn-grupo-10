@@ -121,10 +121,10 @@ class ProcedureRepository {
             if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
 
             return new Procedure(
-                updatedDoc.id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                updatedDoc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
                 updatedDoc.code,
                 updatedDoc.name,
-                updatedDoc.minuteDuration,
+                updatedDoc.minutesDuration,
                 updatedDoc.cost
             );
         } catch (error) {

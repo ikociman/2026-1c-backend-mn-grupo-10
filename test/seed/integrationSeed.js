@@ -71,7 +71,7 @@ async function seedIntegrationData() {
             id: '1',
             name: 'Plan 200',
             procedureCoverages: [
-                { procedureId: cardiologyProcedureCode, level: 'TOTAL' }
+                { procedureCode: cardiologyProcedureCode, level: 'TOTAL' }
             ]
         }
     };
@@ -85,7 +85,7 @@ async function seedIntegrationData() {
             id: '2',
             name: 'Plan 300',
             procedureCoverages: [
-                { procedureId: dermatologyProcedureCode, level: 'PARTIAL' }
+                { procedureCode: dermatologyProcedureCode, level: 'PARTIAL' }
             ]
         }
     };
