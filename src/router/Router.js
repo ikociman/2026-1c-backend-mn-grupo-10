@@ -16,11 +16,13 @@ router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(
 router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { doctorController.postAvailability(req, res, next) });
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => doctorController.patchAvailability(req, res, next));
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
-router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
-router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
+
 router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
-router.route("/appointments").post((req, res, next) => appointmentController.postAppointment(req, res, next))
-router.route("/appointments/:appointmentId").delete((req, res, next) => appointmentController.deleteAppointment(req, res, next))
+router.route("/appointments/available/:patientId").get((req, res, next) => appointmentController.getAvailableAppointments(req, res, next));
+router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
+router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
+router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
+router.route("/appointments/:appointmentId").delete((req,res,next) => appointmentController.deleteAppointment(req, res, next))
 
 router.route("/procedures").get((req, res, next) => procedureController.getProcedures(req, res, next));
 router.route("/procedures/:code").get((req, res, next) => procedureController.getProcedure(req, res, next));

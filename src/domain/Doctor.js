@@ -1,21 +1,20 @@
 class Doctor {
-    constructor(id, user, registration, name, procedures = []
-                , headquarters = [], availabilities = []) {
-        this.id = id
-        this.user = user
-        this.registration = registration
-        this.name = name
-        this.procedures = procedures
-        this.headquarters = headquarters
-        this.availabilities = availabilities
+    constructor(id, userId, registration, name, proceduresIds = [], headquartersIds = [], availabilities = []) {
+        this.id = id;
+        this.userId = userId;
+        this.registration = registration;
+        this.name = name;
+        this.proceduresIds = proceduresIds;
+        this.headquartersIds = headquartersIds;
+        this.availabilities = availabilities;
     }
 
     getId() {
         return this.id;
     }
 
-    getUser() {
-        return this.user;
+    getUserId() {
+        return this.userId;
     }
 
     getRegistration() {
@@ -26,12 +25,12 @@ class Doctor {
         return this.name;
     }
 
-    getProcedures() {
-        return this.procedures;
+    getProceduresIds() {
+        return this.proceduresIds;
     }
 
-    getHeadquarters() {
-        return this.headquarters;
+    getHeadquartersIds() {
+        return this.headquartersIds;
     }
 
     getAvailabilities() {
