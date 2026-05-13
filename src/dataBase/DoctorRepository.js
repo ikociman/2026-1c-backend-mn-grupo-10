@@ -29,7 +29,7 @@ class DoctorRepository {
             doctorDoc.userId,
             doctorDoc.registration,
             doctorDoc.name,
-            doctorDoc.proceduresIds ?? [],
+            doctorDoc.proceduresCodes ?? [],
             doctorDoc.headquartersIds ?? [],
             (doctorDoc.availabilities ?? []).map((availability) => this.mapAvailability(availability))
         );
@@ -58,7 +58,7 @@ class DoctorRepository {
             userId: doctor.getUserId(),
             registration: doctor.getRegistration(),
             name: doctor.getName(),
-            proceduresIds: doctor.getProceduresIds(),
+            ProceduresCodes: doctor.getProceduresIds(),
             headquartersIds: doctor.getHeadquartersIds(),
             availabilities: doctor.getAvailabilities().map((availability) => this.serializeAvailability(availability))
         };
@@ -74,7 +74,7 @@ class DoctorRepository {
     }
 
     async getDoctorsByProcedure(procedureId) {
-        const doctors = await this.model.find({ proceduresIds: { $in: [procedureId] } }).lean();
+        const doctors = await this.model.find({ proceduresCodes: { $in: [procedureId] } }).lean();
         return doctors.map((doctor) => this.mapDoctor(doctor));
     }
 

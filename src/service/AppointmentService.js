@@ -117,8 +117,8 @@ class AppointmentService {
         return this.defaultUpdate(appointment, changes);
     }
 
-    getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
-        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, procedureId);
+    getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode) {
+        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode);
     }
 
     validateModificationsInUpdate(appointment, changes) {
@@ -156,7 +156,7 @@ class AppointmentService {
         const doctor = await this.doctorService.getDoctor(request.doctorId)
         const patient = await this.patientService.getPatient(request.patientId)
         const headquarter = await this.headquarterService.getHeadquarter(request.headquarterId)
-        const procedure = await this.procedureService.getProcedure(request.procedureId)
+        const procedure = await this.procedureService.getProcedure(request.proceduresCode)
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.getMinutesDuration(),
@@ -245,9 +245,9 @@ class AppointmentService {
     }
 
 
-    async getAvailableAppointments(patientId, procedureId, doctorId, headquarterId, date) {
+    async getAvailableAppointments(patientId, proceduresCode, doctorId, headquarterId, date) {
         const patient = await this.patientService.getPatient(patientId);
-        const procedure = await this.procedureService.getProcedure(procedureId);
+        const procedure = await this.procedureService.getProcedure(proceduresCode);
         let doctor = null
         if(doctorId){
             doctor = await this.doctorService.getDoctor(doctorId);

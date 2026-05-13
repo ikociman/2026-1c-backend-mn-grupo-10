@@ -1,10 +1,10 @@
 class Doctor {
-    constructor(id, userId, registration, name, proceduresIds = [], headquartersIds = [], availabilities = []) {
+    constructor(id, userId, registration, name, proceduresCodes = [], headquartersIds = [], availabilities = []) {
         this.id = id;
         this.userId = userId;
         this.registration = registration;
         this.name = name;
-        this.proceduresIds = proceduresIds;
+        this.proceduresCodes = proceduresCodes;
         this.headquartersIds = headquartersIds;
         this.availabilities = availabilities;
     }
@@ -25,8 +25,8 @@ class Doctor {
         return this.name;
     }
 
-    getProceduresIds() {
-        return this.proceduresIds;
+    getproceduresCodes() {
+        return this.proceduresCodes;
     }
 
     getHeadquartersIds() {
