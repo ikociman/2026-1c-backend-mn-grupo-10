@@ -13,6 +13,42 @@ class NotificationsController{
         this.notificationsService = notificationsService;
     }
 
+    /**
+     * @swagger
+     * /notifications:
+     *   get:
+     *     summary: Get notifications for the current user
+     *     tags: [Notifications]
+     *     parameters:
+     *       - in: header
+     *         name: x-user-id
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: User ID for authorization
+     *       - in: query
+     *         name: state
+     *         required: false
+     *         schema:
+     *           type: string
+     *           enum: [UNREAD, READ]
+     *         description: Filter notifications by state
+     *     responses:
+     *       200:
+     *         description: Notifications found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: array
+     *               items:
+     *                 $ref: '#/components/schemas/NotificationResponse'
+     *       400:
+     *         description: Validation error or missing user id
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ValidationErrorResponse'
+     */
     async getNotifications(req, res, next) {
         try {
             const userId = req.headers['x-user-id'];
@@ -40,6 +76,45 @@ class NotificationsController{
         return this._instance;
     }
 
+    /**
+     * @swagger
+     * /notifications/{notificationId}:
+     *   patch:
+     *     summary: Update a notification
+     *     tags: [Notifications]
+     *     parameters:
+     *       - in: path
+     *         name: notificationId
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: Notification unique identifier
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/UpdateNotificationRequest'
+     *     responses:
+     *       200:
+     *         description: Notification updated
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/NotificationResponse'
+     *       400:
+     *         description: Validation error
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ValidationErrorResponse'
+     *       404:
+     *         description: Notification not found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     */
     async patchNotification(req, res, next) {
         try {
             const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.params);
