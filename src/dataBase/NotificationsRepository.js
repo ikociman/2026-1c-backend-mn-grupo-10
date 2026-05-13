@@ -15,7 +15,8 @@ class NotificationsRepository {
                 if (state) query.state = state;
 
                 return NotificationsDAO.find(query).lean()
-                    .then(docs => docs.map(doc => new Notification(
+                    .then(docs => docs.map(doc =>
+                        new Notification(
                         doc._id.toString(),
                         doc.receiverId,
                         doc.state,
