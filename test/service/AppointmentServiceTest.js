@@ -11,6 +11,7 @@ const {
 describe('AppointmentService test', () => {
     let appointmentService;
     let mockAppointmentRepository;
+    let mockNotificationsService;
 
     beforeEach(() => {
         mockAppointmentRepository = {
@@ -21,8 +22,14 @@ describe('AppointmentService test', () => {
             instance: jest.fn()
         };
 
+        mockNotificationsService = {
+            createNotification: jest.fn(),
+            instance: jest.fn()
+        };
+
         appointmentService = new AppointmentService({
-            appointmentRepository: mockAppointmentRepository
+            appointmentRepository: mockAppointmentRepository,
+            notificationsService: mockNotificationsService
         });
     });
 
@@ -212,7 +219,8 @@ describe('AppointmentService test', () => {
                 headquarterService: mockHeadquarterService,
                 procedureService: mockProcedureService,
                 availabilityService: mockAvailabilityService,
-                planService: mockPlanService
+                planService: mockPlanService,
+                notificationsService: mockNotificationsService
             });
 
             mockDoctor = {
@@ -489,7 +497,8 @@ describe('AppointmentService test', () => {
                 headquarterService: mockHeadquarterService,
                 procedureService: mockProcedureService,
                 availabilityService: mockAvailabilityService,
-                planService: mockPlanService
+                planService: mockPlanService,
+                notificationsService: mockNotificationsService
             });
 
             mockDoctor = {

@@ -190,7 +190,7 @@ class AppointmentController {
             }
 
             const appointmentId = req.params.appointmentId;
-            const userId = req.headers['user-id'];
+            const userId = req.headers['x-user-id'];
 
             if(!userId){
                 return next(new BadRequestException("Missing user id."))
@@ -199,10 +199,8 @@ class AppointmentController {
             const { reason } = validatedData.data;
 
             return this.appointmentService
-                .deleteAppointment(appointmentId, reason)
-                .then(data => res.status(204).json({
-                    message: 'Appointment canceled'
-                }))
+                .deleteAppointment(appointmentId, reason, userId)
+                .then(() => res.status(204).json({}))
                 .catch(next);
         } catch(error) {
             next(error);

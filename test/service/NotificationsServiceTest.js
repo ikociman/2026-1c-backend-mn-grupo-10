@@ -13,7 +13,8 @@ describe('NotificationsService', () => {
         mockNotificationsRepository = {
             save: jest.fn(),
             hasNotificationWithMessage: jest.fn(),
-            getNotifications: jest.fn()
+                getNotifications: jest.fn(),
+                updateNotification: jest.fn()
         };
         mockPatientService = { getPatient: jest.fn() };
         mockDoctorService = { getDoctor: jest.fn() };
