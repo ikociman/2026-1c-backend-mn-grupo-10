@@ -220,6 +220,17 @@ class AppointmentService {
         return Promise.resolve(appointment);
     }
 
+    validateAtLeastOneHourBefore(appointment) {
+        const now = new Date();
+        const appointmentDate = new Date(appointment.dateHour);
+        const diffMs = appointmentDate - now;
+        const oneHourMs = 60 * 60 * 1000;
+        if (diffMs < oneHourMs) {
+            throw new ConflictException('Appointments can only be modified up to 1 hour before');
+        }
+        return Promise.resolve(appointment);
+    }
+
     isCancelable(appointment){
         const validStatesForDelete = [APPOINTMENT_STATE_RESERVED, APPOINTMENT_STATE_CONFIRMED];
         if (!validStatesForDelete.includes(appointment.state)) {
