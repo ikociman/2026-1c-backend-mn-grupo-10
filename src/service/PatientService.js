@@ -17,5 +17,10 @@ class PatientService {
             .then((patient) => PatientResponse.fromPatient(patient));
     }
 
+    async getPatientByUserId(userId){
+        return this.userRepository.getPatientByUserId(userId)
+            .then((patient) => PatientResponse.fromPatient(patient));
+    }
+
 }
 module.exports = PatientService

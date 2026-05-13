@@ -252,8 +252,8 @@ class AppointmentService {
     }
 
 
-    async getAvailableAppointments(patientId, proceduresCode, doctorId, headquarterId, date) {
-        const patient = await this.patientService.getPatient(patientId);
+    async getAvailableAppointments(userId, proceduresCode, doctorId, headquarterId, date) {
+        const patient = await this.patientService.getPatientByUserId(userId);
         const procedure = await this.procedureService.getProcedure(proceduresCode);
         let doctor = null
         if(doctorId){

@@ -324,17 +324,17 @@ class AppointmentController {
 
     /**
      * @swagger
-     * /patients/{patientId}/appointments/available:
+     * /appointments/available:
      *   get:
      *     summary: Get available appointment slots
      *     tags: [Appointments]
      *     parameters:
-     *       - in: path
-     *         name: patientId
+     *       - in: header
+     *         name: x-user-id
      *         required: true
      *         schema:
      *           type: string
-     *         description: Patient unique identifier
+     *         description: User ID for authorization
      *       - in: query
      *         name: procedureId
      *         required: true
@@ -379,7 +379,11 @@ class AppointmentController {
 
     getAvailableAppointments(req, res, next) {
         try{
-            const patientId = req.params.patientId;
+            const userId = req.headers['x-user-id'];
+            if (!userId) {
+                return next(new BadRequestException("x-user-id header is required / Session Simulator"));
+            }
+
             const validatedQuery = getAvailableAppointmentsSchema.safeParse(req.query);
 
             if (validatedQuery.error) {
@@ -389,7 +393,7 @@ class AppointmentController {
 
             const {procedureId, doctorId, headquarterId, date} = validatedQuery.data;
 
-            this.appointmentService.getAvailableAppointments(patientId, procedureId, doctorId,
+            this.appointmentService.getAvailableAppointments(userId, procedureId, doctorId,
                 headquarterId, date)
                 .then(appointments =>
                     res.status(200)

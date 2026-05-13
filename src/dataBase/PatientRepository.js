@@ -53,6 +53,14 @@ class PatientRepository {
         }
         return this.mapPatient(patient);
     }
+
+    async getPatientByUserId(userId) {
+        const patient = await this.model.findOne({ userId: userId }).lean();
+        if (!patient) {
+            throw new NotFoundException(`Patient with userId ${userId} not found`);
+        }
+        return this.mapPatient(patient);
+    }
 }
 
 module.exports = PatientRepository;

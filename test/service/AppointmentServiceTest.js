@@ -182,6 +182,7 @@ describe('AppointmentService test', () => {
             };
             mockPatientService = {
                 getPatient: jest.fn(),
+                getPatientByUserId: jest.fn(),
                 instance: jest.fn()
             };
             mockHeadquarterService = {
@@ -296,7 +297,7 @@ describe('AppointmentService test', () => {
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.doctorHasProcedure.mockReturnValue(false);
@@ -449,6 +450,7 @@ describe('AppointmentService test', () => {
             };
             mockPatientService = {
                 getPatient: jest.fn(),
+                getPatientByUserId: jest.fn(),
                 instance: jest.fn()
             };
             mockHeadquarterService = {
@@ -508,7 +510,7 @@ describe('AppointmentService test', () => {
         });
 
         test('Should return empty list when no slots are available', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
@@ -518,7 +520,7 @@ describe('AppointmentService test', () => {
 
             return appointmentService.getAvailableAppointments('1', '1', '1', '1', '2099-05-15T00:00:00.000Z')
                 .then(result => {
-                    expect(mockPatientService.getPatient).toHaveBeenCalledWith('1');
+                    expect(mockPatientService.getPatientByUserId).toHaveBeenCalledWith('1');
                     expect(mockProcedureService.getProcedure).toHaveBeenCalledWith('1');
                     expect(mockDoctorService.getDoctor).toHaveBeenCalledWith('1');
                     expect(mockHeadquarterService.getHeadquarter).toHaveBeenCalledWith('1');
@@ -527,7 +529,7 @@ describe('AppointmentService test', () => {
         });
 
         test('Should return available appointments when slots are available', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
@@ -548,7 +550,7 @@ describe('AppointmentService test', () => {
         });
 
         test('Should return appointments sorted by dateHour ascending', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
@@ -566,7 +568,7 @@ describe('AppointmentService test', () => {
         });
 
         test('Should query doctors by procedure when doctorId is not provided', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctorsByProcedure.mockResolvedValue([mockDoctor]);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
@@ -583,7 +585,7 @@ describe('AppointmentService test', () => {
         });
 
         test('Should skip headquarter lookup when headquarterId is not provided', () => {
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
             mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
@@ -608,7 +610,7 @@ describe('AppointmentService test', () => {
                 availabilities: []
             };
 
-            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockPatientService.getPatientByUserId.mockResolvedValue(mockPatient);
             mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
             mockDoctorService.getDoctorsByProcedure.mockResolvedValue([mockDoctorAtOther]);
             mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
