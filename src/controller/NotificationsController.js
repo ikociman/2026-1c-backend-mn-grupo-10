@@ -1,8 +1,13 @@
 const NotificationsService = require("../service/NotificationsService");
-const { validateNotificationParamsSchemaUpdate
-    , validateNotificationBodySchemaUpdate } = require("../utils/NotificationsSchema");
+const {
+    validateNotificationParamsSchemaUpdate,
+    validateNotificationBodySchemaUpdate,
+    getNotificationsParamsSchema,
+    getNotificationsQuerySchema
+} = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
 const {ValidationException} = require("../exception/HttpException");
+const { NotificationResponse } = require("../dto/NotificationsDto");
 
 class NotificationsController{
     constructor({notificationsService = NotificationsService.instance()} = {}) {

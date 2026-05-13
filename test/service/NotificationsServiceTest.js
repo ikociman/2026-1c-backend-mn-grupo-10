@@ -30,13 +30,12 @@ describe('NotificationsService', () => {
         test('should save notification with default unread state and no procedure name', () => {
             const receiverId = 'p1';
             const message = 'Hello';
-            const savedResult = { id: 'n1' };
+            const savedDomain = new Notification('n1', receiverId, NOTIFICATIONS_UNREAD, message, undefined);
 
-            mockNotificationsRepository.save.mockResolvedValue(savedResult);
+            mockNotificationsRepository.save.mockResolvedValue(savedDomain);
 
             return notificationsService.createNotification(receiverId, message)
                 .then(result => {
-                    expect(result).toBe(savedResult);
                     expect(mockNotificationsRepository.save).toHaveBeenCalledTimes(1);
 
                     const savedNotification = mockNotificationsRepository.save.mock.calls[0][0];
@@ -45,6 +44,12 @@ describe('NotificationsService', () => {
                     expect(savedNotification.getMessage()).toBe(message);
                     expect(savedNotification.getState()).toBe(NOTIFICATIONS_UNREAD);
                     expect(savedNotification.getProcedureName()).toBeUndefined();
+
+                    expect(result).toBeDefined();
+                    expect(result.id).toBe('n1');
+                    expect(result.receiverId).toBe(receiverId);
+                    expect(result.state).toBe(NOTIFICATIONS_UNREAD);
+                    expect(result.message).toBe(message);
                 });
         });
 
@@ -52,13 +57,12 @@ describe('NotificationsService', () => {
             const receiverId = 'd1';
             const message = 'Reserved appointment';
             const procedureName = 'CONS_GENERAL';
-            const savedResult = { id: 'n2' };
+            const savedDomain = new Notification('n2', receiverId, NOTIFICATIONS_UNREAD, message, procedureName);
 
-            mockNotificationsRepository.save.mockResolvedValue(savedResult);
+            mockNotificationsRepository.save.mockResolvedValue(savedDomain);
 
             return notificationsService.createNotification(receiverId, message, NOTIFICATIONS_UNREAD, procedureName)
                 .then(result => {
-                    expect(result).toBe(savedResult);
                     expect(mockNotificationsRepository.save).toHaveBeenCalledTimes(1);
 
                     const savedNotification = mockNotificationsRepository.save.mock.calls[0][0];
@@ -67,6 +71,13 @@ describe('NotificationsService', () => {
                     expect(savedNotification.getMessage()).toBe(message);
                     expect(savedNotification.getState()).toBe(NOTIFICATIONS_UNREAD);
                     expect(savedNotification.getProcedureName()).toBe(procedureName);
+
+                    expect(result).toBeDefined();
+                    expect(result.id).toBe('n2');
+                    expect(result.receiverId).toBe(receiverId);
+                    expect(result.state).toBe(NOTIFICATIONS_UNREAD);
+                    expect(result.message).toBe(message);
+                    expect(result.procedureName).toBe(procedureName);
                 });
         });
     });
@@ -86,7 +97,7 @@ describe('NotificationsService', () => {
         test('should create reminder when it does not exist and return notifications', () => {
             const receiverId = 'p1';
             const state = 'UNREAD';
-            const notifications = [{ id: 'n1' }];
+            const notifications = [new Notification('n1', receiverId, state, 'm1', null)];
 
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
@@ -94,7 +105,9 @@ describe('NotificationsService', () => {
 
             return notificationsService.getNotifications(receiverId, state)
                 .then(result => {
-                    expect(result).toBe(notifications);
+                    expect(result).toBeDefined();
+                    expect(result.length).toBe(1);
+                    expect(result[0].id).toBe('n1');
                     expect(mockNotificationsRepository.hasNotificationWithMessage)
                         .toHaveBeenCalledWith(receiverId, expectedReminder);
                     expect(notificationsService.createNotification)
@@ -107,7 +120,7 @@ describe('NotificationsService', () => {
         test('should not create reminder when it already exists', () => {
             const receiverId = 'p2';
             const state = 'READ';
-            const notifications = [{ id: 'n2' }];
+            const notifications = [new Notification('n2', receiverId, state, 'm2', null)];
 
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(true);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
@@ -115,7 +128,9 @@ describe('NotificationsService', () => {
 
             return notificationsService.getNotifications(receiverId, state)
                 .then(result => {
-                    expect(result).toBe(notifications);
+                    expect(result).toBeDefined();
+                    expect(result.length).toBe(1);
+                    expect(result[0].id).toBe('n2');
                     expect(mockNotificationsRepository.hasNotificationWithMessage)
                         .toHaveBeenCalledWith(receiverId, expectedReminder);
                     expect(notificationsService.createNotification).not.toHaveBeenCalled();
@@ -126,7 +141,7 @@ describe('NotificationsService', () => {
 
         test('should forward undefined state when it is not provided', () => {
             const receiverId = 'p3';
-            const notifications = [{ id: 'n3' }];
+            const notifications = [new Notification('n3', receiverId, NOTIFICATIONS_UNREAD, 'm3', null)];
 
             mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
@@ -134,7 +149,9 @@ describe('NotificationsService', () => {
 
             return notificationsService.getNotifications(receiverId)
                 .then(result => {
-                    expect(result).toBe(notifications);
+                    expect(result).toBeDefined();
+                    expect(result.length).toBe(1);
+                    expect(result[0].id).toBe('n3');
                     expect(mockNotificationsRepository.hasNotificationWithMessage)
                         .toHaveBeenCalledWith(receiverId, expectedReminder);
                     expect(notificationsService.createNotification)
@@ -149,18 +166,16 @@ describe('NotificationsService', () => {
         test('Should delegate updateNotification to repository and return updated notification', async () => {
             const notificationId = '507f1f77bcf86cd799439011';
             const changes = { state: NOTIFICATIONS_READ };
-            const updatedNotification = {
-                getId: () => notificationId,
-                getState: () => NOTIFICATIONS_READ
-            };
+            const updatedNotification = new Notification(notificationId, 'r1', NOTIFICATIONS_READ, 'msg', null);
 
             mockNotificationsRepository.updateNotification.mockResolvedValue(updatedNotification);
 
             const result = await notificationsService.updateNotification(notificationId, changes);
 
             expect(mockNotificationsRepository.updateNotification).toHaveBeenCalledWith(notificationId, changes);
-            expect(result).toBe(updatedNotification);
-            expect(result.getState()).toBe(NOTIFICATIONS_READ);
+            expect(result).toBeDefined();
+            expect(result.id).toBe(notificationId);
+            expect(result.state).toBe(NOTIFICATIONS_READ);
         });
 
         test('Should propagate repository error when updateNotification fails', async () => {

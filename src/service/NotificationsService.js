@@ -2,6 +2,7 @@ const NotificationsRepository = require("../dataBase/NotificationsRepository");
 const PatientService = require("./PatientService");
 const DoctorService = require("./DoctorService");
 const Notification = require("../domain/Notification");
+const { NotificationResponse } = require("../dto/NotificationsDto");
 const { NOTIFICATIONS_UNREAD } = require("../domain/NotificationsState");
 const { BadRequestException } = require("../exception/HttpException");
 
@@ -30,7 +31,8 @@ class NotificationsService {
             await this.createNotification(receiverId, reminderMessage);
         }
 
-        return this.notificationsRepository.getNotifications(receiverId, state);
+        const notifications = await this.notificationsRepository.getNotifications(receiverId, state);
+        return notifications.map(n => NotificationResponse.fromNotification(n));
     }
 
     createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, procedureName) {
@@ -42,11 +44,13 @@ class NotificationsService {
             procedureName
         );
 
-        return this.notificationsRepository.save(notification);
+        return this.notificationsRepository.save(notification)
+            .then(saved => NotificationResponse.fromNotification(saved));
     }
 
     async updateNotification(notificationId, changes) {
-        return this.notificationsRepository.updateNotification(notificationId, changes);
+        const updated = await this.notificationsRepository.updateNotification(notificationId, changes);
+        return NotificationResponse.fromNotification(updated);
     }
 }
 
