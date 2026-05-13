@@ -153,6 +153,14 @@ class AppointmentController {
      *     responses:
      *       204:
      *         description: Appointment cancelled
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: object
+     *               properties:
+     *                 message:
+     *                   type: string
+     *                   example: Appointment canceled
      *       400:
      *         description: Cannot cancel appointment less than 1 hour before
      *         content:
