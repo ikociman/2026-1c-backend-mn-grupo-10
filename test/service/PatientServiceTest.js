@@ -31,7 +31,8 @@ describe('PatientService test', () => {
 
             return patientService.getPatient(patientId)
                 .then(result => {
-                    expect(result).toBe(mockPatient);
+                    expect(result.id).toBe(1);
+                    expect(result.name).toBe('John Doe');
                     expect(mockPatientRepository.getPatientById).toHaveBeenCalledWith(patientId);
                 });
         });
@@ -65,8 +66,8 @@ describe('PatientService test', () => {
 
             return patientService.getPatient(2)
                 .then(result => {
-                    expect(result.getId()).toBe(2);
-                    expect(result.getName()).toBe('Jane Smith');
+                    expect(result.id).toBe(2);
+                    expect(result.name).toBe('Jane Smith');
                 });
         });
 

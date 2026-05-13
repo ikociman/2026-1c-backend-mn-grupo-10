@@ -3,16 +3,16 @@ const router = express.Router();
 
 const SystemController = require("../controller/SystemController.js");
 const DoctorController = require("../controller/DoctorController.js");
+const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
 const NotificationController = require ("../controller/NotificationsController");
-const NotificationsController = require("../controller/NotificationsController");
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
+const notificationsController = NotificationsController.instance();
 const appointmentController = AppointmentController.instance();
 const procedureController = ProcedureController.instance();
-const notificationsController = NotificationsController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
@@ -21,7 +21,7 @@ router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabili
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
 
 router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
-router.route("/appointments/available/:patientId").get((req, res, next) => appointmentController.getAvailableAppointments(req, res, next));
+router.route("/appointments/available").get((req, res, next) => appointmentController.getAvailableAppointments(req, res, next));
 router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
 router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
 router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
@@ -32,6 +32,9 @@ router.route("/procedures/:code").get((req, res, next) => procedureController.ge
 router.route("/procedures").post((req, res, next) => procedureController.postProcedure(req, res, next));
 router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
 router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
+
 router.route("/notifications/:userId").get((req, res, next) => notificationsController.getNotifications(req, res, next));
+router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
+
 
 module.exports = router

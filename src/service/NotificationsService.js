@@ -44,5 +44,10 @@ class NotificationsService {
 
         return this.notificationsRepository.save(notification);
     }
+
+    async updateNotification(notificationId, changes) {
+        return this.notificationsRepository.updateNotification(notificationId, changes);
+    }
 }
+
 module.exports = NotificationsService;

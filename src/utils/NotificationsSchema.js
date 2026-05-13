@@ -9,7 +9,17 @@ const getNotificationsParamsSchema = z.object({
     userId: z.string().min(1)
 })
 
+const validateNotificationBodySchemaUpdate = z.object({
+    state: notificationsStateEnum
+}).strict();
+
+const validateNotificationParamsSchemaUpdate = z.object({
+    notificationId: z.string().min(1)
+})
+
 module.exports = {
-    getNotificationsQuerySchema,
-    getNotificationsParamsSchema
+    validateNotificationParamsSchemaUpdate,
+    validateNotificationBodySchemaUpdate,
+    getNotificationsParamsSchema,
+    getNotificationsQuerySchema
 };
