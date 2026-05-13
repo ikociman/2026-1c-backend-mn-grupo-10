@@ -2,11 +2,20 @@ class Notification {
     constructor(id,
                 receiverId,
                 state,
-                message) {
+                message,
+                procedureName) {
         this.id = id;
         this.receiverId = receiverId;
         this.state = state;
         this.message = message;
+        this.procedureName = procedureName;
+    }
+
+    getProcedureName(){
+        return this.procedureName;
+    }
+    setProcedureName(procedureName){
+        this.procedureName = procedureName;
     }
 
     getId(){

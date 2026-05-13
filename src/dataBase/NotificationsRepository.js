@@ -12,15 +12,15 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const query = { receiverId };
-                if (state) query.state = state;
+                if (state) query.state = state; // Valido que si no me llega un state, no se consulte como null.
 
                 return NotificationsDAO.find(query).lean()
-                    .then(docs => docs.map(doc =>
-                        new Notification(
+                    .then(docs => docs.map(doc => new Notification(
                         doc._id.toString(),
                         doc.receiverId,
                         doc.state,
-                        doc.message
+                        doc.message,
+                        doc.procedureName || null
                     )));
             })
             .catch(error => Promise.reject(error));
@@ -32,7 +32,8 @@ class NotificationsRepository {
                 const newNotification = new NotificationsDAO({
                     receiverId: notification.getReceiverId(),
                     state: notification.getState(),
-                    message: notification.getMessage()
+                    message: notification.getMessage(),
+                    procedureName: notification.getProcedureName()
                 });
 
                 return newNotification.save();
@@ -41,7 +42,8 @@ class NotificationsRepository {
                 doc._id.toString(),
                 doc.receiverId,
                 doc.state,
-                doc.message
+                doc.message,
+                doc.procedureName || null
             ))
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }

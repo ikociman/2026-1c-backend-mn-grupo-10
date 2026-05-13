@@ -7,10 +7,10 @@ const { BadRequestException } = require("../exception/HttpException");
 
 class NotificationsService {
     constructor({
-        notificationsRepository = NotificationsRepository.instance(),
-        patientService = PatientService.instance(),
-        doctorService = DoctorService.instance()
-    } = {}) {
+                    notificationsRepository = NotificationsRepository.instance(),
+                    patientService = PatientService.instance(),
+                    doctorService = DoctorService.instance()
+                } = {}) {
         this.notificationsRepository = notificationsRepository;
         this.patientService = patientService;
         this.doctorService = doctorService;
@@ -33,33 +33,16 @@ class NotificationsService {
         return this.notificationsRepository.getNotifications(receiverId, state);
     }
 
-    createNotification(receiverId,
-                       message,
-                       state = NOTIFICATIONS_UNREAD) {
-        return Promise.resolve()
-            .then(() => {
-                // Validar que el receiver existe (puede ser patient o doctor)
-                return this.patientService.getPatient(receiverId)
-                    .catch(() => this.doctorService.getDoctor(receiverId));
-            })
-            .then(user => {
-                if (!user) {
-                    return Promise.reject(
-                        new BadRequestException(`User with id ${receiverId} not found`)
-                    );
-                }
+    createNotification(receiverId, message, state = NOTIFICATIONS_UNREAD, procedureName) {
+        const notification = new Notification(
+            null,
+            receiverId,
+            state,
+            message,
+            procedureName
+        );
 
-                // Crear notificación con datos válidos
-                const notification = new Notification(
-                    null,
-                    receiverId,
-                    state,
-                    message
-                );
-
-                return this.notificationsRepository.save(notification);
-            });
-        }
+        return this.notificationsRepository.save(notification);
+    }
 }
-
 module.exports = NotificationsService;

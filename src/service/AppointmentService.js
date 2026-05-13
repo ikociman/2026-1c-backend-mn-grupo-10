@@ -101,7 +101,8 @@ class AppointmentService {
         const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
         for ${updatedAppointment.procedure.name}. Please confirm or reject the change.`;
         await this.notificationsService.createNotification(updatedAppointment.patient.userId,
-            message);
+            message,
+            updatedAppointment.procedure.name);
 
         return updatedAppointment;
     }
@@ -123,7 +124,8 @@ class AppointmentService {
         if (changes?.state === APPOINTMENT_STATE_CONFIRMED) {
             const message = `The doctor confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
             await this.notificationsService.createNotification(updated.patient.userId,
-                message);
+                message,
+                updated.procedure.name);
         }
 
         return updated;
@@ -179,8 +181,11 @@ class AppointmentService {
 
         // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
         const message = `Patient ${patient.name} reserved an appointment in ${procedure.name}`;
-        this.notificationsService.createNotification(saved.doctor.userId,
-            message);
+        this.notificationsService.createNotification(
+            saved.doctor.userId,
+            message,
+            undefined,
+            procedure.name);
 
         return saved;
 
@@ -280,7 +285,8 @@ class AppointmentService {
 
             if (receiverId) {
                 await this.notificationsService.createNotification(receiverId,
-                    message);
+                    message,
+                    updated.procedure.name);
             }
         }
 
