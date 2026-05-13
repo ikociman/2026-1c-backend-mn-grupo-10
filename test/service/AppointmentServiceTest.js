@@ -119,8 +119,8 @@ describe('AppointmentService test', () => {
     describe('getAppointments', () => {
         test('Should return appointments when repository resolves correctly', () => {
             const results = [
-                { id: 1, doctorId: '1', state: 'RESERVED' },
-                { id: 2, doctorId: '1', state: 'CONFIRMED' }
+                { id: 1, state: 'RESERVED', patient: { id: 1, userId: 1, name: 'Patient 1' }, doctor: { id: 1, userId: 1, name: 'Doctor 1', registration: 'MP-1' }, dateHour: '2099-01-01T10:00:00.000Z', duration: 30, headquarter: { id: '1', name: 'HQ', address: 'Address' }, procedure: { id: '1', code: '1', description: 'Proc', durationMinutes: 30, cost: 100 }, historicalState: [], cost: 100 },
+                { id: 2, state: 'CONFIRMED', patient: { id: 1, userId: 1, name: 'Patient 1' }, doctor: { id: 1, userId: 1, name: 'Doctor 1', registration: 'MP-1' }, dateHour: '2099-01-01T11:00:00.000Z', duration: 30, headquarter: { id: '1', name: 'HQ', address: 'Address' }, procedure: { id: '1', code: '1', description: 'Proc', durationMinutes: 30, cost: 100 }, historicalState: [], cost: 100 }
             ];
 
             mockAppointmentRepository.getAppointments.mockResolvedValue(results);
@@ -130,7 +130,7 @@ describe('AppointmentService test', () => {
                     expect(mockAppointmentRepository.getAppointments)
                         .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
                     expect(data).toHaveLength(2);
-                    expect(data[0].id).toBe('1');
+                    expect(data[0].id).toBe(1);
                     expect(data[0].state).toBe('RESERVED');
                 });
         });
@@ -251,9 +251,16 @@ describe('AppointmentService test', () => {
             };
 
             const createdAppointment = {
-                getId: jest.fn().mockReturnValue(1),
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
-                getState: jest.fn().mockReturnValue('RESERVED')
+                id: 1,
+                patient: mockPatient,
+                doctor: mockDoctor,
+                dateHour: '2099-05-15T10:00:00.000Z',
+                duration: 30,
+                headquarter: mockHeadquarter,
+                procedure: mockProcedure,
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 100
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -381,14 +388,21 @@ describe('AppointmentService test', () => {
                 doctorId: 1,
                 patientId: 1,
                 headquarterId: 1,
-                procedureId: 1,
+                procedureCode: 1,
                 dateHour: '2099-05-15T10:00:00.000Z'
             };
 
             const createdAppointment = {
-                getId: jest.fn().mockReturnValue(1),
-                getDateHour: jest.fn().mockReturnValue('2099-05-15T10:00:00.000Z'),
-                getState: jest.fn().mockReturnValue('RESERVED')
+                id: 1,
+                patient: mockPatient,
+                doctor: mockDoctor,
+                dateHour: '2099-05-15T10:00:00.000Z',
+                duration: 30,
+                headquarter: mockHeadquarter,
+                procedure: mockProcedure,
+                state: APPOINTMENT_STATE_RESERVED,
+                historicalState: [],
+                cost: 50
             };
 
             mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
@@ -585,9 +599,13 @@ describe('AppointmentService test', () => {
 
         test('Should filter out doctors that do not work at the requested headquarter', () => {
             const mockDoctorAtOther = {
-                getId: jest.fn().mockReturnValue('2'),
-                getProcedures: jest.fn().mockReturnValue([{ getId: jest.fn().mockReturnValue('1') }]),
-                getHeadquarters: jest.fn().mockReturnValue(['other-hq'])
+                id: '2',
+                userId: '2',
+                name: 'Dr. Other',
+                registration: 'MP-2',
+                proceduresCodes: ['1'],
+                headquartersIds: ['other-hq'],
+                availabilities: []
             };
 
             mockPatientService.getPatient.mockResolvedValue(mockPatient);
