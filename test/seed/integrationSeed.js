@@ -142,8 +142,8 @@ async function seedIntegrationData() {
     await AppointmentDao.insertMany([
         {
             _id: reservedAppointmentId,
-            patient: { id: patient1.id, name: patient1.name },
-            doctor: { id: drJuanId.toString(), name: 'Dr. Juan Perez', registration: 'MP-123456' },
+            patient: { id: patient1.id, userId: patient1.userId, name: patient1.name },
+            doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2099-06-14T10:00:00.000Z'),
             duration: procedure1.minutesDuration,
             headquarter: { name: headquarter1.name, address: headquarter1.address },
@@ -154,8 +154,8 @@ async function seedIntegrationData() {
         },
         {
             _id: confirmedAppointmentId,
-            patient: { id: patient2.id, name: patient2.name },
-            doctor: { id: draMariaId.toString(), name: 'Dra. Maria Gomez', registration: 'MP-654321' },
+            patient: { id: patient2.id, userId: patient2.userId, name: patient2.name },
+            doctor: { id: draMariaId.toString(), userId: mariaUserId, name: 'Dra. Maria Gomez', registration: 'MP-654321' },
             dateHour: new Date('2099-06-21T12:00:00.000Z'),
             duration: procedure2.minutesDuration,
             headquarter: { name: headquarter1.name, address: headquarter1.address },
@@ -166,8 +166,8 @@ async function seedIntegrationData() {
         },
         {
             _id: doneAppointmentId,
-            patient: { id: patient1.id, name: patient1.name },
-            doctor: { id: drJuanId.toString(), name: 'Dr. Juan Perez', registration: 'MP-123456' },
+            patient: { id: patient1.id, userId: patient1.userId, name: patient1.name },
+            doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2000-01-01T10:00:00.000Z'),
             duration: procedure1.minutesDuration,
             headquarter: { name: headquarter1.name, address: headquarter1.address },
