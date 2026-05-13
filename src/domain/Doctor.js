@@ -25,7 +25,7 @@ class Doctor {
         return this.name;
     }
 
-    getproceduresCodes() {
+    getProceduresCodes() {
         return this.proceduresCodes;
     }
 
