@@ -2,11 +2,10 @@ const NotificationsService = require("../service/NotificationsService");
 const {
     validateNotificationParamsSchemaUpdate,
     validateNotificationBodySchemaUpdate,
-    getNotificationsParamsSchema,
     getNotificationsQuerySchema
 } = require("../utils/NotificationsSchema");
 const formatZodErrors = require("../utils/zodFormatError");
-const {ValidationException} = require("../exception/HttpException");
+const {ValidationException, BadRequestException} = require("../exception/HttpException");
 const { NotificationResponse } = require("../dto/NotificationsDto");
 
 class NotificationsController{
@@ -16,10 +15,9 @@ class NotificationsController{
 
     async getNotifications(req, res, next) {
         try {
-            const validatedParams = getNotificationsParamsSchema.safeParse(req.params);
-            if (validatedParams.error) {
-                const formattedErrors = formatZodErrors(validatedParams.error.issues);
-                return next(new ValidationException("Validation failed", formattedErrors));
+            const userId = req.headers['x-user-id'];
+            if (!userId) {
+                return next(new BadRequestException("x-user-id header is required"));
             }
 
             const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
@@ -28,10 +26,9 @@ class NotificationsController{
                 return next(new ValidationException("Validation failed", formattedErrors));
             }
 
-            const receiverId = validatedParams.data.userId;
             const state = validatedQuery.data.state;
 
-            const notifications = await this.notificationsService.getNotifications(receiverId, state);
+            const notifications = await this.notificationsService.getNotifications(userId, state);
             return res.status(200).json(notifications);
         } catch (error) {
             next(error);

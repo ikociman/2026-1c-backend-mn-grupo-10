@@ -1,5 +1,7 @@
 class Doctor {
-    constructor(id, userId, registration, name, proceduresCodes = [], headquartersIds = [], availabilities = []) {
+    constructor(id, userId,
+                registration,
+                name, proceduresCodes = [], headquartersIds = [], availabilities = []) {
         this.id = id;
         this.userId = userId;
         this.registration = registration;

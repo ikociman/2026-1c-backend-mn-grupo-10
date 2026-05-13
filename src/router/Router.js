@@ -33,7 +33,7 @@ router.route("/procedures").post((req, res, next) => procedureController.postPro
 router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
 router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
 
-router.route("/notifications/:userId").get((req, res, next) => notificationsController.getNotifications(req, res, next));
+router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
 router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
 
