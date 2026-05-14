@@ -28,6 +28,7 @@ const doctorSchema = new mongoose.Schema({
     },
     registration: {
         type: String,
+        unique: true,
         required: true
     },
     name: {

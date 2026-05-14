@@ -71,6 +71,6 @@ const appointmentSchema = new mongoose.Schema({
     }
 })
 
-const AppointmentDao = mongoose.model('AppointmentDao', appointmentSchema)
+const AppointmentDao = mongoose.model('Appointment', appointmentSchema)
 
 module.exports = { AppointmentDao }

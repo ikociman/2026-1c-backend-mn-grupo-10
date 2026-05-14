@@ -13,6 +13,9 @@ const patchAppointmentSchema = z.object({
 }).refine((data) => !data.dateHour || data.reason, {
     message: "reason is required when changing dateHour",
     path: ["reason"]
+}).refine((data) => !data.dateHour || new Date(data.dateHour) >= new Date(), {
+    message: 'Start date must be in the future',
+    path: ['dateHour']
 });
 
 const getAppointmentsQuerySchema = z.object({
