@@ -1,5 +1,6 @@
 const ProcedureRepository = require('../dataBase/ProcedureRepository');
 const { ProcedureResponse } = require('../dto/ProcedureDto');
+const {NotFoundException} = require("../exception/HttpException");
 
 class ProcedureService {
     constructor({ procedureRepository = ProcedureRepository.instance() } = {}) {
@@ -35,6 +36,12 @@ class ProcedureService {
     saveProcedure(procedureData) {
         return this.procedureRepository.saveProcedure(procedureData)
             .then(procedure => ProcedureResponse.fromProcedure(procedure));
+    }
+
+    async validateProceduresCodes(proceduresCodes) {
+        await Promise.all(
+            proceduresCodes.map(code => this.proceduresRepository.getProcedureByCode(code))
+        );
     }
 }
 module.exports = ProcedureService

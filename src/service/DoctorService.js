@@ -1,9 +1,19 @@
 const DoctorRepository = require('../dataBase/DoctorRepository');
 const { DoctorResponse } = require('../dto/DoctorDto');
+const UserService = require('../service/UserService');
+const ProcedureService = require('../service/ProcedureService');
+const HeadquarterService = require('../service/HeadquarterService');
 
 class DoctorService {
-    constructor({ doctorRepository = DoctorRepository.instance() } = {}) {
+    constructor({ doctorRepository = DoctorRepository.instance(),
+                    userService = UserService.instance(),
+                    procedureService = ProcedureService.instance(),
+                    headquarterService = HeadquarterService.instance()} = {})
+    {
         this.doctorRepository = doctorRepository;
+        this.userService = userService;
+        this.procedureService = procedureService;
+        this.headquarterService = headquarterService;
     }
 
     static instance() {
@@ -38,6 +48,13 @@ class DoctorService {
     async getDoctorsByProcedure(procedureId) {
         return this.doctorRepository.getDoctorsByProcedure(procedureId)
             .then(doctors => doctors.map(doctor => DoctorResponse.fromDoctor(doctor)));
+    }
+
+    async createDoctor(request) {
+        await this.userService.getUserById(request.userId)
+        await this.procedureService.validateProceduresCodes(request.proceduresCodes)
+        await this.headquarterService.validateHeadquartersIds(request.headquartersIds)
+        return await this.doctorRepository.saveDoctor(request)
     }
 
 }

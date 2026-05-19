@@ -4,6 +4,7 @@ const AvailabilityService = require("../service/AvailabilityService.js")
 const { BadRequestException } = require("../exception/HttpException.js")
 const formatZodErrors = require("../utils/zodFormatError.js");
 const { availabilityUrlParamsSchema, patchAvailabilityBodySchema, postAvailabilitySchema } = require("../utils/AvailabilitySchema.js");
+const {postDoctorSchema} = require("../utils/DoctorSchema.js");
 const DoctorService = require("../service/DoctorService");
 
 class DoctorController {
@@ -257,6 +258,27 @@ class DoctorController {
             next(error);
         }
     }
+
+    postDoctor(req, res, next) {
+        try {
+            const body = req.body
+            const result = postDoctorSchema.safeParse(body)
+            if (result.error) {
+                const formattedErrors = formatZodErrors(result.error.issues);
+                throw new BadRequestException("Validation failed", formattedErrors)
+            }
+            this.doctorService.createDoctor(result.data)
+                .then(() => res.status(201).json({
+                    message: "doctor successfully created",
+                    doctorId: res._id
+                }))
+                .catch(next)
+        } catch (error) {
+            next(error)
+        }
+    }
+
+
 
     static instance() {
         this._instance ||= new this();

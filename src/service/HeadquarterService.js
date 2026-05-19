@@ -1,4 +1,5 @@
 const HeadquarterRepository = require('../dataBase/HeadquarterRepository');
+const {NotFoundException} = require("../exception/HttpException");
 
 class HeadquarterService {
     constructor({headquarterRepository = HeadquarterRepository.instance()} = {}) {
@@ -17,6 +18,12 @@ class HeadquarterService {
 
     getHeadquarterByName(name){
         return this.headquarterRepository.getHeadquarterByName(name)
+    }
+
+    async validateHeadquartersIds(headquartersIds) {
+        await Promise.all(
+            headquartersIds.map(id => this.headquarterRepository.getHeadquarterById(id))
+        );
     }
 }
 module.exports = HeadquarterService

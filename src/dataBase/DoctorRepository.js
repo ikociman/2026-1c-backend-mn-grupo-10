@@ -1,4 +1,4 @@
-const { NotFoundException } = require("../exception/HttpException");
+const { NotFoundException, BadRequestException} = require("../exception/HttpException");
 const DoctorModel = require("./model/DoctorDao");
 const Doctor = require("../domain/Doctor");
 const Availability = require("../domain/Availability");
@@ -86,5 +86,26 @@ class DoctorRepository {
         return doctors.map((doctor) => this.mapDoctor(doctor));
     }
 
+    async saveDoctor(data) {
+        try {
+
+            const newDoctor = new DoctorModel({
+                ...data
+            });
+
+            const savedDoc = await newDoctor.save({
+                runValidators: true
+            });
+
+            return savedDoc._id;
+
+        } catch (error) {
+            if (error.code === 11000) {
+                throw new BadRequestException("Doctor registration already in use");
+            } else {
+                throw new Error(error.message);
+            }
+        }
+    }
 }
 module.exports = DoctorRepository
