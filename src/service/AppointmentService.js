@@ -199,7 +199,7 @@ class AppointmentService {
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
         const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.durationMinutes,
-            headquarter, procedure,  APPOINTMENT_STATE_RESERVED, [], cost)
+            headquarter, procedure,  APPOINTMENT_STATE_CONFIRMED, [], cost)
 
         const savedAppointment = await this.appointmentRepository.save(appointment);
 

@@ -52,6 +52,7 @@ const patientSchema = new mongoose.Schema({
     },
     document: {
         type: String,
+        unique: true,
         required: true
     },
     name: {
