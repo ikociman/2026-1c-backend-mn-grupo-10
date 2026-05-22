@@ -15,29 +15,27 @@ describe('PlanService test', () => {
 
         // Setup mock procedures
         mockProcedure1 = {
-            getId: jest.fn().mockReturnValue(1),
-            getName: jest.fn().mockReturnValue('Consultation')
+            code: 'P001'
         };
 
         mockProcedure2 = {
-            getId: jest.fn().mockReturnValue(2),
-            getName: jest.fn().mockReturnValue('Surgery')
+            code: 'P002'
         };
 
         // Setup mock procedure coverages
         mockProcedureCoverage1 = {
-            getProcedure: jest.fn().mockReturnValue(mockProcedure1),
-            getLevel: jest.fn().mockReturnValue('TOTAL')
+            procedureCode: 'P001',
+            level: 'TOTAL'
         };
 
         mockProcedureCoverage2 = {
-            getProcedure: jest.fn().mockReturnValue(mockProcedure2),
-            getLevel: jest.fn().mockReturnValue('PARTIAL')
+            procedureCode: 'P002',
+            level: 'PARTIAL'
         };
 
         // Setup mock plan
         mockPlan = {
-            getProcedureCoverages: jest.fn().mockReturnValue([mockProcedureCoverage1, mockProcedureCoverage2])
+            procedureCoverages: [mockProcedureCoverage1, mockProcedureCoverage2]
         };
     });
 
@@ -46,8 +44,6 @@ describe('PlanService test', () => {
             const coverageLevel = planService.getCoverageLevel(mockPlan, mockProcedure1);
 
             expect(coverageLevel).toBe('TOTAL');
-            expect(mockPlan.getProcedureCoverages).toHaveBeenCalled();
-            expect(mockProcedureCoverage1.getLevel).toHaveBeenCalled();
         });
 
         test('should return different coverage levels for different procedures', () => {
@@ -60,8 +56,7 @@ describe('PlanService test', () => {
 
         test('should return NOT_COVERED when procedure is not in plan', () => {
             const uncoveredProcedure = {
-                getId: jest.fn().mockReturnValue(999),
-                getName: jest.fn().mockReturnValue('Uncovered Procedure')
+                code: 'P999'
             };
 
             const coverageLevel = planService.getCoverageLevel(mockPlan, uncoveredProcedure);
@@ -71,7 +66,7 @@ describe('PlanService test', () => {
 
         test('should return NOT_COVERED when plan has no procedure coverages', () => {
             const emptyPlan = {
-                getProcedureCoverages: jest.fn().mockReturnValue([])
+                procedureCoverages: []
             };
 
             const coverageLevel = planService.getCoverageLevel(emptyPlan, mockProcedure1);
@@ -81,34 +76,32 @@ describe('PlanService test', () => {
 
         test('should handle null procedure coverages array gracefully', () => {
             const planWithNullCoverages = {
-                getProcedureCoverages: jest.fn().mockReturnValue(null)
+                procedureCoverages: null
             };
 
-            expect(() => {
-                planService.getCoverageLevel(planWithNullCoverages, mockProcedure1);
-            }).toThrow();
+            const coverageLevel = planService.getCoverageLevel(planWithNullCoverages, mockProcedure1);
+
+            expect(coverageLevel).toBe('NOT_COVERED');
         });
 
         test('should match procedure by ID correctly', () => {
             const targetProcedure = {
-                getId: jest.fn().mockReturnValue(2),
-                getName: jest.fn().mockReturnValue('Surgery')
+                code: 'P002'
             };
 
             const coverageLevel = planService.getCoverageLevel(mockPlan, targetProcedure);
 
             expect(coverageLevel).toBe('PARTIAL');
-            expect(targetProcedure.getId).toHaveBeenCalled();
         });
 
         test('should return coverage level for first matching procedure', () => {
             const duplicateProcedureCoverage = {
-                getProcedure: jest.fn().mockReturnValue(mockProcedure1),
-                getLevel: jest.fn().mockReturnValue('PARTIAL')
+                procedureCode: 'P001',
+                level: 'PARTIAL'
             };
 
             const planWithDuplicate = {
-                getProcedureCoverages: jest.fn().mockReturnValue([mockProcedureCoverage1, duplicateProcedureCoverage])
+                procedureCoverages: [mockProcedureCoverage1, duplicateProcedureCoverage]
             };
 
             const coverageLevel = planService.getCoverageLevel(planWithDuplicate, mockProcedure1);

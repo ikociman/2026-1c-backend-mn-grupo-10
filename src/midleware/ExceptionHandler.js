@@ -19,20 +19,31 @@ function exceptionHandler(error, _req, res, next) {
         return res.status(error.status).json(response);
     }
     if (error instanceof HttpException) {
-        return res.status(error.status).json({
+        const response = {
             status: error.status,
             message: error.message
-        });
-    }
-    if (error instanceof Error) {
-        return res.status(500).json({
-            status: 500,
-            message: 'Internal server error',
-            error: error.message
-        });
+        };
+        if (error.errors && Array.isArray(error.errors)) {
+            response.errors = error.errors;
+        }
+        return res.status(error.status).json(response);
     }
 
-    return next(error);
+    if (error instanceof Error) {
+        const response = {
+            status: 500,
+            message: 'Internal server error',
+        };
+
+        if (process.env.ENVIRONMENT !== "prod") {
+            response.error = error.message;
+        }
+
+        return res.status(500).json(response);
+    }
+
+    return res.status(500).json(error);
+
 }
 
 module.exports = {

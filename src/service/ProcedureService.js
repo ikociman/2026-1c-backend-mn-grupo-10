@@ -1,7 +1,8 @@
 const ProcedureRepository = require('../dataBase/ProcedureRepository');
+const { ProcedureResponse } = require('../dto/ProcedureDto');
 
 class ProcedureService {
-    constructor({procedureRepository = ProcedureRepository.instance()} = {}) {
+    constructor({ procedureRepository = ProcedureRepository.instance() } = {}) {
         this.procedureRepository = procedureRepository;
     }
 
@@ -11,8 +12,29 @@ class ProcedureService {
         return this._instance;
     }
 
-    getProcedure(id){
-        return this.procedureRepository.getProcedureById(id);
+    getProcedure(code) {
+        return this.procedureRepository.getProcedureByCode(code)
+            .then(procedure => ProcedureResponse.fromProcedure(procedure));
+    }
+
+    getProcedures(filters) {
+        return this.procedureRepository.getProcedures(filters)
+            .then(procedures => procedures.map(p => ProcedureResponse.fromProcedure(p)));
+    }
+
+    modifyProcedure(code, data) {
+        return this.procedureRepository.updateProcedure(code, data)
+            .then(procedure => ProcedureResponse.fromProcedure(procedure));
+
+    }
+
+    deleteProcedure(code) {
+        return this.procedureRepository.deleteProcedure(code);
+    }
+
+    saveProcedure(procedureData) {
+        return this.procedureRepository.saveProcedure(procedureData)
+            .then(procedure => ProcedureResponse.fromProcedure(procedure));
     }
 }
 module.exports = ProcedureService
