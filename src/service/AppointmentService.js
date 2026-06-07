@@ -15,7 +15,7 @@ const {
 } = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
-const { AppointmentResponse, AppointmentAvailableResponse } = require("../dto/AppointmentDto");
+const { AppointmentResponse } = require("../dto/AppointmentDto");
 
 const MS_PER_DAY = 86400000;
 
@@ -306,46 +306,6 @@ class AppointmentService {
 
         return AppointmentResponse.fromAppointment(updated);
     }
-    async getAvailableAppointments(userId, proceduresCode, doctorId, headquarterId, date) {
-        const patient = await this.patientService.getPatientByUserId(userId);
-        const procedure = await this.procedureService.getProcedure(proceduresCode);
-        let doctor = null
-        if(doctorId){
-            doctor = await this.doctorService.getDoctor(doctorId);
-        }
-        let headquarter = null
-        if(headquarterId) {
-            headquarter = await this.headquarterService.getHeadquarter(headquarterId);
-        }
-        const availableAppointments = await this.filterAvailableAppointments(patient,
-            procedure,
-            doctor,
-            headquarter,
-            date);
-
-        availableAppointments.sort(
-            (a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()
-        );
-
-
-        return availableAppointments;
-
-    }
-
-    async filterAvailableAppointments(patient, procedure, doctor, headquarter, date) {
-        const appointmentsCost = this.getAppointmentCost(patient, procedure);
-        let doctors = doctor ? [doctor] : await this.doctorService.getDoctorsByProcedure(procedure.code)
-
-        doctors = doctors.filter((d) => !headquarter || d.headquartersIds.some((hq) => hq === headquarter.id));
-        
-        const slots = this.buildTimeSlotsBetween(date, procedure.durationMinutes);
-        const perDoctor = await Promise.all(doctors.map((d) =>
-            this.getAllAvailableAppointmentsForDoctor(
-                d, procedure, headquarter, patient, slots, appointmentsCost, date)));
-        return perDoctor.flat();
-    }
-
-
     startOfUtcDay(date) {
         const d = new Date(date);
         return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
@@ -354,62 +314,6 @@ class AppointmentService {
     endOfUtcDay(date) {
         const d = new Date(date);
         return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999));
-    }
-
-    appointmentFetchBoundsForAvailabilitySearch(date) {
-        const dayStart = this.startOfUtcDay(date);
-        const queryFrom = new Date(dayStart.getTime() - MS_PER_DAY);
-        const queryTo = this.endOfUtcDay(date);
-        return { queryFrom, queryTo };
-    }
-
-    buildTimeSlotsBetween(date, durationMinutes) {
-        const durationMs = durationMinutes * 60000;
-        const startMs = this.startOfUtcDay(date).getTime();
-        const endMs = this.endOfUtcDay(date).getTime();
-        const slots = [];
-        for (let t = startMs; t + durationMs <= endMs; t += durationMs) {
-            slots.push({ start: new Date(t), end: new Date(t + durationMs) });
-        }
-        return slots;
-    }
-
-    createAppointmentAvailable(patient, doctor, cost, procedure, dateHour, headquarter){
-        return AppointmentAvailableResponse.fromAvailableAppointment(
-            doctor,
-            dateHour,
-            procedure.durationMinutes,
-            headquarter,
-            procedure,
-            cost
-        )
-    }
-
-    async getAllAvailableAppointmentsForDoctor(
-        doctor, procedure, headquarter, patient, slots, cost, date
-    ) {
-        const { queryFrom, queryTo } = this.appointmentFetchBoundsForAvailabilitySearch(date);
-        const doctorAppointments = await this.getAppointments(
-            doctor.id,
-            null,
-            queryFrom,
-            queryTo
-        );
-        const results = await Promise.all(
-            slots.map(async (slot) =>
-                (await this.isAvailable(doctor, headquarter, slot, doctorAppointments))
-                    ? this.createAppointmentAvailable(
-                          patient,
-                          doctor,
-                          cost,
-                          procedure,
-                          slot.start,
-                          headquarter
-                      )
-                    : null
-            )
-        );
-        return results.filter((dto) => dto != null);
     }
 
     availabilitySlotFromRangeSlot(slot) {

@@ -5,14 +5,17 @@ const SystemController = require("../controller/SystemController.js");
 const DoctorController = require("../controller/DoctorController.js");
 const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
+const ScheduleController = require("../controller/ScheduleController");
 const ProcedureController = require("../controller/ProcedureController.js");
-const patientController = require("../controller/PatientController");
+const PatientController = require("../controller/PatientController");
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
 const notificationsController = NotificationsController.instance();
 const appointmentController = AppointmentController.instance();
+const scheduleController = ScheduleController.instance();
 const procedureController = ProcedureController.instance();
+const patientController = PatientController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
@@ -22,7 +25,7 @@ router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabili
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
 
 router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
-router.route("/appointments/available").get((req, res, next) => appointmentController.getAvailableAppointments(req, res, next));
+router.route("/schedules/slots").get((req, res, next) => scheduleController.getSlots(req, res, next));
 router.route("/appointments").post((req,res,next) => appointmentController.postAppointment(req, res, next))
 router.route("/appointments/:appointmentId").get((req, res, next) => appointmentController.getAppointment(req, res, next));
 router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));

@@ -151,21 +151,6 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *             $ref: '#/components/schemas/AppointmentHistoricalStateResponse'
  *         cost:
  *           type: number
- *     AppointmentAvailableResponse:
- *       type: object
- *       properties:
- *         doctor:
- *           $ref: '#/components/schemas/AppointmentDoctorResponse'
- *         dateHour:
- *           type: string
- *         duration:
- *           type: integer
- *         headquarter:
- *           $ref: '#/components/schemas/AppointmentHeadquarterResponse'
- *         procedure:
- *           $ref: '#/components/schemas/AppointmentProcedureResponse'
- *         cost:
- *           type: number
  */
 
 class AppointmentHistoricalStateResponse {
@@ -285,34 +270,11 @@ class AppointmentResponse {
     }
 }
 
-class AppointmentAvailableResponse {
-    constructor(doctor, dateHour, duration, headquarter, procedure, cost) {
-        this.doctor = doctor;
-        this.dateHour = dateHour;
-        this.duration = duration;
-        this.headquarter = headquarter;
-        this.procedure = procedure;
-        this.cost = cost;
-    }
-
-    static fromAvailableAppointment(doctor, dateHour, duration, headquarter, procedure, cost) {
-        return new AppointmentAvailableResponse(
-            AppointmentDoctorResponse.fromDoctor(doctor),
-            dateHour,
-            duration,
-            AppointmentHeadquarterResponse.fromHeadquarter(headquarter),
-            AppointmentProcedureResponse.fromProcedure(procedure, duration, cost),
-            cost
-        );
-    }
-}
-
 module.exports = {
     AppointmentHistoricalStateResponse,
     AppointmentPatientResponse,
     AppointmentDoctorResponse,
     AppointmentHeadquarterResponse,
     AppointmentProcedureResponse,
-    AppointmentResponse,
-    AppointmentAvailableResponse
+    AppointmentResponse
 };
