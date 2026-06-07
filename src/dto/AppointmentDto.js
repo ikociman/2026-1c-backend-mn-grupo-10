@@ -31,7 +31,7 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *       properties:
  *         state:
  *           type: string
- *           enum: [RESERVED, CONFIRMED, DONE, CANCELED, AWAITING]
+ *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
  *         dateHour:
  *           type: string
  *           format: date-time
@@ -68,7 +68,7 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *           type: string
  *         state:
  *           type: string
- *           enum: [RESERVED, CONFIRMED, DONE, CANCELED, AWAITING]
+ *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
  *         startDate:
  *           type: string
  *           format: date-time

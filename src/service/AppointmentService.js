@@ -11,8 +11,7 @@ const {
     APPOINTMENT_STATE_RESERVED,
     APPOINTMENT_STATE_CONFIRMED,
     APPOINTMENT_STATE_CANCELED,
-    APPOINTMENT_STATE_DONE,
-    APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
+    APPOINTMENT_STATE_DONE
 } = require("../domain/AppointmentState");
 const {getDayOfWeek} = require("../domain/WeekDay");
 const {coverageMultiplicator} = require("../domain/CoverageLevel");
@@ -89,7 +88,7 @@ class AppointmentService {
     }
 
     async patientConfirmChange(appointment, changes) {
-        if (appointment.state !== APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
+        if (appointment.state !== APPOINTMENT_STATE_RESERVED) {
             throw new BadRequestException("No pending change to confirm");
         }
 
@@ -112,7 +111,7 @@ class AppointmentService {
 
         const updatedAppointment = await this.appointmentRepository.updateAppointment(appointment.id, {
             ...changes,
-            state: APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION
+            state: APPOINTMENT_STATE_RESERVED
         });
 
         const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
@@ -135,13 +134,7 @@ class AppointmentService {
             return this.patientConfirmChange(appointment, changes);
         }
 
-        const updated = await this.defaultUpdate(appointment, changes);
-        if (changes?.state === APPOINTMENT_STATE_CONFIRMED) {
-            const message = `The doctor confirmed the appointment with id ${updated.id} for ${updated.procedure.name} in the date ${new Date(updated.dateHour).toISOString()}`;
-            this.notifyAsync(updated.patient.userId, message, updated.procedure.name);
-        }
-
-        return updated;
+        return await this.defaultUpdate(appointment, changes);;
     }
 
     getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode) {
@@ -164,13 +157,6 @@ class AppointmentService {
 
         if (appointment?.state === APPOINTMENT_STATE_DONE) {
             return Promise.reject(new BadRequestException('Cannot update an appointment already in DONE state'));
-        }
-
-        if (appointment?.state === APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION) {
-            const onlyConfirmationAllowed = !changes.dateHour && !changes.state && !changes.patient;
-            if (!onlyConfirmationAllowed) {
-                return Promise.reject(new BadRequestException('Cannot modify appointment while awaiting patient confirmation'));
-            }
         }
 
         if (appointmentDate < new Date()) {

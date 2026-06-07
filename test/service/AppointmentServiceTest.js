@@ -88,7 +88,6 @@ describe('AppointmentService test', () => {
                 .then(result => {
                     expect(result.id).toBe('1');
                     expect(result.state).toBe(APPOINTMENT_STATE_CONFIRMED);
-                    expect(mockNotificationsService.createNotification).toHaveBeenCalledTimes(1);
                 });
         });
 

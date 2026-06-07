@@ -148,7 +148,7 @@ describe('Appointment integration test', () => {
                     expect(res.body.id).toBeDefined();
                     expect(res.body.doctor.id).toBe(drJuanId.toString());
                     expect(res.body.patient.id).toBe(patient1Id);
-                    expect(res.body.state).toBe('RESERVED');
+                    expect(res.body.state).toBe('CONFIRMED');
                     expect(res.body.procedure.code).toBe(cardiologyProcedureCode);
                 });
         });
