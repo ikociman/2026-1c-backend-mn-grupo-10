@@ -6,7 +6,7 @@ const DoctorController = require("../controller/DoctorController.js");
 const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
-const NotificationController = require ("../controller/NotificationsController");
+const patientController = require("../controller/PatientController");
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
@@ -16,6 +16,7 @@ const procedureController = ProcedureController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
+router.route("doctor").post((req, res, next) => doctorController.postDoctor(req, res, next));
 router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { doctorController.postAvailability(req, res, next) });
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => doctorController.patchAvailability(req, res, next));
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
@@ -36,5 +37,6 @@ router.route("/procedures/:code").delete((req, res, next) => procedureController
 router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
 router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
+router.route("/patient/:id").get((req, res, next) => patientController.getPatient(req, res, next));
 
 module.exports = router
