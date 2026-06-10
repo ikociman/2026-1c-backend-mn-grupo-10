@@ -8,6 +8,7 @@ const AppointmentController = require("../controller/AppointmentController");
 const ScheduleController = require("../controller/ScheduleController");
 const ProcedureController = require("../controller/ProcedureController.js");
 const PatientController = require("../controller/PatientController");
+const HeadquarterController = require("../controller/HeadquarterController");
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
@@ -16,6 +17,7 @@ const appointmentController = AppointmentController.instance();
 const scheduleController = ScheduleController.instance();
 const procedureController = ProcedureController.instance();
 const patientController = PatientController.instance();
+const headquarterController = HeadquarterController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
@@ -41,5 +43,7 @@ router.route("/notifications").get((req, res, next) => notificationsController.g
 router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
 router.route("/patient/:id").get((req, res, next) => patientController.getPatient(req, res, next));
+
+router.route("/headquarters").get((req, res, next) => headquarterController.getHeadquarters(req, res, next));
 
 module.exports = router
