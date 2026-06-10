@@ -60,6 +60,10 @@ class DoctorRepository {
         return this.mapDoctor(doctor);
     }
 
+    async getAllDoctors() {
+        const doctors = await this.model.find().lean();
+        return doctors.map((doctor) => this.mapDoctor(doctor));
+    }
 
     async updateDoctor(doctor) {
         const updateData = {

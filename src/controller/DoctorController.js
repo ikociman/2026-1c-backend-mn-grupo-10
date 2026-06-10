@@ -114,6 +114,28 @@ class DoctorController {
 
     /**
      * @swagger
+     * /doctors:
+     *   get:
+     *     summary: Get all doctors
+     *     tags: [Doctors]
+     *     responses:
+     *       200:
+     *         description: List of all doctors
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: array
+     *               items:
+     *                 $ref: '#/components/schemas/DoctorResponse'
+     */
+    getDoctors(req, res, next) {
+        this.doctorService.getAllDoctors()
+            .then(d => res.status(200).json(d))
+            .catch(next);
+    }
+
+    /**
+     * @swagger
      * /doctors/{doctorId}/availabilities/{availabilityWeekDay}/{availabilityStartTime}:
      *   patch:
      *     summary: Update an existing availability for a doctor
