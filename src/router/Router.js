@@ -9,12 +9,14 @@ const DoctorController = require("../controller/DoctorController.js");
 const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
+const AuthController = require('../controller/AuthController');
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
 const notificationsController = NotificationsController.instance();
 const appointmentController = AppointmentController.instance();
 const procedureController = ProcedureController.instance();
+const authController = AuthController.instance();
 
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
@@ -39,28 +41,7 @@ router.route("/procedures/:code").delete((req, res, next) => procedureController
 router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
 router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
-router.route("/login").post((req, res, next) => {
-    const { username, password } = req.body;
-
-    if (username === 'admin' && password === '1234') {
-
-        // datos que van dentro del token
-        const payload = {
-            userId: 1,
-            role: 'admin'
-        };
-
-        // Firmar el token con la clave secreta y un tiempo de expiración
-        const token = jwt.sign(payload, process.env.JWT_SECRET, {
-            expiresIn: '1h' // Expira en 1 hora
-        });
-
-        // 3. Enviar el token al cliente
-        res.json({ message: 'Autenticación exitosa', token });
-    } else {
-        res.status(401).json({ message: 'Credenciales inválidas' });
-    }
-});
+router.route("/login").post((req, res, next) => authController.login(req, res, next));
 
 // ruta de prueba para probar el login
 router.route("/perfil").get(verificarToken, (req, res, next) => {
