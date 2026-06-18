@@ -1,12 +1,15 @@
 const express = require('express');
+const cors = require('cors');
 const router = require("./router/Router.js");
-const { exceptionHandler } = require("./midleware/ExceptionHandler");
+const { exceptionHandler } = require("./middleware/ExceptionHandler.js");
 const swaggerUi = require('swagger-ui-express');
 const SwaggerController = require("./controller/SwaggerController.js");
 
 const swaggerController = SwaggerController.instance();
 
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 app.use(router);
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerController.getSpec()));
