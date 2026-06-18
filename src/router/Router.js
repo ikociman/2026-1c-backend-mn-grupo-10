@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 
-const jwt = require('jsonwebtoken');
 const { verificarToken } = require("../middleware/AuthHandler.js");
 
 const SystemController = require("../controller/SystemController.js");
@@ -10,6 +9,7 @@ const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
 const AuthController = require('../controller/AuthController');
+const UserController = require('../controller/UserController');
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
@@ -17,6 +17,7 @@ const notificationsController = NotificationsController.instance();
 const appointmentController = AppointmentController.instance();
 const procedureController = ProcedureController.instance();
 const authController = AuthController.instance();
+const userController = UserController.instance();
 
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
@@ -42,13 +43,6 @@ router.route("/notifications").get((req, res, next) => notificationsController.g
 router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
 
 router.route("/login").post((req, res, next) => authController.login(req, res, next));
-
-// ruta de prueba para probar el login
-router.route("/perfil").get(verificarToken, (req, res, next) => {
-    res.json({
-        message: 'Bienvenido a tu perfil protegido',
-        userData: req.user
-    });
-});
+router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));
 
 module.exports = router
