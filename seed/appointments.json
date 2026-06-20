@@ -1,0 +1,112 @@
+[
+  {
+    "patient": {
+      "id": "patient-user-id",
+      "userId": "patient-user-id",
+      "name": "Manuel Acero"
+    },
+    "doctor": {
+      "id": "doctor-user-id",
+      "userId": "doctor-user-id",
+      "name": "Dr. Alejandro Torres",
+      "registration": "MN 112233"
+    },
+    "dateHour": "2027-03-15T10:00:00.000Z",
+    "duration": 30,
+    "headquarter": {
+      "name": "Sede Central",
+      "address": "Av. Corrientes 3247, CABA"
+    },
+    "procedure": {
+      "code": "CARD01",
+      "name": "Cardiología"
+    },
+    "state": "CONFIRMED",
+    "historicalState": [],
+    "cost": 0
+  },
+  {
+    "patient": {
+      "id": "patient-user-id",
+      "userId": "patient-user-id",
+      "name": "Manuel Acero"
+    },
+    "doctor": {
+      "id": "doctor-user-id-2",
+      "userId": "doctor-user-id-2",
+      "name": "Dra. María González",
+      "registration": "MN 445566"
+    },
+    "dateHour": "2027-04-08T16:30:00.000Z",
+    "duration": 30,
+    "headquarter": {
+      "name": "Sede Palermo",
+      "address": "Thames 1950, CABA"
+    },
+    "procedure": {
+      "code": "DERM01",
+      "name": "Dermatología"
+    },
+    "state": "RESERVED",
+    "historicalState": [],
+    "cost": 1500
+  },
+  {
+    "patient": {
+      "id": "patient-user-id",
+      "userId": "patient-user-id",
+      "name": "Manuel Acero"
+    },
+    "doctor": {
+      "id": "doctor-user-id",
+      "userId": "doctor-user-id",
+      "name": "Dr. Alejandro Torres",
+      "registration": "MN 112233"
+    },
+    "dateHour": "2026-05-20T11:00:00.000Z",
+    "duration": 45,
+    "headquarter": {
+      "name": "Sede Norte",
+      "address": "Av. Cabildo 1545, CABA"
+    },
+    "procedure": {
+      "code": "NEURO01",
+      "name": "Neurología"
+    },
+    "state": "DONE",
+    "historicalState": [],
+    "cost": 0
+  },
+  {
+    "patient": {
+      "id": "patient-user-id",
+      "userId": "patient-user-id",
+      "name": "Manuel Acero"
+    },
+    "doctor": {
+      "id": "doctor-user-id-2",
+      "userId": "doctor-user-id-2",
+      "name": "Dra. María González",
+      "registration": "MN 445566"
+    },
+    "dateHour": "2026-04-10T09:00:00.000Z",
+    "duration": 30,
+    "headquarter": {
+      "name": "Sede Palermo",
+      "address": "Thames 1950, CABA"
+    },
+    "procedure": {
+      "code": "PED01",
+      "name": "Pediatría"
+    },
+    "state": "CANCELED",
+    "historicalState": [
+      {
+        "dateHour": "2026-04-01T08:00:00.000Z",
+        "state": "RESERVED",
+        "reason": "Cancelado por el paciente."
+      }
+    ],
+    "cost": 1400
+  }
+]

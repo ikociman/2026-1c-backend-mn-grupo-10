@@ -30,13 +30,14 @@ class NotificationsService {
         return notifications.map(n => NotificationResponse.fromNotification(n));
     }
 
-    createNotification(receiverId, message, procedureName) {
+    createNotification(receiverId, message, procedureName, type = 'general') {
         const notification = new Notification(
             null,
             receiverId,
             NOTIFICATIONS_UNREAD,
             message,
-            procedureName
+            procedureName,
+            type
         );
 
         return this.notificationsRepository.save(notification)
@@ -90,7 +91,7 @@ class NotificationsService {
         const reminderMessage = `You have appointments tomorrow ${tomorrowDate}`;
 
         if (await this.hasAppointmentsTomorrow(userId) && !(await this.notificationsRepository.hasNotificationWithMessage(userId, reminderMessage))) {
-            await this.createNotification(userId, reminderMessage);
+            await this.createNotification(userId, reminderMessage, null, 'appointment_reminder');
         }
     }
 }

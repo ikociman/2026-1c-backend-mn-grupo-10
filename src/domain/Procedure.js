@@ -1,10 +1,12 @@
 class Procedure {
-    constructor(id, code, name, minutesDuration, cost) {
+    constructor(id, code, name, minutesDuration, cost, imageUrl, description = '') {
         this.id = id;
         this.code = code;
         this.name = name;
         this.minutesDuration = minutesDuration;
         this.cost = cost;
+        this.imageUrl = imageUrl;
+        this.description = description;
     }
 
     getId() {
@@ -37,6 +39,22 @@ class Procedure {
 
     setCost(cost) {
         this.cost = cost;
+    }
+
+    getImageUrl() {
+        return this.imageUrl;
+    }
+
+    setImageUrl(imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    getDescription() {
+        return this.description;
+    }
+
+    setDescription(description) {
+        this.description = description;
     }
 }
 module.exports = Procedure;

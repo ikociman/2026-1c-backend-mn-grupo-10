@@ -40,7 +40,8 @@ class AppointmentRepository {
             },
             {
                 code: dao.procedure.code,
-                name: dao.procedure.name
+                name: dao.procedure.name,
+                description: dao.procedure.name
             },
             dao.state,
             dao.historicalState || [],

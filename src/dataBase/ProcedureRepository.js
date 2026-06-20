@@ -1,4 +1,4 @@
-const { NotFoundException, BadRequestException } = require("../exception/HttpException");
+const { NotFoundException, BadRequestException, ConflictException } = require("../exception/HttpException");
 const Procedure = require("../domain/Procedure");
 const ProcedureModel = require("../dataBase/model/ProcedureDAO");
 
@@ -31,7 +31,9 @@ class ProcedureRepository {
             procedureDoc.code,
             procedureDoc.name,
             procedureDoc.minutesDuration,
-            procedureDoc.cost
+            procedureDoc.cost,
+            procedureDoc.imageUrl,
+            procedureDoc.description
         );
 
     }
@@ -55,11 +57,13 @@ class ProcedureRepository {
         const proceduresDocs = await ProcedureModel.find(mongoQuery).exec()//.lean();
 
         return proceduresDocs.map(doc => new Procedure(
-            doc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+            doc._id,
             doc.code,
             doc.name,
             doc.minutesDuration,
-            doc.cost
+            doc.cost,
+            doc.imageUrl,
+            doc.description
         ));
 
     }
@@ -80,13 +84,15 @@ class ProcedureRepository {
                 savedDoc.code,
                 savedDoc.name,
                 savedDoc.minutesDuration,
-                savedDoc.cost
+                savedDoc.cost,
+                savedDoc.imageUrl,
+                savedDoc.description
             );
         } catch (error) {
             if (error.code === 11000) {
-                throw new BadRequestException("Procedure code already in use");
+                throw new ConflictException("Procedure code already in use");
             } else {
-                throw new Error(error.message);
+                throw error;
             }
         }
     }
@@ -103,7 +109,7 @@ class ProcedureRepository {
             return true;
 
         } catch (error) {
-            throw new Error(`Delete error: ${error.message}`);
+            throw error;
         }
     }
 
@@ -121,11 +127,13 @@ class ProcedureRepository {
             if (!updatedDoc) throw new NotFoundException(`Procedure ${code} not found`);
 
             return new Procedure(
-                updatedDoc._id, //TODO: ver si usamos el ID aparte del code, en la BD se guarda bien igual
+                updatedDoc._id,
                 updatedDoc.code,
                 updatedDoc.name,
                 updatedDoc.minutesDuration,
-                updatedDoc.cost
+                updatedDoc.cost,
+                updatedDoc.imageUrl,
+                updatedDoc.description
             );
         } catch (error) {
             if (error.code === 11000) {

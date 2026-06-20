@@ -1,0 +1,24 @@
+[
+  {
+    "_id": "patient-user-id",
+    "userId": "patient-user-id",
+    "document": "12345678",
+    "name": "Manuel Acero",
+    "healthInsurance": {
+      "id": "HI-001",
+      "name": "Swiss Medical"
+    },
+    "plan": {
+      "id": "PLAN-001",
+      "name": "Plan Oro",
+      "procedureCoverages": [
+        { "procedureCode": "CARD01", "level": "TOTAL" },
+        { "procedureCode": "PED01",  "level": "PARTIAL" },
+        { "procedureCode": "NEURO01","level": "TOTAL" },
+        { "procedureCode": "DERM01", "level": "PARTIAL" },
+        { "procedureCode": "TRAU01", "level": "NOT_COVERED" },
+        { "procedureCode": "OFT01",  "level": "TOTAL" }
+      ]
+    }
+  }
+]

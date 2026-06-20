@@ -1,6 +1,6 @@
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
-const {BadRequestException, NotFoundException} = require("../exception/HttpException");
+const {BadRequestException, NotFoundException, HttpException} = require("../exception/HttpException");
 
 class NotificationsRepository {
     static instance() {
@@ -20,7 +20,9 @@ class NotificationsRepository {
                         doc.receiverId,
                         doc.state,
                         doc.message,
-                        doc.procedureName || null
+                        doc.procedureName || null,
+                        doc.type || 'general',
+                        doc.createdAt || null
                     )));
             })
             .catch(error => Promise.reject(error));
@@ -40,10 +42,15 @@ class NotificationsRepository {
                     updateNotificationsDoc.receiverId,
                     updateNotificationsDoc.state,
                     updateNotificationsDoc.message,
-                    updateNotificationsDoc.procedureName || null
+                    updateNotificationsDoc.procedureName || null,
+                    updateNotificationsDoc.type || 'general',
+                    updateNotificationsDoc.createdAt || null
                 );
             })
-            .catch(error => Promise.reject(new BadRequestException(`Update error: ${error.message}`)));
+            .catch(error => {
+                if (error instanceof HttpException) return Promise.reject(error);
+                return Promise.reject(new BadRequestException(`Update error: ${error.message}`));
+            });
     }
 
     save(notification) {
@@ -53,7 +60,8 @@ class NotificationsRepository {
                     receiverId: notification.getReceiverId(),
                     state: notification.getState(),
                     message: notification.getMessage(),
-                    procedureName: notification.getProcedureName()
+                    procedureName: notification.getProcedureName(),
+                    type: notification.getType()
                 });
 
                 return newNotification.save();
@@ -63,7 +71,9 @@ class NotificationsRepository {
                 doc.receiverId,
                 doc.state,
                 doc.message,
-                doc.procedureName || null
+                doc.procedureName || null,
+                doc.type || 'general',
+                doc.createdAt || null
             ))
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }

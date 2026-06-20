@@ -1,7 +1,6 @@
 const { z } = require('zod');
 
 const createProcedureSchema = z.object({
-
     code: z.string()
         .min(3, "Code must be at least 3 characters long")
         .max(10, "Code is too long"),
@@ -11,7 +10,10 @@ const createProcedureSchema = z.object({
         .int("Duration must be an integer")
         .positive("Duration must be greater than 0"),
     cost: z.number()
-        .nonnegative("Cost cannot be negative")
+        .nonnegative("Cost cannot be negative"),
+    imageUrl: z.string()
+        .url("imageUrl must be a valid URL"),
+    description: z.string().optional()
 });
 
 
@@ -22,7 +24,10 @@ const patchProcedureSchema = z.object({
         .int("Duration must be an integer")
         .positive("Duration must be greater than 0").optional(),
     cost: z.number()
-        .nonnegative("Cost cannot be negative").optional()
+        .nonnegative("Cost cannot be negative").optional(),
+    imageUrl: z.string()
+        .url("imageUrl must be a valid URL").optional(),
+    description: z.string().optional()
 });
 
 module.exports = {

@@ -5,6 +5,7 @@ const DoctorDao = require('../../src/dataBase/model/DoctorDao');
 const HeadquarterDao = require('../../src/dataBase/model/HeadquarterDao');
 const PatientDao = require('../../src/dataBase/model/PatientDao');
 const ProcedureDao = require('../../src/dataBase/model/ProcedureDAO');
+const NotificationsDAO = require('../../src/dataBase/model/NotificationsDAO');
 
 async function seedIntegrationData() {
     await Promise.all([
@@ -12,7 +13,8 @@ async function seedIntegrationData() {
         DoctorDao.deleteMany({}),
         HeadquarterDao.deleteMany({}),
         PatientDao.deleteMany({}),
-        ProcedureDao.deleteMany({})
+        ProcedureDao.deleteMany({}),
+        NotificationsDAO.deleteMany({})
     ]);
 
     const drJuanId = new mongoose.Types.ObjectId();
@@ -50,10 +52,10 @@ async function seedIntegrationData() {
     const patient2Id = new mongoose.Types.ObjectId();
 
     const procedureSeed = [
-        { code: cardiologyProcedureCode, name: 'Consulta Cardiologia', minutesDuration: 30, cost: 500 },
-        { code: dermatologyProcedureCode, name: 'Consulta Dermatologia', minutesDuration: 30, cost: 400 },
-        { code: orthopedicsProcedureCode, name: 'Consulta Ortopedia', minutesDuration: 45, cost: 600 },
-        { code: neurologyProcedureCode, name: 'Consulta Neurologia', minutesDuration: 30, cost: 550 }
+        { code: cardiologyProcedureCode, name: 'Consulta Cardiologia', minutesDuration: 30, cost: 500, imageUrl: 'https://example.com/cardiology.jpg' },
+        { code: dermatologyProcedureCode, name: 'Consulta Dermatologia', minutesDuration: 30, cost: 400, imageUrl: 'https://example.com/dermatology.jpg' },
+        { code: orthopedicsProcedureCode, name: 'Consulta Ortopedia', minutesDuration: 45, cost: 600, imageUrl: 'https://example.com/orthopedics.jpg' },
+        { code: neurologyProcedureCode, name: 'Consulta Neurologia', minutesDuration: 30, cost: 550, imageUrl: 'https://example.com/neurology.jpg' }
     ];
     await HeadquarterDao.insertMany([
         { _id: headquarter1Id, name: headquarter1.name, address: headquarter1.address },
@@ -139,6 +141,13 @@ async function seedIntegrationData() {
     ];
     await DoctorDao.insertMany(doctorSeed);
 
+    const notif1Id = new mongoose.Types.ObjectId();
+    const notif2Id = new mongoose.Types.ObjectId();
+    await NotificationsDAO.insertMany([
+        { _id: notif1Id, receiverId: patient1UserId, state: 'UNREAD', message: 'Recordatorio de turno', procedureName: 'Cardiología', type: 'appointment_reminder' },
+        { _id: notif2Id, receiverId: patient1UserId, state: 'READ', message: 'Tu turno fue confirmado', procedureName: null, type: 'general' }
+    ]);
+
     const procedure1 = procedureSeed[0];
     const procedure2 = procedureSeed[1];
 
@@ -205,7 +214,9 @@ async function seedIntegrationData() {
         patient1Id: patient1.id,
         patient2Id: patient2.id,
         patient1UserId,
-        patient2UserId
+        patient2UserId,
+        notif1Id,
+        notif2Id
     };
 }
 

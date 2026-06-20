@@ -1,0 +1,84 @@
+const { describe, expect, test, beforeEach } = require('@jest/globals');
+const supertest = require('supertest');
+const app = require('../../src/app');
+const { seedIntegrationData } = require('../seed/integrationSeed');
+
+describe('Schedule integration test', () => {
+    let request;
+    let drJuanId;
+    let sanatorio123Id;
+    let cardiologyProcedureCode;
+    let missingProcedureCode;
+    let patient1UserId;
+
+    // 2099-12-14 is a Monday — Dr. Juan has MONDAY availability 09:00-17:00
+    const mondayDate = '2099-12-14';
+
+    beforeEach(async () => {
+        request = supertest(app);
+        const seeded = await seedIntegrationData();
+        drJuanId = seeded.drJuanId;
+        sanatorio123Id = seeded.sanatorio123Id;
+        cardiologyProcedureCode = seeded.cardiologyProcedureCode;
+        missingProcedureCode = seeded.missingProcedureCode;
+        patient1UserId = seeded.patient1UserId;
+    });
+
+    describe('GET /schedules/slots', () => {
+        test('Should return 400 when x-user-id header is missing', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}`)
+                .expect(400);
+            expect(res.body.message).toBe('x-user-id header is required');
+        });
+
+        test('Should return 400 when procedureCode is missing', async () => {
+            const res = await request
+                .get(`/schedules/slots?date=${mondayDate}`)
+                .set('x-user-id', patient1UserId)
+                .expect(400);
+            expect(res.body.message).toBe('Validation failed');
+        });
+
+        test('Should return 400 when date is missing', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}`)
+                .set('x-user-id', patient1UserId)
+                .expect(400);
+            expect(res.body.message).toBe('Validation failed');
+        });
+
+        test('Should return available slots for a valid Monday', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}`)
+                .set('x-user-id', patient1UserId)
+                .expect(200);
+            expect(Array.isArray(res.body)).toBe(true);
+            expect(res.body.length).toBeGreaterThan(0);
+        });
+
+        test('Should filter slots by doctorId', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}&doctorId=${drJuanId.toString()}`)
+                .set('x-user-id', patient1UserId)
+                .expect(200);
+            expect(Array.isArray(res.body)).toBe(true);
+            expect(res.body.every(s => s.doctor.id === drJuanId.toString())).toBe(true);
+        });
+
+        test('Should filter slots by headquarterId', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}&headquarterId=${sanatorio123Id}`)
+                .set('x-user-id', patient1UserId)
+                .expect(200);
+            expect(Array.isArray(res.body)).toBe(true);
+        });
+
+        test('Should return 404 when procedure does not exist', async () => {
+            await request
+                .get(`/schedules/slots?procedureCode=${missingProcedureCode}&date=${mondayDate}`)
+                .set('x-user-id', patient1UserId)
+                .expect(404);
+        });
+    });
+});

@@ -37,12 +37,14 @@
  */
 
 class NotificationResponse {
-    constructor(id, receiverId, state, message, procedureName) {
+    constructor(id, receiverId, state, message, procedureName, type, createdAt) {
         this.id = id;
         this.receiverId = receiverId;
         this.state = state;
         this.message = message;
         this.procedureName = procedureName;
+        this.type = type;
+        this.createdAt = createdAt;
     }
 
     static fromNotification(notification) {
@@ -51,7 +53,9 @@ class NotificationResponse {
             notification.getReceiverId(),
             notification.getState(),
             notification.getMessage(),
-            notification.getProcedureName()
+            notification.getProcedureName(),
+            notification.getType(),
+            notification.getCreatedAt()
         );
     }
 }

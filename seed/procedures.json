@@ -1,0 +1,50 @@
+[
+  {
+    "code": "CARD01",
+    "name": "Cardiología",
+    "minutesDuration": 30,
+    "cost": 3500,
+    "imageUrl": "https://cardiovaschn.com/wp-content/uploads/2021/08/servicios_cardiologia.jpg",
+    "description": "Diagnóstico y tratamiento del corazón y sistema cardiovascular."
+  },
+  {
+    "code": "PED01",
+    "name": "Pediatría",
+    "minutesDuration": 30,
+    "cost": 2800,
+    "imageUrl": "https://images.unsplash.com/photo-1584515933487-779824d29309?w=400&h=280&fit=crop",
+    "description": "Atención integral para bebés, niños y adolescentes."
+  },
+  {
+    "code": "NEURO01",
+    "name": "Neurología",
+    "minutesDuration": 45,
+    "cost": 4500,
+    "imageUrl": "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=280&fit=crop",
+    "description": "Estudio y tratamiento del sistema nervioso central y periférico."
+  },
+  {
+    "code": "DERM01",
+    "name": "Dermatología",
+    "minutesDuration": 30,
+    "cost": 3000,
+    "imageUrl": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=280&fit=crop",
+    "description": "Diagnóstico y tratamiento de enfermedades de la piel."
+  },
+  {
+    "code": "TRAU01",
+    "name": "Traumatología",
+    "minutesDuration": 40,
+    "cost": 3800,
+    "imageUrl": "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=280&fit=crop",
+    "description": "Diagnóstico y tratamiento de lesiones del aparato locomotor."
+  },
+  {
+    "code": "OFT01",
+    "name": "Oftalmología",
+    "minutesDuration": 30,
+    "cost": 3200,
+    "imageUrl": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=280&fit=crop",
+    "description": "Cuidado integral de la salud visual y ocular."
+  }
+]

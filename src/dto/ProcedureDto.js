@@ -9,6 +9,7 @@
  *         - name
  *         - minutesDuration
  *         - cost
+ *         - imageUrl
  *       properties:
  *         code:
  *           type: string
@@ -22,6 +23,12 @@
  *         cost:
  *           type: number
  *           description: Procedure cost
+ *         imageUrl:
+ *           type: string
+ *           description: URL of the procedure image
+ *         description:
+ *           type: string
+ *           description: Short description of the procedure
  *     UpdateProcedureRequest:
  *       type: object
  *       properties:
@@ -34,6 +41,12 @@
  *         cost:
  *           type: number
  *           description: Procedure cost
+ *         imageUrl:
+ *           type: string
+ *           description: URL of the procedure image
+ *         description:
+ *           type: string
+ *           description: Short description of the procedure
  *     ProcedureResponse:
  *       type: object
  *       properties:
@@ -47,15 +60,21 @@
  *           type: integer
  *         cost:
  *           type: number
+ *         imageUrl:
+ *           type: string
+ *         description:
+ *           type: string
  */
 
 class ProcedureResponse {
-    constructor(id, code, name, durationMinutes, cost) {
+    constructor(id, code, name, durationMinutes, cost, imageUrl, description) {
         this.id = id;
         this.code = code;
         this.name = name;
         this.durationMinutes = durationMinutes;
         this.cost = cost;
+        this.imageUrl = imageUrl;
+        this.description = description;
     }
 
     static fromProcedure(procedure) {
@@ -64,7 +83,9 @@ class ProcedureResponse {
             procedure.getCode(),
             procedure.getName(),
             procedure.getMinutesDuration(),
-            procedure.getCost()
+            procedure.getCost(),
+            procedure.getImageUrl(),
+            procedure.getDescription()
         );
     }
 }

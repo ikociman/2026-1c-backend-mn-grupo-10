@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Sede Central",
+    "address": "Av. Corrientes 3247, CABA"
+  },
+  {
+    "name": "Sede Norte",
+    "address": "Av. Cabildo 1545, CABA"
+  },
+  {
+    "name": "Sede Palermo",
+    "address": "Thames 1950, CABA"
+  }
+]

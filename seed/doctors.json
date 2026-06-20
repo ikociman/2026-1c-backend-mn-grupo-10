@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "doctor-user-id",
+    "userId": "doctor-user-id",
+    "registration": "MN 112233",
+    "name": "Dr. Alejandro Torres",
+    "proceduresCodes": ["CARD01", "NEURO01"],
+    "headquartersIds": ["hq-central", "hq-norte"],
+    "availabilities": [
+      { "weekDay": "MONDAY",    "startTime": "09:00", "endTime": "17:00", "headquarterId": "hq-central" },
+      { "weekDay": "WEDNESDAY", "startTime": "09:00", "endTime": "17:00", "headquarterId": "hq-central" },
+      { "weekDay": "FRIDAY",    "startTime": "09:00", "endTime": "13:00", "headquarterId": "hq-norte" }
+    ]
+  },
+  {
+    "userId": "doctor-user-id-2",
+    "registration": "MN 445566",
+    "name": "Dra. María González",
+    "proceduresCodes": ["PED01", "DERM01"],
+    "headquartersIds": ["hq-palermo"],
+    "availabilities": [
+      { "weekDay": "TUESDAY",   "startTime": "10:00", "endTime": "18:00", "headquarterId": "hq-palermo" },
+      { "weekDay": "THURSDAY",  "startTime": "10:00", "endTime": "18:00", "headquarterId": "hq-palermo" }
+    ]
+  }
+]

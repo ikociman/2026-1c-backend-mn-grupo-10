@@ -3,12 +3,16 @@ class Notification {
                 receiverId,
                 state,
                 message,
-                procedureName) {
+                procedureName,
+                type = 'general',
+                createdAt = null) {
         this.id = id;
         this.receiverId = receiverId;
         this.state = state;
         this.message = message;
         this.procedureName = procedureName;
+        this.type = type;
+        this.createdAt = createdAt;
     }
 
     getProcedureName(){
@@ -47,6 +51,18 @@ class Notification {
 
     setMessage(message) {
         this.message = message;
+    }
+
+    getType() {
+        return this.type;
+    }
+
+    setType(type) {
+        this.type = type;
+    }
+
+    getCreatedAt() {
+        return this.createdAt;
     }
 
 }
