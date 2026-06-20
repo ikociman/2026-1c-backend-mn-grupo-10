@@ -20,6 +20,10 @@ class HeadquarterService {
         return this.headquarterRepository.getHeadquarterByName(name)
     }
 
+    getAllHeadquarters() {
+        return this.headquarterRepository.getAllHeadquarters();
+    }
+
     async validateHeadquartersIds(headquartersIds) {
         await Promise.all(
             headquartersIds.map(id => this.headquarterRepository.getHeadquarterById(id))

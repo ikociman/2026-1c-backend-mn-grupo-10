@@ -151,6 +151,15 @@ class AvailabilityService {
         });
     }
 
+    findMatchingHeadquarterId(doctor, headquarter, timeSlot) {
+        const availability = doctor.availabilities.find(availability => {
+            const availabilityHqId = availability.headquarterId;
+            const matchesHeadquarter = !headquarter || availabilityHqId === headquarter.id;
+            return matchesHeadquarter && this.containsTimeSlot(availability, timeSlot);
+        });
+        return availability ? availability.headquarterId : null;
+    }
+
     containsTimeSlot(availability, timeSlot) {
         return availability.weekDay === timeSlot.weekDay &&
             availability.startTime <= timeSlot.startTime &&

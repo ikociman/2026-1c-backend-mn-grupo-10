@@ -332,6 +332,11 @@ class AppointmentService {
         return this.availabilityService.isAvailable(doctor, headquarter, availabilitySlot)
             && (await this.isValidAppointment(doctor, timeSlot.start, durationMinutes, existingAppointments));
     }
+
+    getAvailabilityHeadquarterId(doctor, headquarter, timeSlot) {
+        const availabilitySlot = this.availabilitySlotFromRangeSlot(timeSlot);
+        return this.availabilityService.findMatchingHeadquarterId(doctor, headquarter, availabilitySlot);
+    }
 }
 
 module.exports = AppointmentService

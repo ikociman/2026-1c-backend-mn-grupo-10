@@ -29,6 +29,11 @@ class HeadquarterRepository {
         return this.mapHeadquarter(headquarter);
     }
 
+    async getAllHeadquarters() {
+        const headquarters = await this.model.find().lean();
+        return headquarters.map(doc => this.mapHeadquarter(doc));
+    }
+
     async getHeadquarterByName(name) {
         const headquarter = await this.model.findOne({ name }).lean();
         if (!headquarter) {

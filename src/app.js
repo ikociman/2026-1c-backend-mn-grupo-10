@@ -9,6 +9,9 @@ const swaggerController = SwaggerController.instance();
 
 const app = express();
 app.use(express.json());
+app.use(cors({
+    origin: "http://localhost:5173"
+}))
 app.use(router);
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerController.getSpec()));
 app.get('/swagger.json', (req, res) => swaggerController.getDocs(req, res));

@@ -32,6 +32,11 @@ class DoctorService {
             .then(doctor => DoctorResponse.fromDoctor(doctor));
     }
 
+    async getAllDoctors() {
+        return this.doctorRepository.getAllDoctors()
+            .then(doctors => doctors.map(doctor => DoctorResponse.fromDoctor(doctor)));
+    }
+
     async updateDoctor(doctor) {
         return this.doctorRepository.updateDoctor(doctor)
             .then(doctor => DoctorResponse.fromDoctor(doctor));

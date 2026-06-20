@@ -119,17 +119,20 @@ class ScheduleService {
             queryTo
         );
         const results = await Promise.all(
-            slots.map(async (slot) =>
-                (await this.appointmentService.isAvailable(doctor, headquarter, slot, doctorAppointments))
-                    ? this.createSlot(
-                          doctor,
-                          cost,
-                          procedure,
-                          slot.start,
-                          headquarter
-                      )
-                    : null
-            )
+            slots.map(async (slot) => {
+                const isAvail = await this.appointmentService.isAvailable(doctor, headquarter, slot, doctorAppointments);
+                if (!isAvail) return null;
+
+                let slotHeadquarter = headquarter;
+                if (!slotHeadquarter) {
+                    const hqId = this.appointmentService.getAvailabilityHeadquarterId(doctor, null, slot);
+                    if (hqId) {
+                        slotHeadquarter = await this.headquarterService.getHeadquarter(hqId);
+                    }
+                }
+
+                return this.createSlot(doctor, cost, procedure, slot.start, slotHeadquarter);
+            })
         );
         return results.filter((dto) => dto != null);
     }
