@@ -15,7 +15,7 @@ class UserRepository {
 
     async findByEmail(email) {
         // Si no lo encuentra se maneja el error generico de mongo
-        return await this.model.findOne({ email });
+        return await this.model.findOne({ email }).populate('profileId');
     }
 
     async findById(id) {

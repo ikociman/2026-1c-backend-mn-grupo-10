@@ -98,7 +98,7 @@ class DoctorController {
         try {
             const body = req.body
             //const id = req.params.doctorId
-            const id = req.user.userId
+            const id = req.user.id
             const result = postAvailabilitySchema.safeParse(body)
             if (result.error) {
                 const formattedErrors = formatZodErrors(result.error.issues);
@@ -170,7 +170,7 @@ class DoctorController {
     patchAvailability(req, res, next) {
         try {
             const body = req.body;
-            const doctorId = req.user.userId;
+            const doctorId = req.user.id;
 
             const urlParamsResult = availabilityUrlParamsSchema.safeParse(req.params);
             if (urlParamsResult.error) {
@@ -241,7 +241,7 @@ class DoctorController {
     deleteAvailability(req, res, next) {
         try {
 
-            const doctorId = req.user.userId
+            const doctorId = req.user.id
 
             const urlParamsResult = availabilityUrlParamsSchema.safeParse(req.params);
             if (urlParamsResult.error) {

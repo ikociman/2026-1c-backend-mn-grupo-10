@@ -69,10 +69,12 @@ class AppointmentController {
 
     patchAppointment(req, res, next) {
         try {
-            const userId = req.headers['x-user-id'];
+            const userId = req.user.userId;
+            /*
             if (!userId) {
                 return next(new BadRequestException("x-user-id header is required"));
             }
+                */
 
             const validatedData = patchAppointmentSchema.safeParse(req.body);
             if (validatedData.error) {
@@ -190,12 +192,13 @@ class AppointmentController {
             }
 
             const appointmentId = req.params.appointmentId;
-            const userId = req.headers['x-user-id'];
+            const userId = req.user.userId;
 
+            /*
             if (!userId) {
                 return next(new BadRequestException("Missing user id."))
             }
-
+            */
             const { reason } = validatedData.data;
 
             return this.appointmentService
@@ -270,7 +273,7 @@ class AppointmentController {
             const { doctorId, startDate, endDate, state, procedureCode } = validatedQuery.data;
 
             return this.appointmentService
-                .getAppointments(doctorId, req.userId, startDate, endDate, state, procedureCode)
+                .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode)
                 .then(appointments => res.status(200).json(appointments))
                 .catch(next);
         } catch (error) {
@@ -328,7 +331,7 @@ class AppointmentController {
 
             const appointmentData = {
                 ...result.data,
-                patientId: req.user.userId
+                patientId: req.user.id
             };
 
             this.appointmentService.createAppointment(appointmentData)
@@ -398,10 +401,14 @@ class AppointmentController {
 
     getAvailableAppointments(req, res, next) {
         try {
-            const userId = req.headers['x-user-id'];
+            const userId = req.user.userId;
+
+            //TODO: ver de agregar error 403 si el que intenta obtener los slots es un doctor y no un paciente
+            /*
             if (!userId) {
                 return next(new BadRequestException("x-user-id header is required"));
             }
+            */
 
             const validatedQuery = getAvailableAppointmentsSchema.safeParse(req.query);
 
