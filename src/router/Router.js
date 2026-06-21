@@ -21,7 +21,7 @@ const userController = UserController.instance();
 
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
-router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
+router.route("/doctors/:id").get(verificarToken, (req, res, next) => doctorController.getDoctor(req, res, next));
 router.route("/doctors/availabilities").post(verificarToken, (req, res, next) => { doctorController.postAvailability(req, res, next) });
 router.route("/doctors/availabilities/:availabilityWeekDay/:availabilityStartTime").patch(verificarToken, (req, res, next) => doctorController.patchAvailability(req, res, next));
 router.route("/doctors/availabilities/:availabilityWeekDay/:availabilityStartTime").delete(verificarToken, (req, res, next) => doctorController.deleteAvailability(req, res, next));
@@ -33,14 +33,14 @@ router.route("/appointments/:appointmentId").get(verificarToken, (req, res, next
 router.route("/appointments/:appointmentId").patch(verificarToken, (req, res, next) => appointmentController.patchAppointment(req, res, next));
 router.route("/appointments/:appointmentId").delete(verificarToken, (req, res, next) => appointmentController.deleteAppointment(req, res, next))
 
-router.route("/procedures").get((req, res, next) => procedureController.getProcedures(req, res, next));
-router.route("/procedures/:code").get((req, res, next) => procedureController.getProcedure(req, res, next));
-router.route("/procedures").post((req, res, next) => procedureController.postProcedure(req, res, next));
-router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
-router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
+router.route("/procedures").get(verificarToken, (req, res, next) => procedureController.getProcedures(req, res, next));
+router.route("/procedures/:code").get(verificarToken, (req, res, next) => procedureController.getProcedure(req, res, next));
+router.route("/procedures").post(verificarToken, (req, res, next) => procedureController.postProcedure(req, res, next));
+router.route("/procedures/:code").patch(verificarToken, (req, res, next) => procedureController.patchProcedure(req, res, next));
+router.route("/procedures/:code").delete(verificarToken, (req, res, next) => procedureController.deleteProcedure(req, res, next));
 
-router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
-router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
+router.route("/notifications").get(verificarToken, (req, res, next) => notificationsController.getNotifications(req, res, next));
+router.route("/notifications/:notificationId").patch(verificarToken, (req, res, next) => notificationsController.patchNotification(req, res, next));
 
 router.route("/login").post((req, res, next) => authController.login(req, res, next));
 router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));

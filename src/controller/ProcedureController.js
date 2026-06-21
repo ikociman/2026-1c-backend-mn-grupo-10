@@ -120,6 +120,9 @@ class ProcedureController {
      */
     postProcedure(req, res, next) {
         try {
+            if (req.user.role != "Doctor") {
+                throw new BadRequestException("Only Doctors can modify procedures")
+            }
             const body = req.body
             const result = createProcedureSchema.safeParse(body)
             if (result.error) {
@@ -176,6 +179,10 @@ class ProcedureController {
      */
     patchProcedure(req, res, next) {
         try {
+
+            if (req.user.role != "Doctor") {
+                throw new BadRequestException("Only Doctors can modify procedures")
+            }
             const code = req.params.code
             const body = req.body;
 
@@ -220,6 +227,10 @@ class ProcedureController {
      */
     deleteProcedure(req, res, next) {
         try {
+
+            if (req.user.role != "Doctor") {
+                throw new BadRequestException("Only Doctors can modify procedures")
+            }
             const code = req.params.code
 
             this.procedureService.deleteProcedure(code)

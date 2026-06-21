@@ -8,8 +8,8 @@ const formatZodErrors = require("../utils/zodFormatError");
 const { BadRequestException } = require("../exception/HttpException");
 const { NotificationResponse } = require("../dto/NotificationsDto");
 
-class NotificationsController{
-    constructor({notificationsService = NotificationsService.instance()} = {}) {
+class NotificationsController {
+    constructor({ notificationsService = NotificationsService.instance() } = {}) {
         this.notificationsService = notificationsService;
     }
 
@@ -51,10 +51,11 @@ class NotificationsController{
      */
     async getNotifications(req, res, next) {
         try {
-            const userId = req.headers['x-user-id'];
+            const userId = req.user.userId;
+            /*
             if (!userId) {
                 return next(new BadRequestException("x-user-id header is required"));
-            }
+            }*/
 
             const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
             if (validatedQuery.error) {
@@ -71,7 +72,7 @@ class NotificationsController{
         }
     }
 
-    static instance(){
+    static instance() {
         this._instance ||= new this();
         return this._instance;
     }
