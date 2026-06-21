@@ -22,9 +22,9 @@ const userController = UserController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
-router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { doctorController.postAvailability(req, res, next) });
-router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => doctorController.patchAvailability(req, res, next));
-router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
+router.route("/doctors/availabilities").post(verificarToken, (req, res, next) => { doctorController.postAvailability(req, res, next) });
+router.route("/doctors/availabilities/:availabilityWeekDay/:availabilityStartTime").patch(verificarToken, (req, res, next) => doctorController.patchAvailability(req, res, next));
+router.route("/doctors/availabilities/:availabilityWeekDay/:availabilityStartTime").delete(verificarToken, (req, res, next) => doctorController.deleteAvailability(req, res, next));
 
 router.route("/appointments").get(verificarToken, (req, res, next) => appointmentController.getAppointments(req, res, next));
 router.route("/appointments/available").get((req, res, next) => appointmentController.getAvailableAppointments(req, res, next));

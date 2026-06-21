@@ -326,13 +326,10 @@ class AppointmentController {
                 throw new BadRequestException("Validation failed", formattedErrors)
             }
 
-
             const appointmentData = {
                 ...result.data,
                 patientId: req.user.userId
             };
-
-            console.log(appointmentData)
 
             this.appointmentService.createAppointment(appointmentData)
                 .then(appointment => res.status(201)

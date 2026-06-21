@@ -26,7 +26,7 @@ class AuthService {
         }
 
         const payload = {
-            userId: user._id,
+            userId: user.profileId,
             role: user.role
         };
 
@@ -36,7 +36,7 @@ class AuthService {
 
         return {
             token,
-            user: { id: user._id, email: user.email, role: user.role }
+            user: { id: user.profileId, email: user.email, role: user.role }
         };
     }
 }
