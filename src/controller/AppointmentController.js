@@ -3,14 +3,14 @@ const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchem
     getAvailableAppointmentsSchema
 } = require('../utils/AppointmentsSchema')
 const formatZodErrors = require("../utils/zodFormatError");
-const {BadRequestException} = require("../exception/HttpException");
+const { BadRequestException } = require("../exception/HttpException");
 
 class AppointmentController {
-    constructor({appointmentService = AppointmentService.instance()} = {}) {
+    constructor({ appointmentService = AppointmentService.instance() } = {}) {
         this.appointmentService = appointmentService;
     }
 
-    static instance(){
+    static instance() {
         this._instance ||= new this();
         return this._instance;
     }
@@ -87,7 +87,7 @@ class AppointmentController {
                 .updateAppointment(appointmentId, changes, userId)
                 .then(data => res.status(200).json(data))
                 .catch(next);
-        } catch(error) {
+        } catch (error) {
             next(error);
         }
     }
@@ -121,13 +121,13 @@ class AppointmentController {
      */
 
     getAppointment(req, res, next) {
-        try{
+        try {
             const appointmentId = req.params.appointmentId;
             return this.appointmentService
                 .getAppointment(appointmentId)
                 .then(appointments => res.status(200).json(appointments))
                 .catch(next);
-        }catch(error){
+        } catch (error) {
             next(error);
         }
     }
@@ -182,7 +182,7 @@ class AppointmentController {
      */
 
     deleteAppointment(req, res, next) {
-        try{
+        try {
             const validatedData = deleteAppointmentSchema.safeParse(req.body);
             if (validatedData.error) {
                 const formattedErrors = formatZodErrors(validatedData.error.issues);
@@ -192,7 +192,7 @@ class AppointmentController {
             const appointmentId = req.params.appointmentId;
             const userId = req.headers['x-user-id'];
 
-            if(!userId){
+            if (!userId) {
                 return next(new BadRequestException("Missing user id."))
             }
 
@@ -202,7 +202,7 @@ class AppointmentController {
                 .deleteAppointment(appointmentId, reason, userId)
                 .then(() => res.status(204).json({}))
                 .catch(next);
-        } catch(error) {
+        } catch (error) {
             next(error);
         }
     }
@@ -259,22 +259,23 @@ class AppointmentController {
      */
 
     getAppointments(req, res, next) {
-        try{
-        const validatedQuery = getAppointmentsQuerySchema.safeParse(req.query);
+        try {
+            const validatedQuery = getAppointmentsQuerySchema.safeParse(req.query);
 
-        if (validatedQuery.error) {
-            const formattedErrors = formatZodErrors(validatedQuery.error.issues);
-            return next(new BadRequestException("Validation failed", formattedErrors));
+            if (validatedQuery.error) {
+                const formattedErrors = formatZodErrors(validatedQuery.error.issues);
+                return next(new BadRequestException("Validation failed", formattedErrors));
+            }
+
+            const { doctorId, startDate, endDate, state, procedureCode } = validatedQuery.data;
+
+            return this.appointmentService
+                .getAppointments(doctorId, req.userId, startDate, endDate, state, procedureCode)
+                .then(appointments => res.status(200).json(appointments))
+                .catch(next);
+        } catch (error) {
+            next(error);
         }
-
-        const {doctorId, patientId, startDate, endDate, state, procedureCode} = validatedQuery.data;
-
-        return this.appointmentService
-            .getAppointments(doctorId, patientId, startDate, endDate, state, procedureCode)
-            .then(appointments => res.status(200).json(appointments))
-            .catch(next);
-    } catch(error){
-        next(error);}
     }
 
     /**
@@ -317,19 +318,28 @@ class AppointmentController {
      */
 
     postAppointment(req, res, next) {
-        try{
+        try {
             const body = req.body
             const result = postAppointmentSchema.safeParse(body)
             if (result.error) {
                 const formattedErrors = formatZodErrors(result.error.issues);
                 throw new BadRequestException("Validation failed", formattedErrors)
             }
-            this.appointmentService.createAppointment(result.data)
+
+
+            const appointmentData = {
+                ...result.data,
+                patientId: req.user.userId
+            };
+
+            console.log(appointmentData)
+
+            this.appointmentService.createAppointment(appointmentData)
                 .then(appointment => res.status(201)
                     .json(appointment))
                 .catch(next)
 
-        } catch(error){
+        } catch (error) {
             next(error)
         }
     }
@@ -390,7 +400,7 @@ class AppointmentController {
      */
 
     getAvailableAppointments(req, res, next) {
-        try{
+        try {
             const userId = req.headers['x-user-id'];
             if (!userId) {
                 return next(new BadRequestException("x-user-id header is required"));
@@ -403,7 +413,7 @@ class AppointmentController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const {procedureCode, doctorId, headquarterId, date} = validatedQuery.data;
+            const { procedureCode, doctorId, headquarterId, date } = validatedQuery.data;
 
             this.appointmentService.getAvailableAppointments(userId, procedureCode, doctorId,
                 headquarterId, date)
@@ -412,7 +422,7 @@ class AppointmentController {
                         .json(appointments))
                 .catch(next)
 
-        } catch(error){
+        } catch (error) {
             next(error);
         }
     }
