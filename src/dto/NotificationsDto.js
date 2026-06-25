@@ -37,21 +37,28 @@
  */
 
 class NotificationResponse {
-    constructor(id, receiverId, state, message, procedureName) {
+    constructor(id, receiverId, isUnread, procedureName,
+                type, title, description, time) {
         this.id = id;
         this.receiverId = receiverId;
-        this.state = state;
-        this.message = message;
+        this.isUnread = isUnread;
         this.procedureName = procedureName;
+        this.type = type;
+        this.title = title;
+        this.description = description;
+        this.time = time;
     }
 
     static fromNotification(notification) {
         return new NotificationResponse(
             notification.getId(),
             notification.getReceiverId(),
-            notification.getState(),
-            notification.getMessage(),
-            notification.getProcedureName()
+            notification.getIsUnread(),
+            notification.getProcedureName(),
+            notification.getType(),
+            notification.getTitle(),
+            notification.getDescription(),
+            notification.getTime()
         );
     }
 }

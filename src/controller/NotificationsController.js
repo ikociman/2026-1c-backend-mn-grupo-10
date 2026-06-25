@@ -62,9 +62,9 @@ class NotificationsController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const state = validatedQuery.data.state;
+            const isUnread = validatedQuery.data.isUnread;
 
-            const notifications = await this.notificationsService.getNotifications(userId, state);
+            const notifications = await this.notificationsService.getNotifications(userId, isUnread);
             return res.status(200).json(notifications);
         } catch (error) {
             next(error);

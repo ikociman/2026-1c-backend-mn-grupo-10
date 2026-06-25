@@ -12,15 +12,18 @@ class NotificationsRepository {
         return Promise.resolve()
             .then(() => {
                 const query = { receiverId };
-                if (state) query.state = state; // Valido que si no me llega un state, no se consulte como null.
+                if (isUnread !== undefined) query.isUnread = isUnread;
 
                 return NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
                         doc._id.toString(),
                         doc.receiverId,
-                        doc.state,
-                        doc.message,
-                        doc.procedureName || null
+                        doc.isUnread,
+                        doc.procedureName || null,
+                        doc.type,
+                        doc.title,
+                        doc.description,
+                        doc.time
                     )));
             })
             .catch(error => Promise.reject(error));
@@ -57,8 +60,11 @@ class NotificationsRepository {
             .then(() => {
                 const newNotification = new NotificationsDAO({
                     receiverId: notification.getReceiverId(),
-                    state: notification.getState(),
-                    message: notification.getMessage(),
+                    isUnread: notification.getIsUnread(),
+                    type: notification.getType(),
+                    title: notification.getTitle(),
+                    description: notification.getDescription(),
+                    time: notification.getTime(),
                     procedureName: notification.getProcedureName()
                 });
 
@@ -67,16 +73,19 @@ class NotificationsRepository {
             .then(doc => new Notification(
                 doc._id.toString(),
                 doc.receiverId,
-                doc.state,
-                doc.message,
-                doc.procedureName || null
+                doc.isUnread,
+                doc.procedureName || null,
+                doc.type,
+                doc.title,
+                doc.description,
+                doc.time
             ))
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }
 
     hasNotificationWithMessage(receiverId, message) {
         return Promise.resolve()
-            .then(() => NotificationsDAO.findOne({ receiverId, message }))
+            .then(() => NotificationsDAO.findOne({ receiverId, description }))
             .then(doc => doc !== null)
             .catch(error => Promise.reject(new BadRequestException(`Check error: ${error.message}`)));
     }
