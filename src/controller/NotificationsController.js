@@ -1,6 +1,5 @@
 const NotificationsService = require("../service/NotificationsService");
 const {
-    validateNotificationParamsSchemaUpdate,
     validateNotificationBodySchemaUpdate,
     getNotificationsQuerySchema
 } = require("../utils/NotificationsSchema");
@@ -116,13 +115,16 @@ class NotificationsController {
      *             schema:
      *               $ref: '#/components/schemas/ErrorResponse'
      */
-    async patchNotification(req, res, next) {
+    async patchNotifications(req, res, next) {
         try {
-            const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.params);
+
+            /*
+            const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.body);
             if (validatedParams.error) {
                 const formattedErrors = formatZodErrors(validatedParams.error.issues);
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
+                */
 
             const validatedBody = validateNotificationBodySchemaUpdate.safeParse(req.body);
             if (validatedBody.error) {
@@ -130,11 +132,11 @@ class NotificationsController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const notificationId = validatedParams.data.notificationId;
+            // const notificationIds = validatedParams.data.notificationIds;
             const changes = validatedBody.data;
+            const updatedNotifications = await this.notificationsService.updateNotifications(changes);
 
-            const updatedNotification = await this.notificationsService.updateNotification(notificationId, changes);
-            return res.status(200).json(updatedNotification);
+            return res.status(200).json(updatedNotifications);
         } catch (error) {
             next(error);
         }

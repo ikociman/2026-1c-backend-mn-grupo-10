@@ -8,10 +8,10 @@ const AppointmentService = require("./AppointmentService");
 
 class NotificationsService {
     constructor({
-                    notificationsRepository = NotificationsRepository.instance(),
-                    patientService = PatientService.instance(),
-                    appointmentService = AppointmentService.instance()
-                } = {}) {
+        notificationsRepository = NotificationsRepository.instance(),
+        patientService = PatientService.instance(),
+        appointmentService = AppointmentService.instance()
+    } = {}) {
         this.notificationsRepository = notificationsRepository;
         this.patientService = patientService;
         this.appointmentService = appointmentService;
@@ -43,9 +43,10 @@ class NotificationsService {
             .then(saved => NotificationResponse.fromNotification(saved));
     }
 
-    async updateNotification(notificationId, changes) {
-        const updated = await this.notificationsRepository.updateNotification(notificationId, changes);
-        return NotificationResponse.fromNotification(updated);
+    async updateNotifications(changes) {
+        // const updated = await this.notificationsRepository.updateNotifications(changes);
+        // return NotificationResponse.fromNotification(updated);
+        return await this.notificationsRepository.updateNotifications(changes);
     }
 
     tomorrowDateBounds() {

@@ -6,15 +6,21 @@ const getNotificationsQuerySchema = z.object({
 });
 
 const validateNotificationBodySchemaUpdate = z.object({
+    ids: z.array(
+        z.string().min(1, "notification Id shouldn't be empty")
+    ).min(1, "at least one Id must be send"),
     state: notificationsStateEnum
 }).strict();
 
-const validateNotificationParamsSchemaUpdate = z.object({
-    notificationId: z.string().min(1)
-})
+/*
+export const validateNotificationParamsSchemaUpdate = z.object({
+    ids: z.array(
+        z.string().min(1, "notification Id shouldn't be empty")
+    ).min(1, "at least one Id must be send")
+});
+*/
 
 module.exports = {
-    validateNotificationParamsSchemaUpdate,
     validateNotificationBodySchemaUpdate,
     getNotificationsQuerySchema
 };

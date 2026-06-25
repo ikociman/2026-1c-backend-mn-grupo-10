@@ -40,7 +40,7 @@ router.route("/procedures/:code").patch(verificarToken, (req, res, next) => proc
 router.route("/procedures/:code").delete(verificarToken, (req, res, next) => procedureController.deleteProcedure(req, res, next));
 
 router.route("/notifications").get(verificarToken, (req, res, next) => notificationsController.getNotifications(req, res, next));
-router.route("/notifications/:notificationId").patch(verificarToken, (req, res, next) => notificationsController.patchNotification(req, res, next));
+router.route("/notifications").patch(verificarToken, (req, res, next) => notificationsController.patchNotifications(req, res, next));
 
 router.route("/login").post((req, res, next) => authController.login(req, res, next));
 router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));

@@ -1,6 +1,6 @@
 const Notification = require("../domain/Notification");
 const NotificationsDAO = require("./model/NotificationsDAO");
-const {BadRequestException, NotFoundException} = require("../exception/HttpException");
+const { BadRequestException, NotFoundException } = require("../exception/HttpException");
 
 class NotificationsRepository {
     static instance() {
@@ -24,26 +24,32 @@ class NotificationsRepository {
                     )));
             })
             .catch(error => Promise.reject(error));
+    }
+
+    async updateNotifications(changes) {
+        try {
+            const result = await NotificationsDAO.updateMany(
+                { _id: { $in: changes.ids } },
+                { $set: { state: changes.state } },
+                { runValidators: true }
+            );
+
+            if (result.matchedCount === 0) {
+                throw new NotFoundException(`No notifications exist with the provided ids`);
+            }
+
+            // updateMany no devuelve los documentos actualizados (no existe returnDocument: 'after' acá).
+            return {
+                success: true,
+                updatedCount: result.modifiedCount
+            };
+
+        } catch (error) {
+            if (error instanceof NotFoundException) {
+                throw error;
+            }
+            throw new BadRequestException(`Update error: ${error.message}`);
         }
-        
-    updateNotification(notificationId, changes) {
-        return Promise.resolve()
-            .then(() => NotificationsDAO.findByIdAndUpdate(notificationId,
-                {$set: { state: changes.state }},
-                {returnDocument: 'after', runValidators: true}).lean())
-            .then(updateNotificationsDoc => {
-                if (!updateNotificationsDoc) {
-                    return Promise.reject(new NotFoundException(`Notification doesn't exist with id ${notificationId}`));
-                }
-                return new Notification(
-                    updateNotificationsDoc._id.toString(),
-                    updateNotificationsDoc.receiverId,
-                    updateNotificationsDoc.state,
-                    updateNotificationsDoc.message,
-                    updateNotificationsDoc.procedureName || null
-                );
-            })
-            .catch(error => Promise.reject(new BadRequestException(`Update error: ${error.message}`)));
     }
 
     save(notification) {
