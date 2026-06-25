@@ -56,6 +56,7 @@ class NotificationsController {
                 return next(new BadRequestException("x-user-id header is required"));
             }*/
 
+
             const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
             if (validatedQuery.error) {
                 const formattedErrors = formatZodErrors(validatedQuery.error.issues);

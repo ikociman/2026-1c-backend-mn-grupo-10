@@ -23,7 +23,7 @@ class NotificationsService {
         return this._instance;
     }
 
-    async getNotifications(receiverId, state) {
+    async getNotifications(receiverId, isUnread) {
         await this.notifyTomorrowAppointmentsForUser(receiverId);
 
         const notifications = await this.notificationsRepository.getNotifications(receiverId, isUnread);

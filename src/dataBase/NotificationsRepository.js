@@ -8,11 +8,16 @@ class NotificationsRepository {
         return this._instance;
     }
 
-    getNotifications(receiverId, state) {
+    getNotifications(receiverId, isUnread) {
         return Promise.resolve()
             .then(() => {
-                const query = { receiverId };
-                if (isUnread !== undefined) query.isUnread = isUnread;
+                const query = {
+                    receiverId
+                };
+
+                if (isUnread !== undefined) {
+                    query.isUnread = isUnread
+                };
 
                 return NotificationsDAO.find(query).lean()
                     .then(docs => docs.map(doc => new Notification(
@@ -33,7 +38,7 @@ class NotificationsRepository {
         try {
             const result = await NotificationsDAO.updateMany(
                 { _id: { $in: changes.ids } },
-                { $set: { state: changes.state } },
+                { $set: { isUnread: changes.isUnread } },
                 { runValidators: true }
             );
 

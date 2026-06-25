@@ -16,6 +16,11 @@ class ConflictException extends HttpException {
         super(message, 409);
     }
 }
+class UnauthorizedException extends HttpException {
+    constructor(message) {
+        super(message, 401);
+    }
+}
 
 class BadRequestException extends HttpException {
     constructor(message, errors = null) {
@@ -24,4 +29,4 @@ class BadRequestException extends HttpException {
     }
 }
 
-module.exports = {HttpException, NotFoundException, ConflictException, BadRequestException}
+module.exports = {HttpException, NotFoundException, ConflictException, BadRequestException, UnauthorizedException}
