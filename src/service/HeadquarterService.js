@@ -11,6 +11,10 @@ class HeadquarterService {
         return this._instance;
     }
 
+    getHeadquarters(){
+        return this.headquarterRepository.getHeadquarters()
+    }
+
     getHeadquarter(id){
         return this.headquarterRepository.getHeadquarterById(id)
     }

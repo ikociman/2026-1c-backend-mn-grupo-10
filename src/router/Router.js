@@ -10,6 +10,7 @@ const AppointmentController = require("../controller/AppointmentController");
 const ProcedureController = require("../controller/ProcedureController.js");
 const AuthController = require('../controller/AuthController');
 const UserController = require('../controller/UserController');
+const HeadquarterController = require('../controller/HeadquarterController');
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
@@ -18,9 +19,11 @@ const appointmentController = AppointmentController.instance();
 const procedureController = ProcedureController.instance();
 const authController = AuthController.instance();
 const userController = UserController.instance();
+const headquarterController = HeadquarterController.instance();
 
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
+router.route("/doctors").get(verificarToken, (req, res, next) => doctorController.getDoctors(req, res, next));
 router.route("/doctors/:id").get(verificarToken, (req, res, next) => doctorController.getDoctor(req, res, next));
 router.route("/doctors/availabilities").post(verificarToken, (req, res, next) => { doctorController.postAvailability(req, res, next) });
 router.route("/doctors/availabilities/:availabilityWeekDay/:availabilityStartTime").patch(verificarToken, (req, res, next) => doctorController.patchAvailability(req, res, next));
@@ -44,5 +47,7 @@ router.route("/notifications").patch(verificarToken, (req, res, next) => notific
 
 router.route("/login").post((req, res, next) => authController.login(req, res, next));
 router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));
+
+router.route("/headquarters").get(verificarToken, (req, res, next) => headquarterController.getHeadquarters(req, res, next));
 
 module.exports = router
