@@ -270,12 +270,21 @@ class AppointmentController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const { doctorId, startDate, endDate, state, procedureCode } = validatedQuery.data;
+            const { doctorId, patientId, startDate, endDate, state, procedureCode } = validatedQuery.data;
 
-            return this.appointmentService
-                .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode)
-                .then(appointments => res.status(200).json(appointments))
-                .catch(next);
+            if (req.user.role == "patient") {
+                return this.appointmentService
+                    .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode)
+                    .then(appointments => res.status(200).json(appointments))
+                    .catch(next);
+            } else {
+                return this.appointmentService
+                    .getAppointments(req.user.id, patientId, startDate, endDate, state, procedureCode)
+                    .then(appointments => res.status(200).json(appointments))
+                    .catch(next);
+            }
+
+
         } catch (error) {
             next(error);
         }
