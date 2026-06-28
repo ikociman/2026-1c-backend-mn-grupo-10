@@ -2,6 +2,7 @@ const { describe, expect, test, beforeAll, beforeEach } = require('@jest/globals
 const mongoose = require('mongoose');
 const supertest = require('supertest');
 const app = require('../../src/app');
+const { generateJwt } = require('../../src/utils/jwtUtils');
 const { seedIntegrationData } = require('../seed/integrationSeed');
 const NotificationsDAO = require('../../src/dataBase/model/NotificationsDAO');
 
@@ -18,6 +19,12 @@ describe('Appointment integration test', () => {
     let mariaUserId;
     let patient1Id;
     let patient2Id;
+    let patient1UserId;
+    let patient2UserId;
+    let drJuanToken;
+    let draMariaToken;
+    let patient1Token;
+    let patient2Token;
     let missingPatientId;
     let missingHeadquarterId;
     let sanatorio123Id;
@@ -43,6 +50,36 @@ describe('Appointment integration test', () => {
         mariaUserId = seeded.mariaUserId;
         patient1Id = seeded.patient1Id;
         patient2Id = seeded.patient2Id;
+        patient1UserId = seeded.patient1UserId;
+        patient2UserId = seeded.patient2UserId;
+        drJuanToken = generateJwt({
+            profileId: {
+                _id: drJuanId,
+                userId: juanUserId
+            },
+            role: 'Doctor'
+        });
+        draMariaToken = generateJwt({
+            profileId: {
+                _id: draMariaId,
+                userId: mariaUserId
+            },
+            role: 'Doctor'
+        });
+        patient1Token = generateJwt({
+            profileId: {
+                _id: patient1Id,
+                userId: patient1UserId
+            },
+            role: 'Patient'
+        });
+        patient2Token = generateJwt({
+            profileId: {
+                _id: patient2Id,
+                userId: patient2UserId
+            },
+            role: 'Patient'
+        });
         missingPatientId = seeded.missingPatientId;
         missingHeadquarterId = seeded.missingHeadquarterId;
         sanatorio123Id = seeded.sanatorio123Id;
@@ -58,15 +95,18 @@ describe('Appointment integration test', () => {
     describe('GET /appointments', () => {
         test('Should return all appointments when no filters are provided', () => {
             return request.get('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(Array.isArray(res.body)).toBe(true);
-                    expect(res.body.length).toBe(3);
+                    expect(res.body.length).toBe(2);
+                    expect(res.body.every(apt => apt.patient.id === patient1Id)).toBe(true);
                 });
         });
 
         test('Should filter appointments by procedureCode', () => {
             return request.get(`/appointments?procedureCode=${cardiologyProcedureCode}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBeGreaterThanOrEqual(1);
@@ -76,6 +116,7 @@ describe('Appointment integration test', () => {
 
         test('Should filter appointments by doctorId', () => {
             return request.get(`/appointments?doctorId=${drJuanId.toString()}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBe(2);
@@ -85,6 +126,7 @@ describe('Appointment integration test', () => {
 
         test('Should filter appointments by state', () => {
             return request.get('/appointments?state=RESERVED')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBe(1);
@@ -94,6 +136,7 @@ describe('Appointment integration test', () => {
 
         test('Should filter appointments by patientId', () => {
             return request.get(`/appointments?patientId=${patient1Id}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
                     expect(res.body.length).toBeGreaterThanOrEqual(1);
@@ -103,6 +146,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when date range is invalid', () => {
             return request.get('/appointments?startDate=2026-06-01T00:00:00Z&endDate=2026-05-01T00:00:00Z')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Validation failed');
@@ -112,6 +156,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 400 when query state is invalid', () => {
             return request.get('/appointments?state=UNKNOWN_STATE')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Validation failed');
@@ -121,9 +166,10 @@ describe('Appointment integration test', () => {
 
         test('Should filter by valid date range', () => {
             return request.get('/appointments?startDate=2099-06-01T00:00:00Z&endDate=2099-06-30T00:00:00Z')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .then(res => {
                     expect(res.status).toBe(200);
-                    expect(res.body.length).toBe(2);
+                    expect(res.body.length).toBe(1);
                 });
         });
     });
@@ -141,6 +187,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(201);
@@ -161,6 +208,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -179,6 +227,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -196,13 +245,14 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(404);
                 });
         });
 
-        test('Should return 404 when patient does not exist', () => {
+        test('Should create appointment for authenticated patient even when body has another patientId', () => {
             const postData = {
                 doctorId: drJuanId.toString(),
                 patientId: missingPatientId.toString(),
@@ -212,9 +262,11 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
-                    expect(res.status).toBe(404);
+                    expect(res.status).toBe(201);
+                    expect(res.body.patient.id).toBe(patient1Id);
                 });
         });
 
@@ -228,6 +280,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -244,6 +297,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -260,6 +314,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -273,6 +328,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -291,6 +347,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient2Token}`)
                 .send(firstAppointment)
                 .then(() => {
                     // Try to create another at overlapping time (11:10 still overlaps with 11:00-11:30)
@@ -301,7 +358,9 @@ describe('Appointment integration test', () => {
                         headquarterId: sanatorio123Id,
                         procedureCode: cardiologyProcedureCode
                     };
-                    return request.post('/appointments').send(secondAppointment);
+                    return request.post('/appointments')
+                        .set('Authorization', `Bearer ${patient1Token}`)
+                        .send(secondAppointment);
                 })
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -319,6 +378,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(201);
@@ -339,6 +399,7 @@ describe('Appointment integration test', () => {
         test('Should return 200 and appointment data when exists', async () => {
             const res = await request
                 .get(`/appointments/${reservedAppointmentId.toString()}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(200);
 
             expect(res.body).toBeDefined();
@@ -348,6 +409,7 @@ describe('Appointment integration test', () => {
         test('Should return 404 if appointment does not exist', async () => {
             const res = await request
                 .get(`/appointments/${missingAppointmentId.toString()}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(404);
 
             expect(res.body).toBeDefined();
@@ -364,7 +426,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(200);
@@ -380,7 +442,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${confirmedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${draMariaToken}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -395,7 +457,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -412,7 +474,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${missingAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -427,7 +489,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${doneAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(patchData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -442,7 +504,7 @@ describe('Appointment integration test', () => {
             };
 
             return request.patch(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send({ reason: 'Patient cannot attend the appointment' })
                 .send(patchData)
                 .then(res => {
@@ -455,7 +517,7 @@ describe('Appointment integration test', () => {
     describe('DELETE /appointments/:appointmentId', () => {
         test('Should delete appointment successfully when appointment is RESERVED', () => {
             return request.delete(`/appointments/${reservedAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(204);
@@ -465,7 +527,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 409 when appointment is in DONE state', () => {
             return request.delete(`/appointments/${doneAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(409);
@@ -475,7 +537,7 @@ describe('Appointment integration test', () => {
 
         test('Should return 404 when appointment does not exist', () => {
             return request.delete(`/appointments/${missingAppointmentId.toString()}`)
-                .set('x-user-id', juanUserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send({ reason: 'Patient cannot attend the appointment' })
                 .then(res => {
                     expect(res.status).toBe(404);

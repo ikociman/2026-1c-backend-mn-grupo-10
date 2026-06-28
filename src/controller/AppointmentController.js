@@ -271,7 +271,7 @@ class AppointmentController {
 
             const { doctorId, patientId, startDate, endDate, state, procedureCode } = validatedQuery.data;
 
-            if (req.user.role == "patient") {
+            if (req.user.role == "Patient") {
                 return this.appointmentService
                     .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode)
                     .then(appointments => res.status(200).json(appointments))

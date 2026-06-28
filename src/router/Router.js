@@ -33,7 +33,7 @@ router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabili
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete(verificarToken,(req, res, next) => doctorController.deleteAvailability(req, res, next));
 router.route("/doctors").get((req, res, next) => doctorController.getDoctors(req, res, next));
 
-router.route("/appointments").get((req, res, next) => appointmentController.getAppointments(req, res, next));
+router.route("/appointments").get(verificarToken, (req, res, next) => appointmentController.getAppointments(req, res, next));
 router.route("/schedules/slots").get(verificarToken, (req, res, next) => scheduleController.getSlots(req, res, next));
 router.route("/appointments").post(verificarToken, (req,res,next) => appointmentController.postAppointment(req, res, next))
 router.route("/appointments/:appointmentId").get(verificarToken, (req, res, next) => appointmentController.getAppointment(req, res, next));
