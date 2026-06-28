@@ -15,7 +15,7 @@ describe('NotificationsService', () => {
             save: jest.fn(),
             hasNotificationWithMessage: jest.fn(),
             getNotifications: jest.fn(),
-            updateNotification: jest.fn()
+            updateNotifications: jest.fn()
         };
         mockAppointmentService = {
             getTomorrowAppointments: jest.fn()
@@ -188,28 +188,25 @@ describe('NotificationsService', () => {
         });
     });
 
-    describe('updateNotification', () => {
-        test('Should delegate updateNotification to repository and return updated notification', async () => {
-            const notificationId = '507f1f77bcf86cd799439011';
-            const changes = { state: NOTIFICATIONS_READ };
-            const updatedNotification = new Notification(notificationId, 'r1', NOTIFICATIONS_READ, 'msg', null);
+    describe('updateNotifications', () => {
+        test('Should delegate updateNotifications to repository and return result', async () => {
+            const changes = { ids: ['507f1f77bcf86cd799439011'], state: NOTIFICATIONS_READ };
+            const expectedResult = { success: true, updatedCount: 1 };
 
-            mockNotificationsRepository.updateNotification.mockResolvedValue(updatedNotification);
+            mockNotificationsRepository.updateNotifications.mockResolvedValue(expectedResult);
 
-            const result = await notificationsService.updateNotification(notificationId, changes);
+            const result = await notificationsService.updateNotifications(changes);
 
-            expect(mockNotificationsRepository.updateNotification).toHaveBeenCalledWith(notificationId, changes);
-            expect(result).toBeDefined();
-            expect(result.id).toBe(notificationId);
-            expect(result.state).toBe(NOTIFICATIONS_READ);
+            expect(mockNotificationsRepository.updateNotifications).toHaveBeenCalledWith(changes);
+            expect(result).toEqual(expectedResult);
         });
 
-        test('Should propagate repository error when updateNotification fails', async () => {
+        test('Should propagate repository error when updateNotifications fails', async () => {
             const error = new Error('Update error');
-            mockNotificationsRepository.updateNotification.mockRejectedValue(error);
+            mockNotificationsRepository.updateNotifications.mockRejectedValue(error);
 
             try {
-                await notificationsService.updateNotification('507f1f77bcf86cd799439011', { state: NOTIFICATIONS_READ });
+                await notificationsService.updateNotifications({ ids: ['507f1f77bcf86cd799439011'], state: NOTIFICATIONS_READ });
                 fail('Should have thrown an error');
             } catch (err) {
                 expect(err).toEqual(error);

@@ -45,8 +45,6 @@ class NotificationsService {
     }
 
     async updateNotifications(changes) {
-        // const updated = await this.notificationsRepository.updateNotifications(changes);
-        // return NotificationResponse.fromNotification(updated);
         return await this.notificationsRepository.updateNotifications(changes);
     }
 
