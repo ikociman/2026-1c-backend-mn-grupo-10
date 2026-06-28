@@ -1,6 +1,5 @@
 const NotificationsService = require("../service/NotificationsService");
 const {
-    validateNotificationParamsSchemaUpdate,
     validateNotificationBodySchemaUpdate,
     getNotificationsQuerySchema
 } = require("../utils/NotificationsSchema");
@@ -8,8 +7,8 @@ const formatZodErrors = require("../utils/zodFormatError");
 const { BadRequestException } = require("../exception/HttpException");
 const { NotificationResponse } = require("../dto/NotificationsDto");
 
-class NotificationsController{
-    constructor({notificationsService = NotificationsService.instance()} = {}) {
+class NotificationsController {
+    constructor({ notificationsService = NotificationsService.instance() } = {}) {
         this.notificationsService = notificationsService;
     }
 
@@ -51,10 +50,11 @@ class NotificationsController{
      */
     async getNotifications(req, res, next) {
         try {
-            const userId = req.headers['x-user-id'];
+            const userId = req.user.userId;
+            /*
             if (!userId) {
                 return next(new BadRequestException("x-user-id header is required"));
-            }
+            }*/
 
             const validatedQuery = getNotificationsQuerySchema.safeParse(req.query);
             if (validatedQuery.error) {
@@ -71,7 +71,7 @@ class NotificationsController{
         }
     }
 
-    static instance(){
+    static instance() {
         this._instance ||= new this();
         return this._instance;
     }
@@ -115,13 +115,16 @@ class NotificationsController{
      *             schema:
      *               $ref: '#/components/schemas/ErrorResponse'
      */
-    async patchNotification(req, res, next) {
+    async patchNotifications(req, res, next) {
         try {
-            const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.params);
+
+            /*
+            const validatedParams = validateNotificationParamsSchemaUpdate.safeParse(req.body);
             if (validatedParams.error) {
                 const formattedErrors = formatZodErrors(validatedParams.error.issues);
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
+                */
 
             const validatedBody = validateNotificationBodySchemaUpdate.safeParse(req.body);
             if (validatedBody.error) {
@@ -129,11 +132,11 @@ class NotificationsController{
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const notificationId = validatedParams.data.notificationId;
+            // const notificationIds = validatedParams.data.notificationIds;
             const changes = validatedBody.data;
+            const updatedNotifications = await this.notificationsService.updateNotifications(changes);
 
-            const updatedNotification = await this.notificationsService.updateNotification(notificationId, changes);
-            return res.status(200).json(updatedNotification);
+            return res.status(200).json(updatedNotifications);
         } catch (error) {
             next(error);
         }

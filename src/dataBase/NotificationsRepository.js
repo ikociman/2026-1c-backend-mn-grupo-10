@@ -26,7 +26,33 @@ class NotificationsRepository {
                     )));
             })
             .catch(error => Promise.reject(error));
+    }
+
+    async updateNotifications(changes) {
+        try {
+            const result = await NotificationsDAO.updateMany(
+                { _id: { $in: changes.ids } },
+                { $set: { state: changes.state } },
+                { runValidators: true }
+            );
+
+            if (result.matchedCount === 0) {
+                throw new NotFoundException(`No notifications exist with the provided ids`);
+            }
+
+            // updateMany no devuelve los documentos actualizados (no existe returnDocument: 'after' acá).
+            return {
+                success: true,
+                updatedCount: result.modifiedCount
+            };
+
+        } catch (error) {
+            if (error instanceof NotFoundException) {
+                throw error;
+            }
+            throw new BadRequestException(`Update error: ${error.message}`);
         }
+    }
         
     updateNotification(notificationId, changes) {
         return Promise.resolve()

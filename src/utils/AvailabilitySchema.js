@@ -1,8 +1,8 @@
 const AvailabilityService = require("../service/AvailabilityService");
 const formatZodErrors = require("./zodFormatError");
-const {BadRequestException} = require("../exception/HttpException");
-const {WeekDay} = require("../domain/WeekDay");
-const {z} = require("zod");
+const { BadRequestException } = require("../exception/HttpException");
+const { WeekDay } = require("../domain/WeekDay");
+const { z } = require("zod");
 
 
 const postAvailabilitySchema = z.object({
@@ -23,9 +23,8 @@ const patchAvailabilityBodySchema = z.object({
 
 
 const availabilityUrlParamsSchema = z.object({
-    doctorId: z.string(),
     availabilityWeekDay: WeekDay,
     availabilityStartTime: z.iso.time()
 });
 
-module.exports = {availabilityUrlParamsSchema, patchAvailabilityBodySchema, postAvailabilitySchema}
+module.exports = { availabilityUrlParamsSchema, patchAvailabilityBodySchema, postAvailabilitySchema }

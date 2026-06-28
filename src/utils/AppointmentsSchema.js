@@ -19,7 +19,6 @@ const patchAppointmentSchema = z.object({
 
 const getAppointmentsQuerySchema = z.object({
     doctorId: z.string().optional(),
-    patientId: z.string().optional(),
     procedureCode: z.string().optional(),
     startDate: z.iso.datetime().optional(),
     endDate: z.iso.datetime().optional(),
@@ -31,7 +30,6 @@ const getAppointmentsQuerySchema = z.object({
 
 const postAppointmentSchema = z.object({
     doctorId: z.string(),
-    patientId: z.string(),
     dateHour: z.iso.datetime(),
     headquarterId: z.string(),
     procedureCode: z.string()

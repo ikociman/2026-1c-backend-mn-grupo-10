@@ -1,11 +1,10 @@
-const UserModel = require('../dataBase/model/UserDao');
-const {NotFoundException} = require("../exception/HttpException");
-const User = require("../domain/User");
+const User = require('../dataBase/model/UserDAO');
+const { NotFoundException } = require("../exception/HttpException");
 
 
 class UserRepository {
     constructor() {
-    this.model = UserModel
+        this.model = User;
     }
 
     static instance() {
@@ -14,21 +13,28 @@ class UserRepository {
         return this._instance;
     }
 
-
-    async getUserById(id) {
-        const user = await this.model.findById(id).lean();
-        if (!user) {
-            throw new NotFoundException(`User with id ${id} not found`);
-        }
-        return this.mapUser(user);
+    async findByEmail(email) {
+        // Si no lo encuentra se maneja el error generico de mongo
+        return await this.model.findOne({ email }).populate('profileId');
     }
 
-    mapUser(userDoc) {
-        return new User(
-            userDoc._id,
-            userDoc.name,
-            userDoc.password
-        );
+    async findById(id) {
+        const user = await this.model.findById(id);
+        if (!user) {
+            throw new NotFoundException(`El usuario con ID ${id} no existe.`);
+        }
+        return user;
+    }
+
+    async findByIdWithProfile(id) {
+        const user = await this.model.findById(id)
+            .select('-password') // No devuelve el hash en la respuesta
+            .populate('profileId'); // completa en base a la coleccion correspondiente
+
+        if (!user) {
+            throw new NotFoundException(`El perfil para el usuario ${id} no fue encontrado.`);
+        }
+        return user;
     }
 }
-module.exports = UserRepository;
+module.exports = UserRepository

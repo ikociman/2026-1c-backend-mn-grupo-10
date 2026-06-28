@@ -1,6 +1,7 @@
 const express = require('express');
+const cors = require('cors');
 const router = require("./router/Router.js");
-const { exceptionHandler } = require("./midleware/ExceptionHandler");
+const { exceptionHandler } = require("./middleware/ExceptionHandler.js");
 const swaggerUi = require('swagger-ui-express');
 const SwaggerController = require("./controller/SwaggerController.js");
 const cors = require("cors");
@@ -8,6 +9,8 @@ const cors = require("cors");
 const swaggerController = SwaggerController.instance();
 
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 app.use(cors({
     origin: "http://localhost:5173"

@@ -1,14 +1,18 @@
 const express = require('express');
 const router = express.Router();
 
+const { verificarToken } = require("../middleware/AuthHandler.js");
+
 const SystemController = require("../controller/SystemController.js");
 const DoctorController = require("../controller/DoctorController.js");
 const NotificationsController = require("../controller/NotificationsController")
 const AppointmentController = require("../controller/AppointmentController");
 const ScheduleController = require("../controller/ScheduleController");
 const ProcedureController = require("../controller/ProcedureController.js");
-const PatientController = require("../controller/PatientController");
-const HeadquarterController = require("../controller/HeadquarterController");
+const AuthController = require('../controller/AuthController');
+const UserController = require('../controller/UserController');
+const HeadquarterController = require('../controller/HeadquarterController');
+const PatientController = require('../controller/PatientController');
 
 const systemController = SystemController.instance();
 const doctorController = DoctorController.instance();
@@ -18,6 +22,8 @@ const scheduleController = ScheduleController.instance();
 const procedureController = ProcedureController.instance();
 const patientController = PatientController.instance();
 const headquarterController = HeadquarterController.instance();
+const authController = AuthController.instance();
+const userController = UserController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
@@ -34,17 +40,19 @@ router.route("/appointments/:appointmentId").get((req, res, next) => appointment
 router.route("/appointments/:appointmentId").patch((req, res, next) => appointmentController.patchAppointment(req, res, next));
 router.route("/appointments/:appointmentId").delete((req,res,next) => appointmentController.deleteAppointment(req, res, next))
 
-router.route("/procedures").get((req, res, next) => procedureController.getProcedures(req, res, next));
-router.route("/procedures/:code").get((req, res, next) => procedureController.getProcedure(req, res, next));
-router.route("/procedures").post((req, res, next) => procedureController.postProcedure(req, res, next));
-router.route("/procedures/:code").patch((req, res, next) => procedureController.patchProcedure(req, res, next));
-router.route("/procedures/:code").delete((req, res, next) => procedureController.deleteProcedure(req, res, next));
+router.route("/procedures").get(verificarToken, (req, res, next) => procedureController.getProcedures(req, res, next));
+router.route("/procedures/:code").get(verificarToken, (req, res, next) => procedureController.getProcedure(req, res, next));
+router.route("/procedures").post(verificarToken, (req, res, next) => procedureController.postProcedure(req, res, next));
+router.route("/procedures/:code").patch(verificarToken, (req, res, next) => procedureController.patchProcedure(req, res, next));
+router.route("/procedures/:code").delete(verificarToken, (req, res, next) => procedureController.deleteProcedure(req, res, next));
 
-router.route("/notifications").get((req, res, next) => notificationsController.getNotifications(req, res, next));
-router.route("/notifications/:notificationId").patch((req, res, next) => notificationsController.patchNotification(req, res, next));
+router.route("/notifications").get(verificarToken, (req, res, next) => notificationsController.getNotifications(req, res, next));
+router.route("/notifications").patch(verificarToken, (req, res, next) => notificationsController.patchNotifications(req, res, next));
 
 router.route("/patient/:id").get((req, res, next) => patientController.getPatient(req, res, next));
 
 router.route("/headquarters").get((req, res, next) => headquarterController.getHeadquarters(req, res, next));
+router.route("/login").post((req, res, next) => authController.login(req, res, next));
+router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));
 
 module.exports = router

@@ -1,5 +1,5 @@
 const { WeekDay } = require("../domain/WeekDay.js");
-const {z} = require("zod");
+const { z } = require("zod");
 const AvailabilityService = require("../service/AvailabilityService.js")
 const { BadRequestException } = require("../exception/HttpException.js")
 const formatZodErrors = require("../utils/zodFormatError.js");
@@ -98,7 +98,8 @@ class DoctorController {
     postAvailability(req, res, next) {
         try {
             const body = req.body
-            const id = req.params.doctorId
+            //const id = req.params.doctorId
+            const id = req.user.id
             const result = postAvailabilitySchema.safeParse(body)
             if (result.error) {
                 const formattedErrors = formatZodErrors(result.error.issues);
@@ -192,6 +193,7 @@ class DoctorController {
     patchAvailability(req, res, next) {
         try {
             const body = req.body;
+            const doctorId = req.user.id;
 
             const urlParamsResult = availabilityUrlParamsSchema.safeParse(req.params);
             if (urlParamsResult.error) {
@@ -199,7 +201,7 @@ class DoctorController {
                 throw new BadRequestException("Validation failed", formattedErrors);
             }
 
-            const { doctorId, availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
+            const { availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
 
             let bodyResult = patchAvailabilityBodySchema.safeParse(body);
             if (bodyResult.error) {
@@ -262,13 +264,15 @@ class DoctorController {
     deleteAvailability(req, res, next) {
         try {
 
+            const doctorId = req.user.id
+
             const urlParamsResult = availabilityUrlParamsSchema.safeParse(req.params);
             if (urlParamsResult.error) {
                 const formattedErrors = formatZodErrors(urlParamsResult.error.issues);
                 throw new BadRequestException("Validation failed", formattedErrors);
             }
 
-            const { doctorId, availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
+            const { availabilityWeekDay, availabilityStartTime } = urlParamsResult.data;
 
             this.availabilityService.deleteAvailability(doctorId,
                 availabilityWeekDay,
