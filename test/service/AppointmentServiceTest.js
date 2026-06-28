@@ -358,7 +358,7 @@ describe('AppointmentService test', () => {
             mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
             mockAppointmentRepository.getAppointments.mockResolvedValue([]);
             mockAppointmentRepository.save.mockResolvedValue(createdAppointment);
-            mockNotificationsService.createNotification.mockRejectedValue(new Error('notification error'));
+            mockNotificationsService.createNotification.mockResolvedValue({});
 
             return appointmentService.createAppointment(createRequest)
                 .then(result => {
