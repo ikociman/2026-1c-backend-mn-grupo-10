@@ -24,10 +24,11 @@ const patientController = PatientController.instance();
 const headquarterController = HeadquarterController.instance();
 const authController = AuthController.instance();
 const userController = UserController.instance();
+const headquarterController = HeadquarterController.instance();
 
 router.route("/healthcheck").get((req, res) => systemController.getHealth(req, res));
 router.route("/doctors/:id").get((req, res, next) => doctorController.getDoctor(req, res, next));
-router.route("doctor").post((req, res, next) => doctorController.postDoctor(req, res, next));
+router.route("/doctors").post((req, res, next) => doctorController.postDoctor(req, res, next));
 router.route("/doctors/:doctorId/availabilities").post((req, res, next) => { doctorController.postAvailability(req, res, next) });
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").patch((req, res, next) => doctorController.patchAvailability(req, res, next));
 router.route("/doctors/:doctorId/availabilities/:availabilityWeekDay/:availabilityStartTime").delete((req, res, next) => doctorController.deleteAvailability(req, res, next));
@@ -54,5 +55,7 @@ router.route("/patient/:id").get((req, res, next) => patientController.getPatien
 router.route("/headquarters").get((req, res, next) => headquarterController.getHeadquarters(req, res, next));
 router.route("/login").post((req, res, next) => authController.login(req, res, next));
 router.route("/perfil").get(verificarToken, (req, res, next) => userController.getProfile(req, res, next));
+
+router.route("/headquarters").get(verificarToken, (req, res, next) => headquarterController.getHeadquarters(req, res, next));
 
 module.exports = router

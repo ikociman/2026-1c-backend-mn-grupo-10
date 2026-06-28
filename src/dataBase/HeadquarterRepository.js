@@ -21,6 +21,14 @@ class HeadquarterRepository {
         );
     }
 
+    async getHeadquarters() {
+        const headquarters = await this.model.find().lean();
+        if (!headquarters) {
+            throw new NotFoundException(`Headquarters not found`);
+        }
+        return headquarters.map(headquarter => this.mapHeadquarter(headquarter));
+    }
+
     async getHeadquarterById(id) {
         const headquarter = await this.model.findById(id).lean();
         if (!headquarter) {

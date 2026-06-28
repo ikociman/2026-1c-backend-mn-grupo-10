@@ -47,6 +47,12 @@ class DoctorController {
             .catch(next);
     }
 
+    getDoctors(req, res, next) {
+        this.doctorService.getDoctors()
+            .then(d => res.status(200).json(d))
+            .catch(next);
+    }
+
     /**
      * @swagger
      * /doctors/{doctorId}/availabilities:
