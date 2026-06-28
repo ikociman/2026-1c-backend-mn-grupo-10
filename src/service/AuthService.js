@@ -1,8 +1,8 @@
 // service/AuthService.js
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const UserRepository = require('../dataBase/UserRepository');
 const { UnauthorizedException } = require('../exception/HttpException');
+const { generateJwt } = require('../utils/jwtUtils');
 
 class AuthService {
     constructor() {
@@ -25,15 +25,7 @@ class AuthService {
             throw new UnauthorizedException('Credenciales inválidas');
         }
 
-        const payload = {
-            id: user.profileId._id,
-            userId: user.profileId.userId,
-            role: user.role
-        };
-
-        const token = jwt.sign(payload, process.env.JWT_SECRET, {
-            expiresIn: '1h'
-        });
+        const token = generateJwt(user);
 
         return {
             token,
