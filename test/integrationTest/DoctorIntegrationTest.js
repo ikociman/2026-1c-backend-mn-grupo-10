@@ -1,6 +1,7 @@
 const { describe, expect, test, beforeAll, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
 const app = require('../../src/app');
+const { generateJwt } = require('../../src/utils/jwtUtils');
 const { seedIntegrationData } = require('../seed/integrationSeed');
 
 describe("Availability test", () => {
@@ -10,6 +11,9 @@ describe("Availability test", () => {
     let draMariaId;
     let missingDoctorId;
     let missingHeadquarterId;
+    let drJuanToken;
+    let draMariaToken;
+    let missingDoctorToken;
     let headquarter1;
     let headquarter2;
     let sanatorio123Id;
@@ -24,6 +28,27 @@ describe("Availability test", () => {
         draMariaId = seeded.draMariaId;
         missingDoctorId = seeded.missingDoctorId;
         missingHeadquarterId = seeded.missingHeadquarterId;
+        drJuanToken = generateJwt({
+            profileId: {
+                _id: drJuanId,
+                userId: seeded.juanUserId
+            },
+            role: 'Doctor'
+        });
+        draMariaToken = generateJwt({
+            profileId: {
+                _id: draMariaId,
+                userId: seeded.mariaUserId
+            },
+            role: 'Doctor'
+        });
+        missingDoctorToken = generateJwt({
+            profileId: {
+                _id: missingDoctorId,
+                userId: 'missing-doctor-user'
+            },
+            role: 'Doctor'
+        });
         headquarter1 = seeded.headquarter1;
         headquarter2 = seeded.headquarter2;
         sanatorio123Id = seeded.sanatorio123Id;
@@ -56,6 +81,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(201);
@@ -73,6 +99,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${missingDoctorToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -96,9 +123,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(firstAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(overlappingAvailability)
                         .then(res => {
                             expect(res.status).toBe(409);
@@ -123,9 +152,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(firstAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(secondAvailability)
                         .then(res => {
                             expect(res.status).toBe(409);
@@ -144,6 +175,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {                    
                     expect(res.status).toBe(404);
@@ -166,9 +198,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(tuesdayAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(wednesdayAvailability)
                         .then(res => {
                             expect(res.status).toBe(201);
@@ -193,9 +227,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(morningAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(afternoonAvailability)
                         .then(res => {
                             expect(res.status).toBe(201);
@@ -214,6 +250,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -230,6 +267,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -246,6 +284,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -262,6 +301,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -278,6 +318,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -295,6 +336,7 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(availabilityData)
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -318,9 +360,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(firstAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(overlappingAvailability)
                         .then(res => {
                             expect(res.status).toBe(409);
@@ -345,9 +389,11 @@ describe("Availability test", () => {
             };
 
             return request.post(`/doctors/${doctorId}/availabilities`)
+                .set('Authorization', `Bearer ${drJuanToken}`)
                 .send(firstAvailability)
                 .then(() => {
                     return request.post(`/doctors/${doctorId}/availabilities`)
+                        .set('Authorization', `Bearer ${drJuanToken}`)
                         .send(containedAvailability)
                         .then(res => {
                             expect(res.status).toBe(409);
@@ -369,6 +415,7 @@ describe("Availability test", () => {
             }
 
             return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .set('Authorization', `Bearer ${draMariaToken}`)
                 .send(patchRequest)
                 .then(res => {
                     expect(res.status).toBe(200);
@@ -385,6 +432,7 @@ describe("Availability test", () => {
             }
 
             return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .set('Authorization', `Bearer ${draMariaToken}`)
                 .send(patchRequest)
                 .then(res => {
                     expect(res.status).toBe(404);
@@ -400,6 +448,7 @@ describe("Availability test", () => {
             }
 
             return request.patch(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .set('Authorization', `Bearer ${draMariaToken}`)
                 .send(patchRequest)
                 .then(res => {
                     expect(res.status).toBe(409);
@@ -417,7 +466,9 @@ describe("Availability test", () => {
             const weekDay = 'MONDAY';
             const startTime = '22:00';
 
-            return request.delete(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`).send()
+            return request.delete(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .set('Authorization', `Bearer ${draMariaToken}`)
+                .send()
                 .then(res => {
                     expect(res.status).toBe(204);
                 });
@@ -429,6 +480,7 @@ describe("Availability test", () => {
             const startTime = '09:00';
 
             return request.delete(`/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`)
+                .set('Authorization', `Bearer ${draMariaToken}`)
                 .then(res => {
                     expect(res.status).toBe(404);
                 });

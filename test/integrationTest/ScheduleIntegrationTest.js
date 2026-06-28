@@ -1,6 +1,7 @@
 const { describe, expect, test, beforeEach } = require('@jest/globals');
 const supertest = require('supertest');
 const app = require('../../src/app');
+const { generateJwt } = require('../../src/utils/jwtUtils');
 const { seedIntegrationData } = require('../seed/integrationSeed');
 
 describe('Schedule integration test', () => {
@@ -9,7 +10,9 @@ describe('Schedule integration test', () => {
     let sanatorio123Id;
     let cardiologyProcedureCode;
     let missingProcedureCode;
+    let patient1Id;
     let patient1UserId;
+    let patient1Token;
 
     // 2099-12-14 is a Monday — Dr. Juan has MONDAY availability 09:00-17:00
     const mondayDate = '2099-12-14';
@@ -21,21 +24,29 @@ describe('Schedule integration test', () => {
         sanatorio123Id = seeded.sanatorio123Id;
         cardiologyProcedureCode = seeded.cardiologyProcedureCode;
         missingProcedureCode = seeded.missingProcedureCode;
+        patient1Id = seeded.patient1Id;
         patient1UserId = seeded.patient1UserId;
+        patient1Token = generateJwt({
+            profileId: {
+                _id: patient1Id,
+                userId: patient1UserId
+            },
+            role: 'Patient'
+        });
     });
 
     describe('GET /schedules/slots', () => {
-        test('Should return 400 when x-user-id header is missing', async () => {
+        test('Should return 403 when auth token is missing', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}`)
-                .expect(400);
-            expect(res.body.message).toBe('x-user-id header is required');
+                .expect(403);
+            expect(res.body.message).toBe('Se requiere un token para acceder');
         });
 
         test('Should return 400 when procedureCode is missing', async () => {
             const res = await request
                 .get(`/schedules/slots?date=${mondayDate}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(400);
             expect(res.body.message).toBe('Validation failed');
         });
@@ -43,7 +54,7 @@ describe('Schedule integration test', () => {
         test('Should return 400 when date is missing', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(400);
             expect(res.body.message).toBe('Validation failed');
         });
@@ -51,7 +62,7 @@ describe('Schedule integration test', () => {
         test('Should return available slots for a valid Monday', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(200);
             expect(Array.isArray(res.body)).toBe(true);
             expect(res.body.length).toBeGreaterThan(0);
@@ -60,7 +71,7 @@ describe('Schedule integration test', () => {
         test('Should filter slots by doctorId', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}&doctorId=${drJuanId.toString()}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(200);
             expect(Array.isArray(res.body)).toBe(true);
             expect(res.body.every(s => s.doctor.id === drJuanId.toString())).toBe(true);
@@ -69,7 +80,7 @@ describe('Schedule integration test', () => {
         test('Should filter slots by headquarterId', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${mondayDate}&headquarterId=${sanatorio123Id}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(200);
             expect(Array.isArray(res.body)).toBe(true);
         });
@@ -77,7 +88,7 @@ describe('Schedule integration test', () => {
         test('Should return 404 when procedure does not exist', async () => {
             await request
                 .get(`/schedules/slots?procedureCode=${missingProcedureCode}&date=${mondayDate}`)
-                .set('x-user-id', patient1UserId)
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(404);
         });
     });

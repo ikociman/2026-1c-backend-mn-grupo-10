@@ -70,10 +70,7 @@ class ScheduleController {
 
     getSlots(req, res, next) {
         try {
-            const userId = req.headers['x-user-id'];
-            if (!userId) {
-                return next(new BadRequestException("x-user-id header is required"));
-            }
+            const userId = req.user.userId;
 
             const validatedQuery = getSlotsQuerySchema.safeParse(req.query);
 
