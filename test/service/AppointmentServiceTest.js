@@ -367,6 +367,48 @@ describe('AppointmentService test', () => {
                 });
         });
 
+        test('Should create multiple appointments one after the other', () => {
+            const requests = [
+                {
+                    doctorId: '1',
+                    patientId: '1',
+                    headquarterId: '1',
+                    procedureCode: '1',
+                    dateHour: '2099-05-15T10:00:00.000Z'
+                },
+                {
+                    doctorId: '1',
+                    patientId: '1',
+                    headquarterId: '1',
+                    procedureCode: '1',
+                    dateHour: '2099-05-15T11:00:00.000Z'
+                }
+            ];
+
+            mockDoctorService.getDoctor.mockResolvedValue(mockDoctor);
+            mockPatientService.getPatient.mockResolvedValue(mockPatient);
+            mockHeadquarterService.getHeadquarter.mockResolvedValue(mockHeadquarter);
+            mockProcedureService.getProcedure.mockResolvedValue(mockProcedure);
+            mockDoctorService.doctorHasProcedure.mockReturnValue(true);
+            mockAvailabilityService.isAvailable.mockReturnValue(true);
+            mockPlanService.getCoverageLevel.mockReturnValue('TOTAL');
+            mockAppointmentRepository.getAppointments.mockResolvedValue([]);
+            mockAppointmentRepository.save.mockImplementation((appointment) => Promise.resolve({
+                ...appointment,
+                id: `${mockAppointmentRepository.save.mock.calls.length}`,
+            }));
+
+            return appointmentService.createAppointments(requests)
+                .then(result => {
+                    expect(result).toHaveLength(2);
+                    expect(mockAppointmentRepository.save).toHaveBeenCalledTimes(2);
+                    expect(result[0].dateHour).toBe('2099-05-15T10:00:00.000Z');
+                    expect(result[1].dateHour).toBe('2099-05-15T11:00:00.000Z');
+                    expect(mockAppointmentRepository.save.mock.invocationCallOrder[0])
+                        .toBeLessThan(mockDoctorService.getDoctor.mock.invocationCallOrder[1]);
+                });
+        });
+
         test('Should reject with BadRequestException when doctor does not perform the procedure', () => {
             const createRequest = {
                 doctorId: 1,

@@ -178,22 +178,43 @@ class AppointmentService {
     }
 
     async createAppointment(request) {
+        const appointment = await this.prepareAppointment(request);
+
+        const savedAppointment = await this.appointmentRepository.save(appointment);
+
+        // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
+        const message = `Patient ${savedAppointment.patient.name} reserved an appointment in ${savedAppointment.procedure.name}`;
+        this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name);
+
+        return AppointmentResponse.fromAppointment(savedAppointment);
+    }
+
+    async createAppointments(requests) {
+        const savedAppointments = [];
+
+        // Idealmente habria que correr esto en la misma transaccion de la db y si falla uno hacer rollback de todo. 
+        for (const request of requests) {
+            const appointment = await this.prepareAppointment(request);
+            savedAppointments.push(await this.appointmentRepository.save(appointment));
+        }
+
+        savedAppointments.forEach((savedAppointment) => {
+            const message = `Patient ${savedAppointment.patient.name} reserved an appointment in ${savedAppointment.procedure.name}`;
+            this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name);
+        });
+
+        return savedAppointments.map((appointment) => AppointmentResponse.fromAppointment(appointment));
+    }
+
+    async prepareAppointment(request) {
         const doctor = await this.doctorService.getDoctor(request.doctorId)
         const patient = await this.patientService.getPatient(request.patientId)
         const headquarter = await this.headquarterService.getHeadquarter(request.headquarterId)
         const procedure = await this.procedureService.getProcedure(request.procedureCode)
         await this.validateAppointment(doctor, headquarter, procedure, request)
         const cost = this.getAppointmentCost(patient, procedure)
-        const appointment = new Appointment(null, doctor, patient, request.dateHour, procedure.durationMinutes,
+        return new Appointment(null, doctor, patient, request.dateHour, procedure.durationMinutes,
             headquarter, procedure,  APPOINTMENT_STATE_CONFIRMED, [], cost)
-
-        const savedAppointment = await this.appointmentRepository.save(appointment);
-
-        // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
-        const message = `Patient ${patient.name} reserved an appointment in ${procedure.name}`;
-        this.notifyAsync(savedAppointment.doctor.userId, message, procedure.name);
-
-        return AppointmentResponse.fromAppointment(savedAppointment);
     }
 
     async validateAppointment(doctor, headquarter, procedure, request) {

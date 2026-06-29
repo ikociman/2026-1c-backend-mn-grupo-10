@@ -1,5 +1,5 @@
 const AppointmentService = require('../service/AppointmentService');
-const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentSchema, deleteAppointmentSchema
+const { patchAppointmentSchema, getAppointmentsQuerySchema, postAppointmentsSchema, deleteAppointmentSchema
 } = require('../utils/AppointmentsSchema')
 const formatZodErrors = require("../utils/zodFormatError");
 const { BadRequestException } = require("../exception/HttpException");
@@ -293,21 +293,32 @@ class AppointmentController {
      * @swagger
      * /appointments:
      *   post:
-     *     summary: Create a new appointment
+     *     summary: Create one or more appointments
      *     tags: [Appointments]
      *     requestBody:
      *       required: true
      *       content:
      *         application/json:
      *           schema:
-     *             $ref: '#/components/schemas/CreateAppointmentRequest'
+     *             $ref: '#/components/schemas/CreateAppointmentsRequest'
+     *           example:
+     *             - doctorId: "64f000000000000000000001"
+     *               dateHour: "2099-12-14T10:00:00.000Z"
+     *               headquarterId: "64f000000000000000000002"
+     *               procedureCode: "CARDIOLOGY"
+     *             - doctorId: "64f000000000000000000003"
+     *               dateHour: "2099-12-14T11:00:00.000Z"
+     *               headquarterId: "64f000000000000000000002"
+     *               procedureCode: "DERMATOLOGY"
      *     responses:
      *       201:
-     *         description: Appointment created
+     *         description: Appointments created
      *         content:
      *           application/json:
      *             schema:
-     *               $ref: '#/components/schemas/AppointmentResponse'
+     *               type: array
+     *               items:
+     *                 $ref: '#/components/schemas/AppointmentResponse'
      *       400:
      *         description: Validation error or doctor not available
      *         content:
@@ -330,21 +341,19 @@ class AppointmentController {
 
     postAppointment(req, res, next) {
         try {
-            const body = req.body
-            const result = postAppointmentSchema.safeParse(body)
+            const result = postAppointmentsSchema.safeParse(req.body)
             if (result.error) {
                 const formattedErrors = formatZodErrors(result.error.issues);
                 throw new BadRequestException("Validation failed", formattedErrors)
             }
 
-            const appointmentData = {
-                ...result.data,
+            const appointmentsData = result.data.map((appointment) => ({
+                ...appointment,
                 patientId: req.user.id
-            };
+            }));
 
-            this.appointmentService.createAppointment(appointmentData)
-                .then(appointment => res.status(201)
-                    .json(appointment))
+            this.appointmentService.createAppointments(appointmentsData)
+                .then(appointments => res.status(201).json(appointments))
                 .catch(next)
 
         } catch (error) {

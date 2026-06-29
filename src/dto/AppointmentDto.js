@@ -24,6 +24,10 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *         dateHour:
  *           type: string
  *           format: date-time
+ *     CreateAppointmentsRequest:
+ *       type: array
+ *       items:
+ *         $ref: '#/components/schemas/CreateAppointmentRequest'
  *     UpdateAppointmentRequest:
  *       type: object
  *       required:

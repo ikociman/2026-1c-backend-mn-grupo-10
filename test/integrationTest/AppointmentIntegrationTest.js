@@ -188,15 +188,43 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
+                .send([postData])
+                .then(res => {
+                    expect(res.status).toBe(201);
+                    expect(res.body).toHaveLength(1);
+                    expect(res.body[0].id).toBeDefined();
+                    expect(res.body[0].doctor.id).toBe(drJuanId.toString());
+                    expect(res.body[0].patient.id).toBe(patient1Id);
+                    expect(res.body[0].state).toBe('CONFIRMED');
+                    expect(res.body[0].procedure.code).toBe(cardiologyProcedureCode);
+                });
+        });
+
+        test('Should create multiple appointments sequentially', () => {
+            const postData = [
+                {
+                    doctorId: drJuanId.toString(),
+                    dateHour: '2099-12-14T10:00:00.000Z',
+                    headquarterId: sanatorio123Id,
+                    procedureCode: cardiologyProcedureCode
+                },
+                {
+                    doctorId: drJuanId.toString(),
+                    dateHour: '2099-12-14T11:00:00.000Z',
+                    headquarterId: sanatorio123Id,
+                    procedureCode: cardiologyProcedureCode
+                }
+            ];
+
+            return request.post('/appointments')
+                .set('Authorization', `Bearer ${patient1Token}`)
                 .send(postData)
                 .then(res => {
                     expect(res.status).toBe(201);
-                    expect(res.body).toBeDefined();
-                    expect(res.body.id).toBeDefined();
-                    expect(res.body.doctor.id).toBe(drJuanId.toString());
-                    expect(res.body.patient.id).toBe(patient1Id);
-                    expect(res.body.state).toBe('CONFIRMED');
-                    expect(res.body.procedure.code).toBe(cardiologyProcedureCode);
+                    expect(res.body).toHaveLength(2);
+                    expect(res.body[0].dateHour).toBe('2099-12-14T10:00:00.000Z');
+                    expect(res.body[1].dateHour).toBe('2099-12-14T11:00:00.000Z');
+                    expect(res.body.every(appointment => appointment.patient.id === patient1Id)).toBe(true);
                 });
         });
 
@@ -209,7 +237,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Validation failed');
@@ -228,7 +256,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Validation failed');
@@ -246,7 +274,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(404);
                 });
@@ -263,10 +291,10 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(201);
-                    expect(res.body.patient.id).toBe(patient1Id);
+                    expect(res.body[0].patient.id).toBe(patient1Id);
                 });
         });
 
@@ -281,7 +309,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(404);
                 });
@@ -298,7 +326,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(404);
                 });
@@ -315,7 +343,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(400);
                     expect(res.body.message).toBe('Doctor is not available at the requested time and headquarter');
@@ -348,7 +376,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient2Token}`)
-                .send(firstAppointment)
+                .send([firstAppointment])
                 .then(() => {
                     // Try to create another at overlapping time (11:10 still overlaps with 11:00-11:30)
                     const secondAppointment = {
@@ -360,7 +388,7 @@ describe('Appointment integration test', () => {
                     };
                     return request.post('/appointments')
                         .set('Authorization', `Bearer ${patient1Token}`)
-                        .send(secondAppointment);
+                        .send([secondAppointment]);
                 })
                 .then(res => {
                     expect(res.status).toBe(400);
@@ -379,7 +407,7 @@ describe('Appointment integration test', () => {
 
             return request.post('/appointments')
                 .set('Authorization', `Bearer ${patient1Token}`)
-                .send(postData)
+                .send([postData])
                 .then(res => {
                     expect(res.status).toBe(201);
                     return NotificationsDAO.find({ receiverId: juanUserId }).lean();

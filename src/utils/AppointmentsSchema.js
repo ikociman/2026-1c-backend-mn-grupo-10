@@ -39,10 +39,13 @@ const postAppointmentSchema = z.object({
     path: ['dateHour']
 });
 
+const postAppointmentsSchema = z.array(postAppointmentSchema).min(1);
+
 module.exports = {
     patchAppointmentSchema,
     getAppointmentsQuerySchema,
     postAppointmentSchema,
+    postAppointmentsSchema,
     deleteAppointmentSchema
 };
 
