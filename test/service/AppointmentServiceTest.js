@@ -165,7 +165,7 @@ describe('AppointmentService test', () => {
             return appointmentService.getAppointments('1', undefined, undefined, undefined, undefined, undefined)
                 .then(data => {
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined);
+                        .toHaveBeenCalledWith('1', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
                     expect(data).toHaveLength(2);
                     expect(data[0].id).toBe(1);
                     expect(data[0].state).toBe('RESERVED');
@@ -179,7 +179,7 @@ describe('AppointmentService test', () => {
                 .then(data => {
                     expect(data).toEqual([]);
                     expect(mockAppointmentRepository.getAppointments)
-                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined);
+                        .toHaveBeenCalledWith(undefined, undefined, '2026-06-01', '2026-05-01', undefined, undefined, undefined, undefined, undefined, undefined, undefined);
                 });
         });
 

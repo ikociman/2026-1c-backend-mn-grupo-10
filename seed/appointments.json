@@ -3,6 +3,7 @@
     "patient": {
       "id": "patient-user-id",
       "userId": "patient-user-id",
+      "document": "12345678",
       "name": "Manuel Acero"
     },
     "doctor": {
@@ -14,6 +15,7 @@
     "dateHour": "2027-03-15T10:00:00.000Z",
     "duration": 30,
     "headquarter": {
+      "id": "sede-central-id",
       "name": "Sede Central",
       "address": "Av. Corrientes 3247, CABA"
     },
@@ -29,6 +31,7 @@
     "patient": {
       "id": "patient-user-id",
       "userId": "patient-user-id",
+      "document": "12345678",
       "name": "Manuel Acero"
     },
     "doctor": {
@@ -40,6 +43,7 @@
     "dateHour": "2027-04-08T16:30:00.000Z",
     "duration": 30,
     "headquarter": {
+      "id": "sede-palermo-id",
       "name": "Sede Palermo",
       "address": "Thames 1950, CABA"
     },
@@ -55,6 +59,7 @@
     "patient": {
       "id": "patient-user-id",
       "userId": "patient-user-id",
+      "document": "12345678",
       "name": "Manuel Acero"
     },
     "doctor": {
@@ -66,6 +71,7 @@
     "dateHour": "2026-05-20T11:00:00.000Z",
     "duration": 45,
     "headquarter": {
+      "id": "sede-norte-id",
       "name": "Sede Norte",
       "address": "Av. Cabildo 1545, CABA"
     },
@@ -81,6 +87,7 @@
     "patient": {
       "id": "patient-user-id",
       "userId": "patient-user-id",
+      "document": "12345678",
       "name": "Manuel Acero"
     },
     "doctor": {
@@ -92,6 +99,7 @@
     "dateHour": "2026-04-10T09:00:00.000Z",
     "duration": 30,
     "headquarter": {
+      "id": "sede-palermo-id",
       "name": "Sede Palermo",
       "address": "Thames 1950, CABA"
     },

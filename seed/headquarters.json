@@ -1,13 +1,16 @@
 [
   {
+    "_id": "sede-central-id",
     "name": "Sede Central",
     "address": "Av. Corrientes 3247, CABA"
   },
   {
+    "_id": "sede-norte-id",
     "name": "Sede Norte",
     "address": "Av. Cabildo 1545, CABA"
   },
   {
+    "_id": "sede-palermo-id",
     "name": "Sede Palermo",
     "address": "Thames 1950, CABA"
   }
