@@ -2,6 +2,7 @@
  * @typedef {Object} Patient
  * @property {string} id
  * @property {string} userId
+ * @property {string} document
  * @property {string} name
  */
 

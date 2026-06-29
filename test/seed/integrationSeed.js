@@ -154,7 +154,7 @@ async function seedIntegrationData() {
     await AppointmentDao.insertMany([
         {
             _id: reservedAppointmentId,
-            patient: { id: patient1.id, userId: patient1UserId, name: patient1.name },
+            patient: { id: patient1.id, userId: patient1UserId, document: patient1.document, name: patient1.name },
             doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2099-06-14T10:00:00.000Z'),
             duration: procedure1.minutesDuration,
@@ -166,7 +166,7 @@ async function seedIntegrationData() {
         },
         {
             _id: confirmedAppointmentId,
-            patient: { id: patient2.id, userId: patient2UserId, name: patient2.name },
+            patient: { id: patient2.id, userId: patient2UserId, document: patient2.document, name: patient2.name },
             doctor: { id: draMariaId.toString(), userId: mariaUserId, name: 'Dra. Maria Gomez', registration: 'MP-654321' },
             dateHour: new Date('2099-06-21T12:00:00.000Z'),
             duration: procedure2.minutesDuration,
@@ -178,7 +178,7 @@ async function seedIntegrationData() {
         },
         {
             _id: doneAppointmentId,
-            patient: { id: patient1.id, userId: patient1UserId, name: patient1.name },
+            patient: { id: patient1.id, userId: patient1UserId, document: patient1.document, name: patient1.name },
             doctor: { id: drJuanId.toString(), userId: juanUserId, name: 'Dr. Juan Perez', registration: 'MP-123456' },
             dateHour: new Date('2000-01-01T10:00:00.000Z'),
             duration: procedure1.minutesDuration,

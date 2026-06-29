@@ -95,6 +95,8 @@ const toStringOrUndefined = (value) => (value === undefined || value === null ? 
  *           type: string
  *         userId:
  *           type: string
+ *         document:
+ *           type: string
  *         name:
  *           type: string
  *     AppointmentDoctorResponse:
@@ -174,9 +176,10 @@ class AppointmentHistoricalStateResponse {
 }
 
 class AppointmentPatientResponse {
-    constructor(id, userId, name) {
+    constructor(id, userId, document, name) {
         this.id = id;
         this.userId = userId;
+        this.document = document;
         this.name = name;
     }
 
@@ -184,6 +187,7 @@ class AppointmentPatientResponse {
         return new AppointmentPatientResponse(
             patient.id,
             patient.userId,
+            patient.document,
             patient.name
         );
     }

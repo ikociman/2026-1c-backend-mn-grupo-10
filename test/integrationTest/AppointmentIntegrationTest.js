@@ -101,6 +101,7 @@ describe('Appointment integration test', () => {
                     expect(Array.isArray(res.body)).toBe(true);
                     expect(res.body.length).toBe(2);
                     expect(res.body.every(apt => apt.patient.id === patient1Id)).toBe(true);
+                    expect(res.body.every(apt => apt.patient.document === '12345678')).toBe(true);
                 });
         });
 

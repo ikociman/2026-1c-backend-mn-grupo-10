@@ -29,6 +29,7 @@ class AppointmentRepository {
             {
                 id: dao.patient.id,
                 userId: dao.patient.userId,
+                document: dao.patient.document,
                 name: dao.patient.name
             },
             dao.dateHour,
@@ -147,6 +148,7 @@ class AppointmentRepository {
             patient: {
                 id: appointment.patient.id,
                 userId: appointment.patient.userId,
+                document: appointment.patient.document,
                 name: appointment.patient.name
             },
             doctor: {

@@ -4,6 +4,7 @@ const { APPOINTMENT_STATES, APPOINTMENT_STATE_RESERVED } = require('../../domain
 const appointmentPatientSchema = new mongoose.Schema({
     id: {type: String, required: true},
     userId: {type: String, required: true},
+    document: { type: String },
     name: { type: String, required: true },
 })
 
