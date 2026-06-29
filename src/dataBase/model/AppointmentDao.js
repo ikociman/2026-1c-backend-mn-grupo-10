@@ -16,6 +16,7 @@ const appointmentDoctorSchema = new mongoose.Schema({
 })
 
 const appointmentHeadquarterSchema = new mongoose.Schema({
+    id: { type: String },
     name: { type: String, required: true },
     address: { type: String, required: true },
 })

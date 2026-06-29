@@ -224,10 +224,14 @@ class AppointmentController {
      *         name: patientId
      *         schema:
      *           type: string
-     *       - in: query
-     *         name: procedureCode
-     *         schema:
-     *           type: string
+ *       - in: query
+ *         name: headquarterId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: procedureCode
+ *         schema:
+ *           type: string
      *       - in: query
      *         name: state
      *         schema:
@@ -235,9 +239,28 @@ class AppointmentController {
      *           enum: [RESERVED, CONFIRMED, DONE, CANCELED]
      *       - in: query
      *         name: startDate
-     *         schema:
-     *           type: string
-     *           format: date-time
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sortDirection
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *           minimum: 1
      *       - in: query
      *         name: endDate
      *         schema:
@@ -269,16 +292,16 @@ class AppointmentController {
                 return next(new BadRequestException("Validation failed", formattedErrors));
             }
 
-            const { doctorId, patientId, startDate, endDate, state, procedureCode } = validatedQuery.data;
+            const { doctorId, patientId, headquarterId, startDate, endDate, state, procedureCode, search, sortDirection, page, pageSize } = validatedQuery.data;
 
             if (req.user.role == "Patient") {
                 return this.appointmentService
-                    .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode)
+                    .getAppointments(doctorId, req.user.id, startDate, endDate, state, procedureCode, headquarterId, search, sortDirection, page, pageSize)
                     .then(appointments => res.status(200).json(appointments))
                     .catch(next);
             } else {
                 return this.appointmentService
-                    .getAppointments(req.user.id, patientId, startDate, endDate, state, procedureCode)
+                    .getAppointments(req.user.id, patientId, startDate, endDate, state, procedureCode, headquarterId, search, sortDirection, page, pageSize)
                     .then(appointments => res.status(200).json(appointments))
                     .catch(next);
             }

@@ -2,6 +2,8 @@ const Appointment = require("../domain/Appointment");
 const {NotFoundException} = require("../exception/HttpException");
 const { AppointmentDao } = require("./model/AppointmentDao");
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 class AppointmentRepository {
     constructor() {
         this.appointments = [];
@@ -77,31 +79,50 @@ class AppointmentRepository {
     /**
      * @returns {Promise<Appointment[]>}
      */
-    getAppointments(doctorId, patientId, startDate, endDate, state, procedureId) {
+    getAppointments(doctorId, patientId, startDate, endDate, state, procedureId, headquarterId, search, sortDirection = 'desc', page, pageSize) {
         
-        const query = {};
+        const filters = {};
         if (doctorId) {
-            query['doctor.id'] = doctorId;
+            filters['doctor.id'] = doctorId;
         }
         if (patientId) {
-            query['patient.id'] = patientId;
+            filters['patient.id'] = patientId;
         }
         if (procedureId) {
-            query['procedure.code'] = procedureId;
+            filters['procedure.code'] = procedureId;
+        }
+        if (headquarterId) {
+            filters['headquarter.id'] = headquarterId;
         }
         if (state) {
-            query.state = state;
+            filters.state = state;
+        }
+        if (search) {
+            const regex = { $regex: escapeRegex(search.trim()), $options: 'i' };
+            filters.$or = [
+                { 'patient.name': regex },
+                { 'patient.document': regex }
+            ];
         }
         if (startDate || endDate) {
-            query.dateHour = {};
+            filters.dateHour = {};
             if (startDate) {
-                query.dateHour.$gte = new Date(startDate);
+                filters.dateHour.$gte = new Date(startDate);
             }
             if (endDate) {
-                query.dateHour.$lte = new Date(endDate);
+                filters.dateHour.$lte = new Date(endDate);
             }
         }
-        return AppointmentDao.find(query)
+        let appointmentsQuery = AppointmentDao.find(filters)
+            .sort({ dateHour: sortDirection === 'asc' ? 1 : -1 });
+
+        if (page && pageSize) {
+            appointmentsQuery = appointmentsQuery
+                .skip((page - 1) * pageSize)
+                .limit(pageSize);
+        }
+
+        return appointmentsQuery
             .then(daos => daos.map(dao => this._mapToDomain(dao)));
     }
 
@@ -160,6 +181,7 @@ class AppointmentRepository {
             dateHour: appointment.dateHour,
             duration: appointment.duration,
             headquarter: {
+                id: appointment.headquarter.id,
                 name: appointment.headquarter.name,
                 address: appointment.headquarter.address
             },

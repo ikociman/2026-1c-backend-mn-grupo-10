@@ -137,8 +137,8 @@ class AppointmentService {
         return await this.defaultUpdate(appointment, changes);;
     }
 
-    getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode) {
-        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode)
+    getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode, headquarterId, search, sortDirection, page, pageSize) {
+        return this.appointmentRepository.getAppointments(doctorId, patientId, startDate, endDate, state, proceduresCode, headquarterId, search, sortDirection, page, pageSize)
             .then((appointments) => appointments.map((appointment) => AppointmentResponse.fromAppointment(appointment)));
     }
 

@@ -145,6 +145,56 @@ describe('Appointment integration test', () => {
                 });
         });
 
+        test('Should filter appointments by patient name search', () => {
+            return request.get('/appointments?search=martin')
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.length).toBe(2);
+                    expect(res.body.every(apt => apt.patient.name === 'Martin Lopez')).toBe(true);
+                });
+        });
+
+        test('Should filter appointments by patient document search', () => {
+            return request.get('/appointments?search=12345678')
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.length).toBe(2);
+                    expect(res.body.every(apt => apt.patient.document === '12345678')).toBe(true);
+                });
+        });
+
+        test('Should filter appointments by headquarterId', () => {
+            return request.get(`/appointments?headquarterId=${sanatorio123Id}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.length).toBe(2);
+                    expect(res.body.every(apt => apt.headquarter.id === sanatorio123Id)).toBe(true);
+                });
+        });
+
+        test('Should sort appointments by dateHour desc', () => {
+            return request.get('/appointments?sortDirection=desc')
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.length).toBe(2);
+                    expect(new Date(res.body[0].dateHour).getTime()).toBeGreaterThan(new Date(res.body[1].dateHour).getTime());
+                });
+        });
+
+        test('Should paginate appointments', () => {
+            return request.get('/appointments?page=2&pageSize=1')
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .then(res => {
+                    expect(res.status).toBe(200);
+                    expect(res.body.length).toBe(1);
+                    expect(res.body[0].id).toBe(doneAppointmentId.toString());
+                });
+        });
+
         test('Should return 400 when date range is invalid', () => {
             return request.get('/appointments?startDate=2026-06-01T00:00:00Z&endDate=2026-05-01T00:00:00Z')
                 .set('Authorization', `Bearer ${patient1Token}`)

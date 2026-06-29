@@ -20,10 +20,15 @@ const patchAppointmentSchema = z.object({
 const getAppointmentsQuerySchema = z.object({
     doctorId: z.string().optional(),
     patientId: z.string().optional(),
+    headquarterId: z.string().optional(),
     procedureCode: z.string().optional(),
     startDate: z.iso.datetime().optional(),
     endDate: z.iso.datetime().optional(),
-    state: appointmentStateEnum.optional()
+    state: appointmentStateEnum.optional(),
+    search: z.string().optional(),
+    sortDirection: z.enum(['asc', 'desc']).optional(),
+    page: z.coerce.number().int().positive().optional(),
+    pageSize: z.coerce.number().int().positive().optional()
 }).refine((data) => !data.startDate || !data.endDate || new Date(data.startDate) <= new Date(data.endDate), {
     message: 'Start date must be before end date',
     path: ['endDate']
