@@ -17,6 +17,14 @@ describe('Schedule integration test', () => {
     // 2099-12-14 is a Monday — Dr. Juan has MONDAY availability 09:00-17:00
     const mondayDate = '2099-12-14';
 
+    const todayDate = () => {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
     beforeEach(async () => {
         request = supertest(app);
         const seeded = await seedIntegrationData();
@@ -54,6 +62,14 @@ describe('Schedule integration test', () => {
         test('Should return 400 when date is missing', async () => {
             const res = await request
                 .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}`)
+                .set('Authorization', `Bearer ${patient1Token}`)
+                .expect(400);
+            expect(res.body.message).toBe('Validation failed');
+        });
+
+        test('Should return 400 when date is today', async () => {
+            const res = await request
+                .get(`/schedules/slots?procedureCode=${cardiologyProcedureCode}&date=${todayDate()}`)
                 .set('Authorization', `Bearer ${patient1Token}`)
                 .expect(400);
             expect(res.body.message).toBe('Validation failed');
