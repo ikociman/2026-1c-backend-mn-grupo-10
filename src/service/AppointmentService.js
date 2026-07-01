@@ -55,9 +55,16 @@ class AppointmentService {
         return this.notificationsService;
     }
 
-    notifyAsync(receiverId, message, procedureName) {
+    formatDateHour(dateHour) {
+        const date = new Date(dateHour);
+        const datePart = date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timePart = date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+        return `${datePart} ${timePart}hs`;
+    }
+
+    notifyAsync(receiverId, message, procedureName, type = 'general') {
         Promise.resolve(this.getNotificationsService()
-            .createNotification(receiverId, message, procedureName))
+            .createNotification(receiverId, message, procedureName, type))
             .catch((error) => console.error(error))
     }
 
@@ -114,9 +121,8 @@ class AppointmentService {
             state: APPOINTMENT_STATE_RESERVED
         });
 
-        const message = `The doctor proposed rescheduling appointment ${updatedAppointment.id} 
-        for ${updatedAppointment.procedure.name}. Please confirm or reject the change.`;
-        this.notifyAsync(updatedAppointment.patient.userId, message, updatedAppointment.procedure.name);
+        const message = `El médico propuso reprogramar tu turno de ${updatedAppointment.procedure.name} para el ${this.formatDateHour(updatedAppointment.dateHour)}. Por favor confirmá o rechazá el cambio.`;
+        this.notifyAsync(updatedAppointment.patient.userId, message, updatedAppointment.procedure.name, 'reschedule_proposed');
 
         return AppointmentResponse.fromAppointment(updatedAppointment);
     }
@@ -183,8 +189,8 @@ class AppointmentService {
         const savedAppointment = await this.appointmentRepository.save(appointment);
 
         // Notificar al médico que se reservó un turno (indicar paciente y servicio/práctica)
-        const message = `Patient ${savedAppointment.patient.name} reserved an appointment in ${savedAppointment.procedure.name}`;
-        this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name);
+        const message = `El paciente ${savedAppointment.patient.name} reservó un turno de ${savedAppointment.procedure.name} para el ${this.formatDateHour(savedAppointment.dateHour)}`;
+        this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name, 'appointment_booked');
 
         return AppointmentResponse.fromAppointment(savedAppointment);
     }
@@ -199,8 +205,8 @@ class AppointmentService {
         }
 
         savedAppointments.forEach((savedAppointment) => {
-            const message = `Patient ${savedAppointment.patient.name} reserved an appointment in ${savedAppointment.procedure.name}`;
-            this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name);
+            const message = `El paciente ${savedAppointment.patient.name} reservó un turno de ${savedAppointment.procedure.name} para el ${this.formatDateHour(savedAppointment.dateHour)}`;
+            this.notifyAsync(savedAppointment.doctor.userId, message, savedAppointment.procedure.name, 'appointment_booked');
         });
 
         return savedAppointments.map((appointment) => AppointmentResponse.fromAppointment(appointment));
@@ -310,18 +316,19 @@ class AppointmentService {
         if (userId) {
             let receiverId = null;
             let message = null;
+            const formattedDateHour = this.formatDateHour(updated.dateHour);
             if (userId === appointment.patient?.userId) {
                 // El paciente canceló -> notificar al médico
                 receiverId = appointment.doctor?.userId;
-                message = `The patient cancelled the appointment with id ${updated.id}`
+                message = `El paciente ${updated.patient.name} canceló su turno de ${updated.procedure.name} del ${formattedDateHour}`
             } else if (userId === appointment.doctor?.userId) {
                 // El médico canceló -> notificar al paciente
                 receiverId = appointment.patient?.userId;
-                message = `The doctor cancelled the appointment with id ${updated.id}`;
+                message = `El médico canceló tu turno de ${updated.procedure.name} del ${formattedDateHour}`;
             }
 
             if (receiverId) {
-                this.notifyAsync(receiverId, message, updated.procedure.name);
+                this.notifyAsync(receiverId, message, updated.procedure.name, 'appointment_cancelled');
             }
         }
 

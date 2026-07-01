@@ -104,9 +104,13 @@ class NotificationsRepository {
             .catch(error => Promise.reject(new BadRequestException(`Save error: ${error.message}`)));
     }
 
-    hasNotificationWithMessage(receiverId, message) {
+    hasReminderForDate(receiverId, dateStr) {
         return Promise.resolve()
-            .then(() => NotificationsDAO.findOne({ receiverId, message }))
+            .then(() => NotificationsDAO.findOne({
+                receiverId,
+                type: 'appointment_reminder',
+                message: { $regex: dateStr }
+            }))
             .then(doc => doc !== null)
             .catch(error => Promise.reject(new BadRequestException(`Check error: ${error.message}`)));
     }

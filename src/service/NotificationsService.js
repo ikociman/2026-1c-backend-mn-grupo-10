@@ -87,9 +87,9 @@ class NotificationsService {
     async notifyTomorrowAppointmentsForUser(userId) {
         const { tomorrowStart } = this.tomorrowDateBounds();
         const tomorrowDate = tomorrowStart.toISOString().split('T')[0];
-        const reminderMessage = `You have appointments tomorrow ${tomorrowDate}`;
+        const reminderMessage = `Tenés turnos para mañana ${tomorrowDate}`;
 
-        if (await this.hasAppointmentsTomorrow(userId) && !(await this.notificationsRepository.hasNotificationWithMessage(userId, reminderMessage))) {
+        if (await this.hasAppointmentsTomorrow(userId) && !(await this.notificationsRepository.hasReminderForDate(userId, tomorrowDate))) {
             await this.createNotification(userId, reminderMessage, null, 'appointment_reminder');
         }
     }

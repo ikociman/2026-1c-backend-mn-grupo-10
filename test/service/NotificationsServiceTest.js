@@ -13,7 +13,7 @@ describe('NotificationsService', () => {
     beforeEach(() => {
         mockNotificationsRepository = {
             save: jest.fn(),
-            hasNotificationWithMessage: jest.fn(),
+            hasReminderForDate: jest.fn(),
             getNotifications: jest.fn(),
             updateNotifications: jest.fn()
         };
@@ -82,7 +82,7 @@ describe('NotificationsService', () => {
 
     describe('getNotifications', () => {
         const fixedDate = new Date('2026-05-12T10:00:00Z');
-        const expectedReminder = 'You have appointments tomorrow 2026-05-13';
+        const expectedReminder = 'Tenés turnos para mañana 2026-05-13';
 
         beforeEach(() => {
             jest.useFakeTimers().setSystemTime(fixedDate);
@@ -99,7 +99,7 @@ describe('NotificationsService', () => {
 
             mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
             mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
-            mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
+            mockNotificationsRepository.hasReminderForDate.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
             mockNotificationsRepository.save.mockResolvedValue(new Notification('n0', receiverId, NOTIFICATIONS_UNREAD, expectedReminder));
 
@@ -108,8 +108,8 @@ describe('NotificationsService', () => {
             expect(result).toBeDefined();
             expect(result.length).toBe(1);
             expect(result[0].id).toBe('n1');
-            expect(mockNotificationsRepository.hasNotificationWithMessage)
-                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.hasReminderForDate)
+                .toHaveBeenCalledWith(receiverId, '2026-05-13');
             expect(mockNotificationsRepository.save).toHaveBeenCalled();
             expect(mockNotificationsRepository.getNotifications)
                 .toHaveBeenCalledWith(receiverId, state);
@@ -122,7 +122,7 @@ describe('NotificationsService', () => {
 
             mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
             mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
-            mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(true);
+            mockNotificationsRepository.hasReminderForDate.mockResolvedValue(true);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
 
             const result = await notificationsService.getNotifications(receiverId, state);
@@ -130,8 +130,8 @@ describe('NotificationsService', () => {
             expect(result).toBeDefined();
             expect(result.length).toBe(1);
             expect(result[0].id).toBe('n2');
-            expect(mockNotificationsRepository.hasNotificationWithMessage)
-                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.hasReminderForDate)
+                .toHaveBeenCalledWith(receiverId, '2026-05-13');
             expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
             expect(mockNotificationsRepository.getNotifications)
                 .toHaveBeenCalledWith(receiverId, state);
@@ -143,7 +143,7 @@ describe('NotificationsService', () => {
 
             mockPatientService.getPatientByUserId.mockResolvedValue({ id: 'patient-1' });
             mockAppointmentService.getTomorrowAppointments.mockResolvedValue([{ id: 'app-1' }]);
-            mockNotificationsRepository.hasNotificationWithMessage.mockResolvedValue(false);
+            mockNotificationsRepository.hasReminderForDate.mockResolvedValue(false);
             mockNotificationsRepository.getNotifications.mockResolvedValue(notifications);
             mockNotificationsRepository.save.mockResolvedValue(new Notification('n0', receiverId, NOTIFICATIONS_UNREAD, expectedReminder));
 
@@ -152,8 +152,8 @@ describe('NotificationsService', () => {
             expect(result).toBeDefined();
             expect(result.length).toBe(1);
             expect(result[0].id).toBe('n3');
-            expect(mockNotificationsRepository.hasNotificationWithMessage)
-                .toHaveBeenCalledWith(receiverId, expectedReminder);
+            expect(mockNotificationsRepository.hasReminderForDate)
+                .toHaveBeenCalledWith(receiverId, '2026-05-13');
             expect(mockNotificationsRepository.save).toHaveBeenCalled();
             expect(mockNotificationsRepository.getNotifications)
                 .toHaveBeenCalledWith(receiverId, undefined);
@@ -169,7 +169,7 @@ describe('NotificationsService', () => {
 
             await notificationsService.getNotifications(receiverId);
 
-            expect(mockNotificationsRepository.hasNotificationWithMessage).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.hasReminderForDate).not.toHaveBeenCalled();
             expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
         });
 
@@ -183,7 +183,7 @@ describe('NotificationsService', () => {
             await notificationsService.getNotifications(receiverId);
 
             expect(mockAppointmentService.getTomorrowAppointments).not.toHaveBeenCalled();
-            expect(mockNotificationsRepository.hasNotificationWithMessage).not.toHaveBeenCalled();
+            expect(mockNotificationsRepository.hasReminderForDate).not.toHaveBeenCalled();
             expect(mockNotificationsRepository.save).not.toHaveBeenCalled();
         });
     });
