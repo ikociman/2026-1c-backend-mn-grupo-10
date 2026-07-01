@@ -3,6 +3,8 @@
 
 [Enunciado](https://docs.google.com/document/d/1U5EYxgEFmlcIr6KldAwtHsrHBdGdVMfGUFunTRVTvwI/edit?usp=sharing)
 
+## [Guia de deploy](https://docs.google.com/document/d/1fKfCyfdWuEKB2RzQnwVup42R4VjGYoqGhjriREss9F4/edit?tab=t.0#heading=h.iq2mfl4ea8bz)  
+
 ## [Link del deploy](https://two026-1c-backend-mn-grupo-10.onrender.com/)
 
 ## Decisiones de Modelo
